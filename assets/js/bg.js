@@ -403,17 +403,17 @@ var ART = (document.getElementById('bg') || {}).dataset
    * a high-water mark that then evaporates.
    * ====================================================================== */
   var FLOW_CELL = 24;                 /* px per field cell                   */
-  var FLOW_DECAY = 0.938;             /* ~0.36s half-life: a thick wake       */
-  var FLOW_RADIUS = 72;               /* brush radius, px                     */
+  var FLOW_DECAY = 0.958;             /* ~0.55s half-life: a slow, thick wake */
+  var FLOW_RADIUS = 84;               /* brush radius, px                     */
   var FLOW_PRESENCE = 0.42;           /* just being there                    */
-  var FLOW_VELBONUS = 1.1;            /* moving fast paints more             */
+  var FLOW_VELBONUS = 0.7;            /* moving fast paints more             */
   /* Drag and swirl are PX AT FULL INFLUENCE, never geometric transforms.
      Swirl was an angle applied about the stir point, so displacement grew
      with distance from it: a pixel 200px away, at only 0.4 rad, moved 87px.
      Move fast, influence rises, the far field explodes — the breakage at
      speed. As bounded offsets along unit directions, the worst case is the
      sum of these three, whatever the pointer does. */
-  var DISTORT = 11;                   /* px dragged along the remembered flow */
+  var DISTORT = 8;                    /* px dragged along the remembered flow */
   var SWIRL_PX = 0;                   /* px of tangential shear (the vortex)  */
   /* The lens is a SCALE with a profile, not a pull in px. A displacement
      proportional to influence peaks where influence peaks and collapses just
@@ -422,8 +422,8 @@ var ART = (document.getElementById('bg') || {}).dataset
      all, it only enlarges it) and eases to nothing at the rim, so the mapping
      stays monotone: the line stretches and springs back, it can never break.
      Radius is its own constant, independent of the brush. */
-  var LENS_R = 135;                   /* px: how wide the dome is             */
-  var LENS_MAG = 0.30;                /* peak magnification, 0.30 = +30%      */
+  var LENS_R = 200;                   /* px: how wide the dome is             */
+  var LENS_MAG = 0.16;                /* peak magnification, 0.16 = +16%      */
   var fw = 0, fh = 0, fInf = null, fVx = null, fVy = null, fTmp = null, flowEnergy = 0;
   /* The lens belongs to the pane the cursor is IN. The field itself is
      global — it is painted wherever the pointer travels, and it has to be,
@@ -435,7 +435,16 @@ var ART = (document.getElementById('bg') || {}).dataset
      than cutting it, and the field's own decay finishes the gesture. */
   var engage = new WeakMap();
   var ENGAGE_IN = 0.34, ENGAGE_OUT = 0.10;
-  var DIFFUSE = 3;                    /* relaxation passes per frame          */
+  /* Spreading is a random walk: width grows as sqrt(number of passes). So
+     HOW FAST it widens and HOW FAR it finally reaches are two different
+     knobs, and they pull opposite ways. Few passes per frame over a
+     long-lived field spreads slowly but ends up wider than many passes over
+     a short-lived one — 1 pass across ~45 frames reaches further than 3
+     across ~11, and you can watch it happen instead of it arriving already
+     wide. None of this touches the pointer tracking, which stays tight, so
+     the onset under the cursor is as immediate as it ever was: what got
+     slower is the spreading, not the response. */
+  var DIFFUSE = 1;                    /* relaxation passes per frame          */
 
   /* Two-stage damping, DeepSeek's trick: velocity is read from the GAP
      between the raw pointer and its own smoothed follower, so inertia comes
