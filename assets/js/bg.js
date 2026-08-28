@@ -403,7 +403,7 @@ var ART = (document.getElementById('bg') || {}).dataset
    * a high-water mark that then evaporates.
    * ====================================================================== */
   var FLOW_CELL = 24;                 /* px per field cell                   */
-  var FLOW_DECAY = 0.958;             /* ~0.55s half-life: a slow, thick wake */
+  var FLOW_DECAY = 0.966;             /* ~0.67s half-life: a slow, thick wake */
   var FLOW_RADIUS = 84;               /* brush radius, px                     */
   var FLOW_PRESENCE = 0.42;           /* just being there                    */
   var FLOW_VELBONUS = 0.7;            /* moving fast paints more             */
@@ -422,7 +422,7 @@ var ART = (document.getElementById('bg') || {}).dataset
      all, it only enlarges it) and eases to nothing at the rim, so the mapping
      stays monotone: the line stretches and springs back, it can never break.
      Radius is its own constant, independent of the brush. */
-  var LENS_R = 200;                   /* px: how wide the dome is             */
+  var LENS_R = 220;                   /* px: how wide the dome is             */
   var LENS_MAG = 0.16;                /* peak magnification, 0.16 = +16%      */
   var fw = 0, fh = 0, fInf = null, fVx = null, fVy = null, fTmp = null, flowEnergy = 0;
   /* The lens belongs to the pane the cursor is IN. The field itself is
