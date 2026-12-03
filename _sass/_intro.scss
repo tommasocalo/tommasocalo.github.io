@@ -228,3 +228,18 @@ $cv-icon-aspect-ratio: 1.33;
 	padding: 1px;
 	box-sizing: content-box;
 }
+
+// A one-colour mark needs no mat: the Apple logo is published in white for
+// dark backgrounds, so it is drawn light here and sits in the line like a
+// glyph. The no-invert rule above is about multi-colour marks.
+.intro-logo--mono {
+	position: relative;
+	top: -2px;
+}
+
+:root[data-theme="dark"] .intro-logo--mono {
+	background: none;
+	padding: 0;
+	border-radius: 0;
+	filter: invert(.88);
+}

@@ -8,7 +8,7 @@ jsarr:
 
 <h1 id="cv-title"><a href="{{ site.url }}">Tommaso Calò</a></h1>
 
-<p id="cv-subtitle"><i>Postdoctoral Researcher — <span class="cv-vis">HCI</span> + <span class="cv-ai">AI</span></i></p>
+<p id="cv-subtitle"><i>AI/ML Resident, Apple — <span class="cv-vis">HCI</span> + <span class="cv-ai">AI</span></i></p>
 
 <div>
 My research bridges <b>Human–Computer Interaction</b> and <b>Artificial Intelligence</b> to make the creation of interactive systems accessible to everyone. I work on <b>end-user development</b> and the <b>generation of user interfaces</b>, building authoring environments — sketch-to-code systems, visual programming tools, multimodal design tools, and AI-powered educational interfaces — that let people specify, inspect, and refine software without having to write it. My current focus is on <b>generative user interfaces</b>: how designers actually work with them, and how to make what these systems produce observable, accountable, and controllable.

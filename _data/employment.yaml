@@ -1,8 +1,14 @@
+- position: AI/ML Resident
+  institution: Apple
+  institution-url: https://machinelearning.apple.com/
+  location: "Cupertino, CA, USA"
+  year: "Dec. 2026 — Present"
+
 - position: Postdoctoral Researcher
   institution: IT University of Copenhagen
   institution-url: https://en.itu.dk/
   location: "Copenhagen, Denmark"
-  year: "Mar. 2026 — Present"
+  year: "Mar. 2026 — Aug. 2026"
   description: "Research on design practices for generative user interfaces and on methods for improving generative UI systems."
 
 - position: Affiliated Researcher

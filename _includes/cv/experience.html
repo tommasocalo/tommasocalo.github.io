@@ -12,5 +12,5 @@
 	{% endfor %}
 </div>
 {% endif %}
-<div class="cv-description">{{ experience.description }}</div>
+{% if experience.description %}<div class="cv-description">{{ experience.description }}</div>{% endif %}
 <div class="cv-spacer"></div>
