@@ -12,7 +12,7 @@ figure figcaption {
     display: block;
     text-align: center;
     color: $gray;
-    font-size: 1rem;
+    font-size: var(--fs-300);
     margin-top: 0.5rem;
 }
 

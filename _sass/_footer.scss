@@ -21,6 +21,11 @@ footer {
     color: $footer-text;
 }
 
+// The year is part of the sentence, not a date stamp.
+#footer-center time {
+    color: inherit;
+}
+
 @media screen and (max-width: $mobile) {
     #footer-center {
         grid-column: page;

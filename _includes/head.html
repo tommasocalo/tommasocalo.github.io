@@ -1,26 +1,80 @@
 <head>
   <meta charset="utf-8">
-  <link href="http://gmpg.org/xfn/11" rel="profile">
-  <link href="https://fonts.googleapis.com/css?family=Gaegu:300,700" rel="stylesheet">
 
   <!-- Enable responsiveness on mobile devices -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Share card -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:site" content="@TommasoCalo1" />
-  <meta name="twitter:creator" content="@TommasoCalo1" />
-  <meta property="og:url" content="https://tommasocalo.github.io/" />
-  <meta property="og:title" content="Tommaso Calò" />
-  <meta property="og:description" content="Tommaso Calò is an AI/ML Resident at Apple and an affiliated researcher at the Pioneer Centre for AI. He studies how people interact with AI systems, especially the ones that allow non-experts to create digital tools." />
+  {% comment %}
+    Title, description and share card, per page. A paper is described by its
+    one-line summary, a news post by its summary, anything else by the site's.
+  {% endcomment %}
+  {% assign full_name = site.author.name | default: site.title %}
+  {% if page.title == nil or page.title == "Home" %}
+    {% assign page_title = full_name %}
+  {% else %}
+    {% assign page_title = page.title | append: " - " | append: full_name %}
+  {% endif %}
+  {% if page.layout == "paper" %}
+    {% assign page_description = page.feature-description | default: page.excerpt | strip_html | strip_newlines | truncate: 200 %}
+  {% elsif page.summary %}
+    {% assign page_description = page.summary | markdownify | strip_html | strip_newlines | strip | truncate: 200 %}
+  {% else %}
+    {% assign page_description = page.description | default: site.description %}
+  {% endif %}
+  {% assign share_image = page.og-image | default: page.image %}
 
-  <title>
-    {% if page.title == "Home" %}
-      {{ site.title }}
-    {% else %}
-    {{ site.title }} - {{ page.title }}
-    {% endif %}
-  </title>
+  <title>{{ page_title | escape }}</title>
+  <meta name="description" content="{{ page_description | escape }}">
+  <meta name="author" content="{{ full_name | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+
+  <!-- Share card -->
+  <meta property="og:site_name" content="{{ full_name | escape }}">
+  <meta property="og:type" content="{% if page.layout == 'paper' or page.layout == 'post' %}article{% else %}website{% endif %}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:title" content="{% if page.title == nil or page.title == 'Home' %}{{ full_name | escape }}{% else %}{{ page.title | escape }}{% endif %}">
+  <meta property="og:description" content="{{ page_description | escape }}">
+  {% if share_image %}
+  <meta property="og:image" content="{{ share_image | absolute_url }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% else %}
+  <meta property="og:image" content="{{ '/images/portrait.jpeg' | absolute_url }}">
+  <meta name="twitter:card" content="summary">
+  {% endif %}
+  <meta name="twitter:site" content="@TommasoCalo1">
+  <meta name="twitter:creator" content="@TommasoCalo1">
+
+  {% if page.layout == "paper" %}
+  <!-- What Google Scholar reads to index a paper page -->
+  <meta name="citation_title" content="{{ page.title | escape }}">
+  {% for person in page.authors %}
+  <meta name="citation_author" content="{{ person | escape }}">
+  {% endfor %}
+  <meta name="citation_publication_date" content="{{ page.year }}">
+  {% if page.type == "journal" %}
+  <meta name="citation_journal_title" content="{{ page.venue | escape }}">
+  {% else %}
+  <meta name="citation_conference_title" content="{{ page.venue | escape }}">
+  {% endif %}
+  {% if page.doi %}<meta name="citation_doi" content="{{ page.doi }}">{% endif %}
+  {% if page.pdf %}<meta name="citation_pdf_url" content="{{ page.pdf | absolute_url }}">{% endif %}
+  {% endif %}
+
+  {% if page.layout == "home" %}
+  {% assign job = site.data.employment | first %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": {{ full_name | jsonify }},
+    "url": {{ '/' | absolute_url | jsonify }},
+    "image": {{ '/images/portrait.jpeg' | absolute_url | jsonify }},
+    "jobTitle": {{ job.position | jsonify }},
+    "worksFor": { "@type": "Organization", "name": {{ job.institution | jsonify }} },
+    "sameAs": [{% assign first_link = true %}{% for link in site.data.social-links %}{% if link.on-homepage == true and link.id != "email" %}{% unless first_link %}, {% endunless %}{{ link.url | jsonify }}{% assign first_link = false %}{% endif %}{% endfor %}]
+  }
+  </script>
+  {% endif %}
 
   <!-- Theme. This must run before the stylesheet is linked, or the page paints
        once in the wrong theme first. colorScheme is set inline for the same
@@ -44,7 +98,7 @@
 
   <!-- CSS -->
   <link rel="stylesheet" href="{{ site.baseurl }}/styles.css">
-  <!-- <link rel="stylesheet" href="styles.css"> -->
+  <link rel="preconnect" href="https://use.fontawesome.com" crossorigin>
   <link href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" rel="stylesheet">
 
   <!-- Icons -->
@@ -56,7 +110,6 @@
   <link rel="shortcut icon" href="/icons/favicon.ico?v=xQdLjRyXLj">
   <meta name="msapplication-TileColor" content="#313131">
   <meta name="msapplication-config" content="/icons/browserconfig.xml?v=xQdLjRyXLj">
-  <meta name="theme-color" content="#ffffff">
 
   <!-- Feed -->
   {% feed_meta %}

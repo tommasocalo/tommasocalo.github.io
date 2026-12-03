@@ -21,6 +21,7 @@ selected: false
 feature-title: From Web to Figma
 feature-description: A pipeline to convert HTML into structured, Figma-compatible datasets for AI-driven UI design.
 image: /images/papers/25-web2figma-eics.png
+thumb: /images/papers/thumbs/25-web2figma-eics.webp
 featured: true
 feature-order: 5
 award: Best Late Breaking Result Award

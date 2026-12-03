@@ -23,6 +23,7 @@ selected: false
 feature-title: Evaluating LLMs as Math Tutors
 feature-description: Comparing correctness and instructional quality of LLMs in algebra tutoring scenarios.
 image: /images/papers/25-llmatheval-aied.png
+thumb: /images/papers/thumbs/25-llmatheval-aied.webp
 featured: true
 feature-order: 3
 bibtex: |-

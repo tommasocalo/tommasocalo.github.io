@@ -20,6 +20,7 @@ selected: false
 feature-title: Visual Prompting for Generative Design
 feature-description: Studying sketch vs semantic-constrained prompts for UI mockup generation with AI.
 image: /images/papers/25-uiprompt-iseud.png
+thumb: /images/papers/thumbs/25-uiprompt-iseud.webp
 featured: true
 feature-order: 4
 bibtex: |-

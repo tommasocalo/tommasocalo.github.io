@@ -25,6 +25,7 @@
 }
 
 #cv-title {
+	margin-top: 1.5rem;
 	margin-bottom: 0rem;
 }
 
@@ -35,18 +36,24 @@
 }
 
 #cv-subtitle {
-	font-size: 1.25rem;
+	font-size: var(--fs-600);
 	margin-top: 0rem;
 	margin-bottom: 0.25rem;
 }
 
 #cv h2 {
-	font-weight: 500;
+	margin-top: 2.25rem;
+	margin-bottom: 0.75rem;
+	font-weight: 600;
 }
 
+// A sub-heading inside Publications: Journal, Conference and so on.
 #cv h3 {
-	font-weight: 300;
-	margin-top: 0rem;
+	margin-top: 0.5rem;
+	margin-bottom: 0.75rem;
+	font-size: var(--fs-500);
+	font-weight: 600;
+	color: var(--text-muted);
 }
 
 .cv-ai {
@@ -59,7 +66,7 @@
 
 .cv-image-links-wrapper {
 	display: flex;
-	font-size: 0.85rem;
+	font-size: var(--fs-300);
 }
 
 .cv-image-links {
@@ -96,7 +103,9 @@
 	grid-column: kicker !important;
 	// grid-column: 1 / kicker-start !important;
 	text-align: right;
-	font-size: 0.7rem;
+	font-size: var(--fs-200);
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
 	display: flex;
     flex-direction: column;
     justify-content: center;
@@ -116,8 +125,8 @@
 
 .cv-description {
 	color: $silver !important;
-	font-size: 0.875rem;
-	font-weight: 300;
+	font-size: var(--fs-300);
+	font-weight: 400;
 }
 
 .cv-spacer-large {
@@ -142,12 +151,12 @@
 }
 
 .appears-on, .appears-on a {
-	font-size: 0.825rem;
+	font-size: var(--fs-300);
 	font-weight: 400;
 }
 
 .grouped-article, .grouped-article-description {
-	font-size: 0.825rem !important;
+	font-size: var(--fs-300) !important;
 }
 
 .grouped-article-title {
@@ -162,7 +171,7 @@
 .cv-award {
 	color: $gold;
 	font-weight: 600;
-	font-size: 0.75rem;
+	font-size: var(--fs-200);
 }
 
 .cv-service-title {
@@ -171,7 +180,7 @@
 }
 
 .pub-misc {
-	font-size: 0.7rem;
+	font-size: var(--fs-200);
 	margin-top: 0.3rem;
 	display: flex;
 	flex-direction: row;
@@ -211,7 +220,7 @@
 }
 
 .bibtex-wrapper {
-	overflow-x: scroll;
+	overflow-x: auto;
 	background-color: $black-025;
 	border-radius: 0.5rem;
 	// border-left: 2px solid $moon-gray;
@@ -220,7 +229,7 @@
 	padding-bottom: 0rem;
 	margin-top: 1rem;
 	margin-bottom: 0.5rem;
-	font-size: 0.75rem;
+	font-size: var(--fs-200);
 }
 
 .highlight {width: 0;}

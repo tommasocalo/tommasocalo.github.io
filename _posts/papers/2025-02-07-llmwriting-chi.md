@@ -16,13 +16,14 @@ location: Yokohama, Japan
 year: 2025
 url: /papers/llmwriting
 pdf: /papers/25-llmwriting-chi.pdf
-doi: 10.1145/3657604.3664694
+doi: 10.1145/3706598.3713205
 type: conference
 figure: /images/papers/25-llmwriting-chi.png
 selected: true
 feature-title: Human-AI Co-Writing in Scientific Research
 feature-description: Examining how researchers adapt and integrate intelligent writing assistants in scientific writing.
 image: /images/papers/25-llmwriting-chi.png
+thumb: /images/papers/thumbs/25-llmwriting-chi.webp
 featured: true
 feature-order: 0
 bibtex: |-

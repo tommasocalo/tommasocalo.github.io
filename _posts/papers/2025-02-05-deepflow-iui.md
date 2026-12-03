@@ -14,16 +14,29 @@ location: Cagliari, Italy
 year: 2025
 url: /papers/deepflow
 pdf: /papers/25-deepflow-iui.pdf
-doi: 10.1145/3657604.3664694
+doi: 10.1145/3708359.3712109
 type: conference
-figure: /images/papers/25-deepflow-iui.png
+figure: /images/papers/25-deepflow-iui.jpg
 selected: true
 feature-title: A Visual Programming Tool for Scalable Deep Learning
 feature-description: A flow-based tool for designing deep learning models with hierarchical abstraction and interactive debugging.
-image: /images/papers/25-deepflow-iui.png
+image: /images/papers/25-deepflow-iui.jpg
+thumb: /images/papers/thumbs/25-deepflow-iui.webp
 featured: true
 feature-order: 0
 bibtex: |-
+
+  @inproceedings{calo2025deepflow,
+  author    = {Tommaso Calò and Luigi De Russis},
+  title     = {DeepFlow: A Flow-Based Visual Programming Tool for Deep Learning Development},
+  booktitle = {Proceedings of the 30th International Conference on Intelligent User Interfaces (IUI '25)},
+  year      = {2025},
+  pages     = {504--518},
+  address   = {Cagliari, Italy},
+  publisher = {ACM},
+  doi       = {10.1145/3708359.3712109},
+  url       = {https://doi.org/10.1145/3708359.3712109}
+  }
 
 
 ---

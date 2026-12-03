@@ -1,5 +1,6 @@
 title: Tommaso
 tagline: AI/ML Resident at Apple
+description: "Tommaso Calò works on how people interact with AI systems. AI/ML Resident at Apple and affiliated researcher at the Pioneer Centre for AI."
 url: https://tommasocalo.github.io
 baseurl: ""
 # gems: [jekyll-paginate]
@@ -14,7 +15,7 @@ sass:
   style: compressed
 
 author:
-  name: Tommaso
+  name: Tommaso Calò
   url: https://tommasocalo.github.io
   email: tomcal@itu.dk
 
@@ -27,6 +28,21 @@ kramdown:
     css_class: 'syntax'
 
 excerpt_separator: <!--more-->
+
+# Kept in the repository, left out of the published site. The first six are
+# Jekyll's defaults, which a custom list replaces on GitHub Pages.
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - .sass-cache
+  - .jekyll-cache
+  - README.md
+  - LICENSE.md
+  - package.json
+  - style-guide.html
+  - images/papers/resize_images.sh
 
 plugins:
   - jekyll-sitemap

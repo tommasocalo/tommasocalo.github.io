@@ -21,6 +21,7 @@ selected: true
 feature-title: Real-time GUI Customization with LLMs
 feature-description: MorphGUI enables end-users to reshape live graphical interfaces through natural language, powered by large language models.
 image: /images/papers/26-morphgui-ijhcs.png
+thumb: /images/papers/thumbs/26-morphgui-ijhcs.webp
 featured: true
 feature-order: 1
 bibtex: |-

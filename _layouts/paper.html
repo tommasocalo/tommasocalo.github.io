@@ -1,128 +1,129 @@
 ---
 layout: default
+bg: true
 ---
+{% case page.type %}
+  {% when "journal" %}{% assign paper_kind = "Journal article" %}
+  {% when "conference" %}{% assign paper_kind = "Conference paper" %}
+  {% when "extended-abstract" %}{% assign paper_kind = "Extended abstract" %}
+  {% when "workshop" %}{% assign paper_kind = "Workshop paper" %}
+  {% else %}{% assign paper_kind = "Paper" %}
+{% endcase %}
+{% assign bib = page.bibtex | strip %}
 
-<div id="paper-title-wrapper" class="l-screen">
+<nav class="crumb" aria-label="Breadcrumb">
+	<a href="{{ site.baseurl }}/publications/"><span aria-hidden="true">&larr;</span> Publications</a>
+</nav>
 
-	<h1>{{ page.title }}</h1>
+<div class="paper-head">
+	<p class="paper-kicker">{{ paper_kind }} <span aria-hidden="true">&middot;</span> {{ page.venue-shorthand | default: page.venue }} {{ page.year }}</p>
+	<h1 class="paper-title">{{ page.title }}</h1>
 
-	<div id="venue-bar">
-		<div id="venue">{{ page.venue }}{% if page.venue-shorthand %} ({{ page.venue-shorthand }}){% endif %}, {{ page.year }}</div>
-		{% if page.award %}
-			<div id="paper-award"><i class="fas fa-trophy" aria-hidden="true"></i> {{ page.award }}</div>
-		{% endif %}
-		
-		{% if page.highlight %}
-			<div id="paper-award"><i class="fas fa-star" aria-hidden="true"></i> {{ page.highlight }}</div>
-		{% endif %}
-		
-		{% if page.equal-contribution %}
-			<div id="paper-equal-contribution"> *Authors contributed equally</div>
-		{% endif %}
+	<ul class="paper-authors">
+		{% for person in page.authors %}
+		<li class="author">{% include person-image.html person=person %}<span>{% include person.html person=person %}{% for p in page.equal-contribution %}{% if person == p %}*{% endif %}{% endfor %}</span></li>
+		{% endfor %}
+	</ul>
+
+	<p class="paper-venue">{{ page.venue }}{% if page.location %}, {{ page.location }}{% endif %}</p>
+	{% if page.award %}<p class="paper-award"><i class="fas fa-trophy" aria-hidden="true"></i> {{ page.award }}</p>{% endif %}
+	{% if page.highlight %}<p class="paper-award"><i class="fas fa-star" aria-hidden="true"></i> {{ page.highlight }}</p>{% endif %}
+	{% if page.equal-contribution %}<p class="paper-note">*Authors contributed equally</p>{% endif %}
+
+	<div id="paper-materials">
+		{% if page.coming-soon == true %}<span class="paper-soon">Coming soon</span>{% endif %}
+		{% if page.pdf %}<a class="is-primary" href="{{ page.pdf }}"><i class="far fa-file-pdf" aria-hidden="true"></i> PDF</a>{% endif %}
+		{% if page.doi %}<a href="https://doi.org/{{ page.doi }}"><i class="fas fa-anchor" aria-hidden="true"></i> DOI</a>{% endif %}
+		{% if page.website %}<a href="{{ page.website }}"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>{% endif %}
+		{% if page.demo %}<a href="{{ page.demo }}"><i class="fas fa-play" aria-hidden="true"></i> Demo</a>{% endif %}
+		{% if page.code %}<a href="{{ page.code }}"><i class="fas fa-code" aria-hidden="true"></i> Code</a>{% endif %}
+		{% if page.data %}<a href="{{ page.data }}"><i class="fas fa-database" aria-hidden="true"></i> Data</a>{% endif %}
+		{% if page.video %}<a href="{{ page.video }}"><i class="fas fa-film" aria-hidden="true"></i> Video</a>{% endif %}
+		{% if page.talk %}<a href="{{ page.talk }}"><i class="fas fa-video" aria-hidden="true"></i> Talk</a>{% endif %}
+		{% if page.recording %}<a href="{{ page.recording }}"><i class="fas fa-video" aria-hidden="true"></i> Recording</a>{% endif %}
+		{% if page.slides %}<a href="{{ page.slides }}"><i class="fas fa-window-maximize" aria-hidden="true"></i> Slides</a>{% endif %}
+		{% if page.poster %}<a href="{{ page.poster }}"><i class="fas fa-image" aria-hidden="true"></i> Poster</a>{% endif %}
+		{% if page.blog %}<a href="{{ page.blog }}"><i class="fas fa-newspaper" aria-hidden="true"></i> Blog</a>{% endif %}
+		{% if page.preview %}<a href="{{ page.preview }}"><i class="fas fa-eye" aria-hidden="true"></i> Preview</a>{% endif %}
+		{% if bib != "" %}<a href="#bibtex"><i class="fas fa-quote-right" aria-hidden="true"></i> Cite</a>{% endif %}
 	</div>
-
-	<hr class="project-hr">
-
-    <div id="author-wrapper">
-        {% for person in page.authors %}
-            <div class="author">
-                {% include person-image.html person=person %}{% for p in page.equal-contribution %}{% if person == p %}{% endif %}{% endfor %}
-                {% include person.html person=person %}{% for p in page.equal-contribution %}{% if person == p %}*{% endif %}{% endfor %}
-            </div>
-        {% endfor %}
-    </div>
-
-	<!-- <hr class="project-hr"> -->
-
-	<div id="paper-materials" class="l-text">
-		{% if page.url or page.pdf or page.coming-soon %}
-		
-			{% if page.coming-soon == true %}
-			  <a><div><i class="fas fa-arrow-right" aria-hidden="true"></i> Coming soon!</div></a>
-			{% endif %}
-		
-			{% if page.url %}
-			  <a href="{{ page.url }}"><div><i class="fas fa-link" aria-hidden="true"></i> Project</div></a>
-			{% endif %}
-
-			{% if page.website %}
-			  <a href="{{ page.website }}"><div><i class="fas fa-globe" aria-hidden="true"></i> Website</div></a>
-			{% endif %}
-		
-			{% if page.demo %}
-			  <a href="{{ page.demo }}"><div><i class="fas fa-play" aria-hidden="true"></i> Demo</div></a>
-			{% endif %}
-		
-			{% if page.pdf %}
-			  <a href="{{ page.pdf }}"><div><i class="far fa-file-pdf" aria-hidden="true"></i> PDF</div></a>
-			{% endif %}
-		
-			{% if page.blog %}
-			  <a href="{{ page.blog }}"><div><i class="fas fa-newspaper" aria-hidden="true"></i> Blog</div></a>
-			{% endif %}
-		
-			{% if page.video %}
-			  <a href="{{ page.video }}"><div><i class="fas fa-film" aria-hidden="true"></i> Video</div></a>
-			{% endif %}
-		
-			{% if page.preview %}
-			  <a href="{{ page.preview }}"><div><i class="fas fa-eye" aria-hidden="true"></i> Preview</div></a>
-			{% endif %}
-		
-			{% if page.talk %}
-			  <a href="{{ page.talk }}"><div><i class="fas fa-video" aria-hidden="true"></i> Talk</div></a>
-			{% endif %}
-		
-			{% if page.recording %}
-			  <a href="{{ page.recording }}"><div><i class="fas fa-video" aria-hidden="true"></i> Recording</div></a>
-			{% endif %}
-		
-			{% if page.slides %}
-			  <a href="{{ page.slides }}"><div><i class="fas fa-window-maximize" aria-hidden="true"></i> Slides</div></a>
-			{% endif %}
-		
-			{% if page.poster %}
-			  <a href="{{ page.poster }}"><div><i class="fas fa-image" aria-hidden="true"></i> Poster</div></a>
-			{% endif %}
-		
-			{% if page.code %}
-			  <a href="{{ page.code }}"><div><i class="fas fa-code" aria-hidden="true"></i> Code</div></a>
-			{% endif %}
-		
-			{% if page.data %}
-			  <a href="{{ page.data }}"><div><i class="fas fa-database" aria-hidden="true"></i> Data</div></a>
-			{% endif %}
-		
-			{% if feature.slides %}
-			  <a href="{{ feature.slides }}"><div><i class="fas fa-window-maximize" aria-hidden="true"></i> Slides</div></a>
-			{% endif %}
-		
-			{% if page.doi %}
-			  <a href="https://doi.org/{{ page.doi }}"><div><i class="fas fa-anchor" aria-hidden="true"></i> DOI</div></a>
-			{% endif %}
-			
-		{% endif %}
-	</div>
-
 </div>
 
-<h2>Abstract</h2>
-<div>{{ page.content }}</div>
-
 {% if page.figure %}
-<figure class="l-text">
-    <img class="single" src="{{ page.figure }}">
-    <figcaption class="single">{{ page.caption }}</figcaption>
+<figure class="paper-figure l-middle">
+	<img src="{{ page.figure }}" alt="{% if page.caption %}{% else %}Figure: {{ page.feature-title | default: page.title | escape }}{% endif %}" width="1600" height="800">
+	{% if page.caption %}<figcaption>{{ page.caption }}</figcaption>{% endif %}
 </figure>
 {% endif %}
 
-<h2>BibTeX</h2>
-{% if page.bibtex %}
-<div class="highlighter-rouge bibtex bibtex-wrapper">
-	<div class="highlight">
-		<pre>
-			{{ page.bibtex }}
-		</pre>
+<section class="paper-section">
+	<h2>Abstract</h2>
+	<div class="paper-abstract">{{ content }}</div>
+</section>
+
+{% if bib != "" %}
+<section class="paper-section paper-cite" id="bibtex">
+	<div class="paper-cite__head">
+		<h2>BibTeX</h2>
+		<button type="button" class="copy-btn" data-copy="bibtex-text" hidden>Copy</button>
+		<span class="visually-hidden" role="status" id="copy-status"></span>
 	</div>
-</div>
+	<pre class="bibtex-block" id="bibtex-text" tabindex="0" role="region" aria-label="BibTeX entry">{{ bib | escape }}</pre>
+</section>
 {% endif %}
+
+{% assign pubs = site.categories.papers | sort: 'path' | reverse %}
+{% for p in pubs %}{% if p.url == page.url %}{% assign pub_here = forloop.index0 %}{% endif %}{% endfor %}
+{% assign pub_newer_i = pub_here | minus: 1 %}
+{% assign pub_older_i = pub_here | plus: 1 %}
+<nav class="paper-nav" aria-label="More publications">
+	{% if pub_here > 0 %}{% assign pub_newer = pubs[pub_newer_i] %}
+	<a class="paper-nav__link paper-nav__link--newer" href="{{ pub_newer.url }}">
+		<span class="paper-nav__dir"><span aria-hidden="true">&larr;</span> Newer</span>
+		<span class="paper-nav__title">{{ pub_newer.feature-title | default: pub_newer.title }}</span>
+	</a>
+	{% endif %}
+	{% if pub_older_i < pubs.size %}{% assign pub_older = pubs[pub_older_i] %}
+	<a class="paper-nav__link paper-nav__link--older" href="{{ pub_older.url }}">
+		<span class="paper-nav__dir">Older <span aria-hidden="true">&rarr;</span></span>
+		<span class="paper-nav__title">{{ pub_older.feature-title | default: pub_older.title }}</span>
+	</a>
+	{% endif %}
+</nav>
+
+<script>
+// The copy button exists only where it can work.
+(function () {
+	var btn = document.querySelector('.copy-btn');
+	if (!btn) return;
+	var pre = document.getElementById(btn.getAttribute('data-copy'));
+	var status = document.getElementById('copy-status');
+	if (!pre) return;
+	btn.hidden = false;
+	function done() {
+		btn.textContent = 'Copied';
+		btn.classList.add('is-done');
+		if (status) status.textContent = 'BibTeX copied';
+		window.setTimeout(function () {
+			btn.textContent = 'Copy';
+			btn.classList.remove('is-done');
+			if (status) status.textContent = '';
+		}, 1600);
+	}
+	function fallback() {
+		var range = document.createRange();
+		range.selectNodeContents(pre);
+		var sel = window.getSelection();
+		sel.removeAllRanges();
+		sel.addRange(range);
+		try { if (document.execCommand('copy')) done(); } catch (e) {}
+	}
+	btn.addEventListener('click', function () {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(pre.textContent).then(done, fallback);
+		} else {
+			fallback();
+		}
+	});
+})();
+</script>

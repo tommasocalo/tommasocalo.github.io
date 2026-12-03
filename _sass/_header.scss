@@ -4,18 +4,22 @@
     padding-bottom: 0.5rem;
 }
 
-#masthead > h1 {
+#masthead > .site-title {
     grid-column: text-start / 6;
-    font-size: 1.25rem;
-    margin-top: 0rem;
-    margin-bottom: 0rem;
+    font-size: var(--fs-600);
+    font-weight: 700;
     display: flex;
     flex-direction: column;
     justify-content: center;
 }
 
-#masthead > h1 > a {
-    color: $text-color;
+#masthead > .site-title > a {
+    color: var(--text-strong);
+}
+
+#masthead > .site-title > a:hover {
+    text-decoration: none;
+    color: var(--accent);
 }
 
 #masthead > nav {
@@ -24,10 +28,10 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-end;
-    font-size: 0.9rem;
+    font-size: var(--fs-300);
 }
 
-nav > a {
+#masthead nav > a {
 	background-color: $black-025;
 	border-radius: 5rem;
 	padding: 0.5rem 0.75rem;
@@ -39,29 +43,42 @@ nav > a {
 	font-weight: 500;
 }
 
-nav > a:hover {
+#masthead nav > a:hover {
     text-decoration: none;
 	background: $black-05;
 	transform: scale(1.03);
     color: $text-color;
 }
 
-@media screen and (max-width:$mobile) {
+// One row on a phone: the name on the left, the pills on the right, and room
+// kept clear at the far right for the floating theme toggle. Narrower than
+// that, the pills wrap under the name.
+@media screen and (max-width: $mobile) {
 
     #masthead {
-        padding-top: 0.5rem;
-        padding-bottom: 0.5rem;
-    }
-
-    #masthead > h1 {
-        grid-column: page;
-        margin-top: 0.5rem;
-        margin-bottom: 0.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        column-gap: 0.5rem;
+        padding: 0.5rem 3.25rem 0.5rem 1rem;
     }
 
     #masthead > nav {
-        grid-column: page;
-        justify-content: flex-start;
+        margin-left: -0.25rem;
+        margin-right: -0.25rem;
     }
 
+    #masthead nav > a {
+        padding: 0.4rem 0.7rem;
+    }
+
+    #masthead nav .icon {
+        display: none;
+    }
+
+}
+
+@media print {
+    #masthead { display: none; }
 }

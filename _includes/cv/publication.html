@@ -1,3 +1,4 @@
+{% assign bib = pub.bibtex | strip %}
 {% if selectedBoolForBibtex != true %}
 <div class="cv-left-date">
 	{% case pub.type %}{% when "journal" %}J{% when "conference" %}C{% when "extended-abstract" %}EA{% when "preprint" %}P{% when "workshop" %}W{% when "poster" %}P{% when "demo" %}D{% when "misc" %}M{% when "tech-report" %}TR{% endcase %}{{ forloop.rindex }}
@@ -28,15 +29,7 @@
 {% if pub.url or pub.pdf or pub.coming-soon %}
 
 	{% if pub.coming-soon == true %}
-	  <a>
-	    <i class="fas fa-arrow-right" aria-hidden="true"></i> More coming soon!
-	  </a>
-	{% endif %}
-
-	{% if pub.url %}
-	  <a href="{{ pub.url }}">
-	    <i class="fas fa-link" aria-hidden="true"></i> Project
-	  </a>
+	  <span class="pub-soon">Coming soon</span>
 	{% endif %}
 
 	{% if pub.demo %}
@@ -111,14 +104,14 @@
 	  </a>
 	{% endif %}
 
-	{% if pub.bibtex %}
+	{% if bib != "" %}
 		{% if selectedBoolForBibtex == true %}
-			<a style="cursor:pointer" onclick="toggleBibtex('_{{ pub.id }}_selected')">
+			<a href="#_{{ pub.id }}_selected" role="button" aria-expanded="false" aria-controls="_{{ pub.id }}_selected" onclick="toggleBibtex('_{{ pub.id }}_selected', this); return false;">
 				<i class="fas fa-book" aria-hidden="true"></i> BibTeX
 			</a>
 		{% endif %}
 		{% if selectedBoolForBibtex == false %}
-			<a style="cursor:pointer" onclick="toggleBibtex('_{{ pub.id }}')">
+			<a href="#_{{ pub.id }}" role="button" aria-expanded="false" aria-controls="_{{ pub.id }}" onclick="toggleBibtex('_{{ pub.id }}', this); return false;">
 				<i class="fas fa-book" aria-hidden="true"></i> BibTeX
 			</a>
 		{% endif %}
@@ -145,22 +138,18 @@
 {% endif %}
 </div>
 
-{% if pub.bibtex %}
+{% if bib != "" %}
 {% if selectedBoolForBibtex == true %}
 <div class="highlighter-rouge bibtex bibtex-wrapper" style="display: none;" id="_{{ pub.id }}_selected">
 	<div class="highlight">
-		<pre>
-			{{ pub.bibtex }}
-		</pre>
+		<pre>{{ bib | escape }}</pre>
 	</div>
 </div>
 {% endif %}
 {% if selectedBoolForBibtex == false %}
 <div class="highlighter-rouge bibtex bibtex-wrapper" style="display: none;" id="_{{ pub.id }}">
 	<div class="highlight">
-		<pre>
-			{{ pub.bibtex }}
-		</pre>
+		<pre>{{ bib | escape }}</pre>
 	</div>
 </div>
 {% endif %}

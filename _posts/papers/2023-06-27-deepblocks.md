@@ -20,6 +20,7 @@ selected: false
 feature-title: A Visual Programming Tool to Create Deep Learning Models
 feature-description: Allowing developers from diverse backgrounds to visually create, train, and evaluate DL architectures.
 image: /images/papers/23-deepblocks-eics.jpg
+thumb: /images/papers/thumbs/23-deepblocks-eics.webp
 featured: true
 feature-order: 0
 bibtex: |-

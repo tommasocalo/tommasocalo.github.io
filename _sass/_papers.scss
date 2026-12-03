@@ -1,184 +1,276 @@
-@use "sass:math";
+// Paper page. A reading page: everything sits in the text column, and only
+// the teaser figure is allowed one step wider.
 
-$author-size: 125px;
-$author-image-size: 80px;
-
-#paper-title-wrapper {
-	display: grid;
-	justify-items: stretch;
-	grid-template-columns: repeat(8, 1fr);
-	grid-column-gap: 1.5rem;
-	padding-top: 3rem;
-	padding-bottom: 3rem;
-	padding-left: 3rem;
-	padding-right: 3rem;
-
-	grid-column: page;
-	background-color: $black-025;
-	margin-bottom: 0.25rem;
-	margin-top: 1rem;
-	border-radius: 1rem;
+// The way back to the list a page belongs to. Used above the title on paper
+// pages and on posts.
+.crumb {
+	margin-top: 1.5rem;
+	font-size: var(--fs-300);
+	font-weight: 600;
 }
 
-#paper-title-wrapper > h1 {
-	grid-column: 1 / 9;
-	line-height: 1.25;
-	margin-top: 0rem;
-	// color: $gray;
-	text-align: center;
+.crumb a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.25rem 0;
+	color: var(--text-subtle);
 }
 
-#author-wrapper {
-	grid-column: 2 / 8;
+.crumb a:hover,
+.crumb a:focus-visible {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+.crumb a span {
+	transition: transform 0.18s ease;
+}
+
+.crumb a:hover span {
+	transform: translateX(-3px);
+}
+
+.paper-head {
+	margin-top: 0.75rem;
+}
+
+.paper-kicker {
+	margin: 0 0 0.5rem;
+	font-size: var(--fs-200);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-subtle);
+}
+
+.paper-title {
+	margin: 0;
+}
+
+.paper-authors {
+	list-style: none;
+	padding: 0;
+	margin: 1.1rem 0 0;
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: center;
-	gap: 0.875rem;
-	margin-top: 1rem;
-	margin-bottom: 1rem;
+	gap: 0.5rem 1.1rem;
 }
 
 .author {
-	text-align: center;
-	font-size: 1.1em;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
 	line-height: 1.25;
-	margin-top: 0.5rem;
-	margin-bottom: 0.5rem;
 }
 
 .author-image {
-	height: $author-image-size;
-	width: $author-image-size;
-	border-radius: $author-image-size/2;
-	margin: 0 auto;
-	margin-bottom: 0.5rem;
+	width: 1.75rem;
+	height: 1.75rem;
+	flex: none;
+	border-radius: 50%;
+	object-fit: cover;
 }
 
-.author > a {
-	color: $text-color;
-}
-
-#venue-bar {
-	grid-column: 1 / 9;
-	text-align: center;
-}
-
-#venue, #paper-award, #paper-equal-contribution {
-	color: $mid-gray;
-	font-size: 1rem;
-	// text-transform: uppercase;
-	font-weight: 600;
-	padding-top: 0.25rem;
-	padding-bottom: 0.25rem;
-}
-
-#paper-award {
-	color: $gold;
-}
-
-#paper-equal-contribution {
-	color: $gray;
-}
-
-.project-hr {
-	grid-column: 2 / 8;
-	margin-top: 0.65rem;
-}
-
-#paper-materials {
-	grid-column: 2 / 8;
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 0.5rem;
-}
-
-#paper-materials > a {
-	background-color: $white;
-	border-radius: 5rem;
-	padding: 0.75rem 1.2rem;
-	margin: 0.25rem;
-	text-align: center;
-	transition: all .2s ease-in-out;
+// As tall as the avatar beside it, so the name is as easy to tap.
+.author a {
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
-	min-width: 8.5rem;
+	min-height: 1.75rem;
+	color: var(--text);
 }
 
-#paper-materials > a:hover {
-	background: $near-white;
-	transform: scale(1.03);
+.author a:hover,
+.author a:focus-visible {
+	color: var(--accent);
+}
+
+.paper-venue {
+	margin: 0.9rem 0 0;
+	font-size: var(--fs-350);
+	color: var(--text-muted);
+}
+
+.paper-award {
+	margin: 0.35rem 0 0;
+	font-size: var(--fs-300);
+	font-weight: 600;
+	color: var(--award);
+}
+
+.paper-note {
+	margin: 0.35rem 0 0;
+	font-size: var(--fs-300);
+	color: var(--text-subtle);
+}
+
+// Links to the paper's material. The PDF is what a visitor came for, so it
+// alone is filled; the surface of the others is set with the glass.
+#paper-materials {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 1.35rem;
+}
+
+#paper-materials a,
+.paper-soon {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.5rem 1rem;
+	border-radius: 999px;
+	font-size: var(--fs-300);
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--text);
+	transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.paper-soon {
+	border: 1px dashed var(--border-strong);
+	color: var(--text-subtle);
+}
+
+.paper-figure {
+	margin: 2rem 0 0;
+}
+
+.paper-figure img {
+	border-radius: 12px;
+	border: 1px solid var(--border);
+	// A mat, not a surface: figures are drawn for a white page.
+	background-color: var(--surface-media);
+	box-shadow: var(--glass-drop);
+	filter: var(--media-filter);
+}
+
+.paper-figure figcaption {
+	text-align: left;
+}
+
+.paper-section {
+	margin-top: 2rem;
+	// Lets the BibTeX block scroll sideways instead of widening the page.
+	min-width: 0;
+}
+
+.paper-section > h2,
+.paper-cite__head > h2 {
+	margin: 0 0 0.5rem;
+	font-size: var(--fs-600);
+}
+
+.paper-abstract {
+	line-height: 1.65;
+}
+
+.paper-abstract > p:first-child { margin-top: 0; }
+.paper-abstract > p:last-child { margin-bottom: 0; }
+
+.paper-cite {
+	scroll-margin-top: 1.5rem;
+}
+
+.paper-cite__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.bibtex-block {
+	margin: 0;
+	padding: 0.9rem 1rem;
+	overflow-x: auto;
+	font-size: var(--fs-200);
+	line-height: 1.6;
+	color: var(--text-muted);
+	border-radius: 12px;
+	tab-size: 2;
+}
+
+.copy-btn {
+	font: inherit;
+	font-size: var(--fs-200);
+	font-weight: 600;
+	margin-bottom: 0.5rem;
+	padding: 0.25rem 0.75rem;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-btn:hover,
+.copy-btn.is-done {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+// Newer and older papers, in the order of the publications list.
+.paper-nav {
+	margin-top: 2.5rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--border);
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1.5rem;
+}
+
+.paper-nav__link {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	min-width: 0;
+	color: var(--text);
+}
+
+.paper-nav__link--older {
+	grid-column: 2;
+	text-align: right;
+}
+
+.paper-nav__dir {
+	font-size: var(--fs-200);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-subtle);
+}
+
+.paper-nav__title {
+	font-size: var(--fs-350);
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--text-strong);
+}
+
+.paper-nav__link:hover,
+.paper-nav__link:focus-visible {
 	text-decoration: none;
-	background-color: $intro-blue;
-	color: $blue;
 }
 
-@media screen and (max-width: $homepage-pre-mobile) {
-
-	#paper-materials {
-		justify-content: center;
-	}
-	
+.paper-nav__link:hover .paper-nav__title,
+.paper-nav__link:focus-visible .paper-nav__title {
+	color: var(--accent);
 }
 
 @media screen and (max-width: $mobile) {
-
-	#author-wrapper, .project-hr, #venue-bar, #paper-materials {
-		grid-column: 1 / 9;
+	.crumb {
+		margin-top: 1.25rem;
 	}
 
-	#author-wrapper {
-		justify-content: center;
-		gap: 0.75rem;
+	.paper-authors {
+		gap: 0.5rem 1rem;
 	}
 
-	.author {
-		display: flex;
-		align-items: center;
-		text-align: left;
+	#paper-materials a,
+	.paper-soon {
+		padding: 0.55rem 0.95rem;
 	}
-
-	.author-image {
-		width: $author-image-size/1.5;
-		height: $author-image-size/1.5;
-		margin-top: 0rem;
-		margin-bottom: 0rem;
-		margin-right: 1rem;
-		margin-left: 0rem;
-	}
-
-	#paper-title-wrapper {
-		padding-top: 0.75rem;
-		padding-bottom: 1rem;
-		padding-left: 1rem;
-		padding-right: 1rem;
-	}
-
-	#paper-title-wrapper > h1 {
-		text-align: left;
-	}
-
-	#paper-materials {
-		justify-content: center;
-		gap: 0.5rem;
-	}
-	
-	#venue-bar {
-		text-align: left;
-	}
-
 }
-
-
-// .paper figcaption {
-// 	text-align: left !important;
-// }
-
-// .paper figure figcaption.single {
-//     width: 100%;
-//     max-width: 55em;
-//     // margin-left: auto;
-// 	// margin-right: auto;
-// 	font-size: 14px;
-// }

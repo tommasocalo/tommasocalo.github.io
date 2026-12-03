@@ -21,6 +21,7 @@ selected: false
 feature-title: Step-Aware Intelligent Tutoring Systems
 feature-description: Using LLMs to generate step-level guidance for math ITSs and improving adaptive personalization.
 image: /images/papers/25-itsteps-las.png
+thumb: /images/papers/thumbs/25-itsteps-las.webp
 featured: true
 feature-order: 2
 bibtex: |-

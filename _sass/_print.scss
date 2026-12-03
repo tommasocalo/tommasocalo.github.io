@@ -8,3 +8,29 @@
   }
 
 }
+
+// Printing a page: the chrome stays on the screen, and a heading is never
+// left alone at the foot of a sheet.
+@media print {
+
+  .theme-toggle, #bg, .news-jump, .crumb, .paper-nav, .copy-btn {
+    display: none !important;
+  }
+
+  h1, h2, h3 {
+    break-after: avoid;
+  }
+
+  .pub, .news-timeline__item, .bibtex-block, figure {
+    break-inside: avoid;
+  }
+
+  html, footer {
+    background: none;
+  }
+
+  footer {
+    border-top: 0;
+  }
+
+}

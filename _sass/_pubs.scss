@@ -1,0 +1,151 @@
+// Publications list. The thumbnail sits in the left gutter, so every title
+// starts on the same edge as the page title. The news page keeps its dates in
+// that gutter the same way.
+.pubs {
+	// Two grid columns and the gap between them: the width of the gutter.
+	--pub-thumb: 8.5rem;
+	--pub-gap: 1.5rem;
+	margin-top: 0.5rem;
+}
+
+.pub-year {
+	margin-top: 2rem;
+}
+
+.pub-year__head {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	margin: 0 0 1rem;
+	padding-left: calc(var(--pub-thumb) + var(--pub-gap));
+	font-size: var(--fs-600);
+	font-variant-numeric: tabular-nums;
+}
+
+.pub-year__n {
+	font-size: var(--fs-200);
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	color: var(--text-subtle);
+}
+
+.pub-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pub {
+	display: grid;
+	grid-template-columns: var(--pub-thumb) minmax(0, 1fr);
+	column-gap: var(--pub-gap);
+	align-items: start;
+	padding-bottom: 1.6rem;
+}
+
+.pub__thumb {
+	display: block;
+	margin-top: 0.25rem;
+}
+
+.pub__thumb img {
+	border-radius: 6px;
+	border: 1px solid var(--border);
+	background-color: var(--surface-media);
+	aspect-ratio: 2 / 1;
+	object-fit: cover;
+	transition: transform 0.18s ease;
+}
+
+.pub:hover .pub__thumb img {
+	transform: translateY(-1px);
+}
+
+.pub__meta {
+	margin: 0 0 0.15rem;
+	font-size: var(--fs-200);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-subtle);
+}
+
+.pub__award {
+	margin-left: 0.5rem;
+	letter-spacing: 0.04em;
+	color: var(--award);
+	white-space: nowrap;
+}
+
+.pub__title {
+	margin: 0;
+	font-size: var(--fs-400);
+	font-weight: 600;
+	line-height: 1.4;
+	text-wrap: pretty;
+}
+
+.pub__title a {
+	color: var(--text-strong);
+	text-underline-offset: 0.18em;
+	text-decoration-thickness: 1px;
+}
+
+.pub__title a:hover,
+.pub__title a:focus-visible {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+}
+
+.pub__authors {
+	margin: 0.15rem 0 0;
+	font-size: var(--fs-300);
+	color: var(--text-muted);
+}
+
+.pub__me {
+	font-weight: 600;
+	color: var(--text);
+}
+
+.pub__venue {
+	margin: 0;
+	font-size: var(--fs-300);
+	font-style: italic;
+	color: var(--text-subtle);
+}
+
+.pub .cover-links {
+	margin-top: 0.5rem;
+}
+
+// Between a phone and a desktop the page has no gutter to spare: the list
+// moves into the text column and the thumbnail takes its left edge.
+@media screen and (max-width: $homepage-pre-mobile) {
+	.pubs {
+		grid-column: text;
+	}
+
+	.pub-year__head {
+		padding-left: 0;
+	}
+}
+
+// On a phone a thumbnail small enough to fit beside the text would show
+// nothing.
+@media screen and (max-width: $mobile) {
+	.pub {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pub__thumb {
+		display: none;
+	}
+
+	.pub__award {
+		display: block;
+		margin: 0.1rem 0 0;
+		white-space: normal;
+	}
+}

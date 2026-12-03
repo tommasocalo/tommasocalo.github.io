@@ -64,7 +64,7 @@
     </div>
 
     {% if n.image %}
-    <a class="news-timeline__media" href="{{ target }}"><img src="{{ n.image }}" alt="{{ n.image_alt | default: headline }}" loading="lazy" decoding="async"></a>
+    <a class="news-timeline__media" href="{{ target }}"><img src="{{ n.image }}" alt="{{ n.image_alt | default: headline }}"{% if n.image_width and n.image_height %} width="{{ n.image_width }}" height="{{ n.image_height }}"{% endif %} loading="lazy" decoding="async"></a>
     {% endif %}
 
     {% if n.projects or n.pdfs or n.project or n.pdf or n.links %}

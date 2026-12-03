@@ -20,6 +20,7 @@ selected: true
 feature-title: Transformer Models for Design-to-Code
 feature-description: Exploring multimodal transformers and new datasets to automate code generation from sketches and mockups.
 image: /images/papers/25-design2code-pacm.png
+thumb: /images/papers/thumbs/25-design2code-pacm.webp
 featured: true
 feature-order: 1
 bibtex: |-

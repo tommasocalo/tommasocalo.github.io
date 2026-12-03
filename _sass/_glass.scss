@@ -150,7 +150,27 @@
 
 
 
-// --- chips (Project / PDF / DOI) -----------------------------------------
+// Pills carry one word, so they take a thinner veil than the cards: the
+// sketch still shows through, and a line passing behind a label no longer
+// reads as part of it.
+#masthead nav > a,
+#everything-else > a,
+.social-link,
+.theme-toggle {
+	background-color: var(--glass-pill);
+}
+
+// The pill of the section being read.
+#masthead nav > a.is-current {
+	background-color: var(--glass-pill-strong);
+	color: var(--text-strong);
+	box-shadow:
+		inset 0 0 0 1px var(--border-strong),
+		inset 0 1px 0 var(--glass-hi),
+		var(--glass-drop);
+}
+
+// --- chips (PDF / DOI / BibTeX) ------------------------------------------
 // Not glass. At 20px tall the rim band smears and a frosted border reads as
 // cheap — exactly the complaint. Chips are plain, crisp chrome: quiet solid
 // surface, hairline, and a full accent fill on hover with no underline.
@@ -214,7 +234,7 @@
 .social-link:hover,
 .theme-toggle:hover,
 .news-pager__btn:hover {
-	background-color: var(--glass-tint-strong);
+	background-color: var(--glass-pill-strong);
 }
 
 // The touch pager dresses like the "All news" link beside it — typography,
@@ -229,33 +249,34 @@
 }
 
 // --- paper pages join the material ---------------------------------------
-// The hero frame is a pane like the cards; the material links are the same
-// pills as the nav; BibTeX sits on a quiet glass slab instead of hard white.
-#paper-title-wrapper {
-	background-color: color-mix(in srgb, var(--surface-raised) 72%, transparent);
-	border: 1px solid var(--glass-edge);
-	border-radius: 16px;
-	-webkit-backdrop-filter: blur(8px) saturate(1.4);
-	backdrop-filter: blur(8px) saturate(1.4);
-	box-shadow:
-		inset 0 1px 0 var(--glass-hi),
-		inset 0 -1px 1px var(--glass-lo),
-		var(--glass-drop);
-}
-
+// The material links are the same pills as the nav, with the PDF filled in
+// the accent; BibTeX sits on a quiet glass slab instead of hard white.
 #paper-materials a {
-	background-color: var(--glass-tint);
+	background-color: var(--glass-pill);
 	border: 1px solid var(--glass-edge);
-	border-radius: 999px;
 	box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo);
 }
 
 #paper-materials a:hover {
-	background-color: var(--glass-tint-strong);
+	background-color: var(--glass-pill-strong);
 	text-decoration: none;
 }
 
-.highlighter-rouge.bibtex {
+#paper-materials a.is-primary {
+	background-color: var(--accent);
+	border-color: var(--accent);
+	color: var(--accent-contrast);
+	box-shadow: var(--glass-drop);
+}
+
+#paper-materials a.is-primary:hover {
+	background-color: var(--accent-hover);
+	border-color: var(--accent-hover);
+	color: var(--accent-contrast);
+}
+
+.highlighter-rouge.bibtex,
+.bibtex-block {
 	background-color: color-mix(in srgb, var(--surface-raised) 72%, transparent);
 	border: 1px solid var(--glass-edge);
 	border-radius: 12px;
@@ -327,7 +348,17 @@
 	#masthead nav > a:hover,
 	#everything-else > a:hover,
 	.social-link:hover,
-	.theme-toggle:hover,
+	.theme-toggle:hover {
+		background-color: var(--glass-pill);
+		transform: none;
+	}
+
+	#masthead nav > a.is-current:hover {
+		background-color: var(--glass-pill-strong);
+	}
+
+	// The card and the pills rest on veils of different weight, so the two
+	// reset separately.
 	.cover:hover {
 		background-color: var(--glass-veil);
 		transform: none;
@@ -341,7 +372,50 @@
 		color: var(--text) !important;
 	}
 
-	#paper-materials a:hover { background-color: var(--glass-tint); }
+	#paper-materials a:hover { background-color: var(--glass-pill); }
+	#paper-materials a.is-primary:hover { background-color: var(--accent); border-color: var(--accent); }
 	.news-more:hover, .news-years__chip:hover { color: var(--text-subtle); }
 	.news-timeline__title a:hover { color: inherit; }
+}
+
+// --- keyboard focus on pills and chips --------------------------------------
+// A pill shows the focus ring. Without this the generic link rule also
+// underlines the label and, on the round social buttons, draws a rule under
+// the icon.
+#masthead nav > a:focus-visible,
+#everything-else > a:focus-visible,
+.social-link:focus-visible,
+#cv .pub-misc a:focus-visible,
+.cover-links > .pub-misc > a:focus-visible,
+#paper-materials a:focus-visible {
+	text-decoration: none;
+}
+
+// --- chips under a finger ----------------------------------------------------
+// A chip is sized for a pointer. On a touch screen it gets the padding a
+// fingertip needs, and the row a little more air to keep neighbours apart.
+@media (pointer: coarse) {
+	#cv .pub-misc a,
+	.cover-links > .pub-misc > a,
+	.pub-soon {
+		padding: 0.4rem 0.7rem !important;
+	}
+
+	.pub-misc,
+	.cover-links > .pub-misc {
+		gap: 0.4rem;
+	}
+
+	.news-timeline__links a {
+		padding: 0.4rem 0.75rem;
+	}
+
+	.news-timeline__links {
+		gap: 0.4rem;
+	}
+
+	// The CV's contact lines, one under the other.
+	.cv-social-link {
+		padding: 0.2rem 0;
+	}
 }

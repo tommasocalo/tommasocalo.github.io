@@ -20,6 +20,7 @@ selected: false
 feature-title: Generative AI Approaches for Creating Intelligent Tutor Interfaces
 feature-description: Empowering educators to create Intelligent Tutoring Systems through AI-assisted interface design.
 image: /images/papers/24-aibuilder-las.jpg
+thumb: /images/papers/thumbs/24-aibuilder-las.webp
 featured: true
 feature-order: 0
 bibtex: |-

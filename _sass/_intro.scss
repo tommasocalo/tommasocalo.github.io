@@ -1,7 +1,10 @@
 $cv-icon-aspect-ratio: 1.33;
 
-#intro-wrapper > div, .intro-text {
-	font-size: 1.2em;
+.intro-bio, .intro-text {
+	font-size: var(--fs-500);
+	// The column is this wide on a desktop already; the cap is for tablets,
+	// where the home runs to the page edge.
+	max-width: 41rem;
 }
 
 #intro-wrapper {
@@ -40,6 +43,8 @@ $cv-icon-aspect-ratio: 1.33;
 	margin-left: 1rem;
 	justify-content: center;
 	flex: 1;
+	// Lets the subtitle wrap on a narrow phone instead of pushing the page wide.
+	min-width: 0;
 }
 
 #intro-title {
@@ -47,11 +52,13 @@ $cv-icon-aspect-ratio: 1.33;
 	font-weight: 600;
 	margin-bottom: 0rem;
 	margin-top: 0rem;
-	font-size: 2.5rem;
+	font-size: var(--fs-900);
+	letter-spacing: -0.015em;
 }
 
 #intro-subtitle {
-	font-size: 1.57rem;
+	font-size: var(--fs-700);
+	line-height: 1.3;
 	color: $silver;
 }
 
@@ -75,6 +82,7 @@ $cv-icon-aspect-ratio: 1.33;
 	height: 2.5rem;
 	width: 2.5rem;
 	line-height: 2.5rem;
+	font-size: var(--fs-500);
 }
 
 .social-link:hover {
@@ -116,9 +124,9 @@ $cv-icon-aspect-ratio: 1.33;
 .feature-title {
 	margin-top: 0rem;
 	margin-bottom: 0rem;
-	font-size: 2rem;
+	font-size: var(--fs-800);
 	font-weight: 600;
-	// text-align: center;
+	color: var(--text-display);
 }
 
 .feature-title > a {
@@ -128,7 +136,8 @@ $cv-icon-aspect-ratio: 1.33;
 .feature-text {
 	grid-column: text;
 	padding-bottom: 1rem;
-	font-size: 1.2rem;
+	font-size: var(--fs-500);
+	max-width: 41rem;
 }
 
 .feature-more {
@@ -157,7 +166,7 @@ $cv-icon-aspect-ratio: 1.33;
 	text-align: center;
 	grid-column: 1fr;
 	transition: all .2s ease-in-out;
-	font-size: 1rem;
+	font-size: var(--fs-400);
 	color: $text-color;
 	font-weight: 500;
 }
@@ -190,29 +199,68 @@ $cv-icon-aspect-ratio: 1.33;
 		height: 100%;
 	}
 
-	#intro-title {
-		font-size: 2rem;
-	}
-
 	#intro-subtitle {
-		font-size: 1.35rem;
+		font-size: var(--fs-500);
 	}
 
+	// The three pills share the row, each as wide as its label needs.
 	#everything-else {
 		display: flex;
 		flex-direction: row;
+		margin-left: -0.25rem;
+		margin-right: -0.25rem;
+		// Full width on a phone, and no wider than this on a small tablet.
+		max-width: 30rem;
 	}
 
 	#everything-else > a {
-		background-color: $black-025;
-		border-radius: 5rem;
-		padding: 0.5rem 1.15rem;
-		margin: 0.25rem;
-		// font-size: 1.1rem;
-		color: $text-color;
-		font-weight: 500;
+		flex: 1 1 auto;
+		padding: 0.6rem 0.75rem;
+		white-space: nowrap;
 	}
 
+}
+
+// Below this width the icons would push the third pill off the row.
+@media screen and (max-width: 420px) {
+	#everything-else .icon {
+		display: none;
+	}
+}
+
+// The smallest phones: the portrait, the title and the five social buttons
+// each give up a little so the row still fits beside the portrait.
+@media screen and (max-width: 380px) {
+	#intro-image-wrapper {
+		width: 4.5rem;
+		height: 4.5rem;
+	}
+
+	#intro-title {
+		font-size: 1.75rem;
+	}
+
+	#intro-title-socials {
+		grid-gap: 0.35rem;
+	}
+
+	.social-link,
+	.social-link > i {
+		height: 2.25rem;
+		width: 2.25rem;
+		line-height: 2.25rem;
+	}
+}
+
+@media screen and (max-width: 340px) {
+	#intro-image-wrapper {
+		width: 4rem;
+		height: 4rem;
+	}
+
+	#intro-title {
+		font-size: 1.5rem;
+	}
 }
 
 

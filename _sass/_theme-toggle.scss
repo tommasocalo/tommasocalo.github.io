@@ -49,6 +49,16 @@ html:not([data-theme]) .theme-toggle { display: none; }
   .theme-toggle { display: none; }
 }
 
+// Above 1100px the page column leaves a free margin and the toggle floats
+// there for the whole scroll. At 1100px and below the content runs to the
+// page edge, where a floating toggle would sit on top of text and figures, so
+// it stays in the same corner but scrolls away with the top of the page.
+@media screen and (max-width: $homepage-pre-mobile) {
+  .theme-toggle {
+    position: absolute;
+  }
+}
+
 // Deliberately NOT moved to the bottom on narrow screens: a control that
 // changes corner when the window is resized reads as a bug, not as a layout.
 @media screen and (max-width: $mobile) {

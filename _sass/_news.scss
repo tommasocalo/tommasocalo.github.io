@@ -52,23 +52,26 @@
     display: inline-flex;
     align-items: baseline;
     gap: 0.35rem;
-    font-size: 0.72rem;
+    font-size: var(--fs-200);
     font-weight: 600;
     letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
     padding: 0.2rem 0.6rem;
+    margin: 0.25rem;
     border-radius: 1rem;
     color: var(--text-subtle);
     background: transparent;
     border: 1px solid transparent;
     text-decoration: none;
-    transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
 
 .news-years__chip:hover {
     color: var(--accent);
+    background: var(--surface-raised-hover);
     border-color: var(--border);
     text-decoration: none;
+    transform: scale(1.03);
 }
 
 .news-years__chip[aria-current="true"] {
@@ -77,9 +80,9 @@
 }
 
 .news-years__n {
-    font-size: 0.64rem;
+    font-size: var(--fs-100);
     font-weight: 500;
-    color: var(--text-faint);
+    color: var(--text-subtle);
 }
 
 .news-years__chip[aria-current="true"] .news-years__n {
@@ -152,7 +155,7 @@
     column-gap: var(--news-gap);
     align-items: baseline;
     padding: 0.75rem 0 0.5rem;
-    font-size: 0.78rem;
+    font-size: var(--fs-300);
     font-weight: 700;
     // Fades out rather than cutting, so the spine keeps reading as continuous.
     background: linear-gradient(to bottom, var(--surface) 64%, transparent);
@@ -192,10 +195,10 @@
 
 .news-year__n {
     padding-left: var(--news-indent);
-    font-size: 0.68rem;
+    font-size: var(--fs-200);
     font-weight: 500;
     letter-spacing: 0.04em;
-    color: var(--text-faint);
+    color: var(--text-subtle);
 }
 
 // List & items -------------------------------------------------------------
@@ -266,7 +269,7 @@
 
 .news-timeline__date {
     display: block;
-    font-size: 0.72rem;
+    font-size: var(--fs-200);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-subtle);
@@ -280,11 +283,11 @@
 // Type. Scanning aid: at fifty entries you look down the gutter for AWARD.
 .news-timeline__kind {
     display: block;
-    font-size: 0.6rem;
+    font-size: var(--fs-100);
     letter-spacing: 0.11em;
     text-transform: uppercase;
-    font-weight: 600;
-    color: var(--text-faint);
+    font-weight: 500;
+    color: var(--text-subtle);
     margin-top: 0.1rem;
     white-space: nowrap;
 }
@@ -329,7 +332,7 @@
 }
 
 .news-timeline__title {
-    font-size: 1rem;
+    font-size: var(--fs-400);
     line-height: 1.4;
     font-weight: 600;
     color: var(--text-strong);
@@ -357,7 +360,7 @@
 }
 
 .news-timeline__summary {
-    font-size: 0.92rem;
+    font-size: var(--fs-350);
     line-height: 1.55;
     color: var(--text-muted);
     margin: 0;
@@ -392,7 +395,7 @@
     flex-wrap: wrap;
     gap: 0.3rem;
     margin-top: 0.55rem;
-    font-size: 0.74rem;
+    font-size: var(--fs-200);
 }
 
 .news-timeline__links a {
@@ -418,7 +421,7 @@
 
 .news-timeline__links a i,
 .news-timeline__links a svg {
-    font-size: 0.68rem;
+    font-size: var(--fs-100);
     opacity: 0.8;
 }
 
@@ -453,7 +456,9 @@
     align-items: center;
     gap: 0.35rem;
     margin: 0;
-    font-size: 0.8rem;
+    // The padding is there for a fingertip; the text does not move.
+    padding: 0.35rem 0;
+    font-size: var(--fs-300);
     font-weight: 600;
     color: var(--text-subtle);
     text-decoration: none;
@@ -591,10 +596,6 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
     .news-year__n {
         text-align: left;
         padding-left: 0;
-    }
-
-    .news-timeline__title {
-        font-size: 0.98rem;
     }
 
     .news-more {
@@ -790,7 +791,7 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
 }
 
 .news-pager__pos {
-    font-size: 0.72rem;
+    font-size: var(--fs-200);
     font-variant-numeric: tabular-nums;
     color: var(--text-subtle);
 }

@@ -16,11 +16,12 @@ url: /papers/semacces
 pdf: /papers/26-semacces-chiea.pdf
 doi: 10.1145/3772363.3799364
 type: extended-abstract
-figure: /images/papers/26-semacces-chiea.png
+figure: /images/papers/26-semacces-chiea.jpg
 selected: true
 feature-title: Semantic Accessibility in LLM-Generated UIs
 feature-description: Measuring semantic accessibility violations that automated tools miss in LLM-generated web interfaces, using an LLM-as-judge approach.
-image: /images/papers/26-semacces-chiea.png
+image: /images/papers/26-semacces-chiea.jpg
+thumb: /images/papers/thumbs/26-semacces-chiea.webp
 featured: true
 feature-order: 4
 bibtex: |-
