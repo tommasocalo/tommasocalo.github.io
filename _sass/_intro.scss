@@ -203,7 +203,9 @@ $cv-icon-aspect-ratio: 1.33;
 		font-size: var(--fs-500);
 	}
 
-	// The three pills share the row, each as wide as its label needs.
+	// The three pills fill the row, icon and label as on a desktop. They
+	// start from equal shares; Publications, the longest label, takes what it
+	// needs and the other two split the rest evenly.
 	#everything-else {
 		display: flex;
 		flex-direction: row;
@@ -214,15 +216,21 @@ $cv-icon-aspect-ratio: 1.33;
 	}
 
 	#everything-else > a {
-		flex: 1 1 auto;
-		padding: 0.6rem 0.75rem;
+		flex: 1 1 0;
+		padding: 0.55rem 0.7rem;
+		font-size: var(--fs-350);
 		white-space: nowrap;
+	}
+
+	#everything-else .icon-right-space {
+		margin-right: 0.4rem;
 	}
 
 }
 
-// Below this width the icons would push the third pill off the row.
-@media screen and (max-width: 420px) {
+// Only the narrowest phones lose the icons, where the three labels alone
+// fill the row.
+@media screen and (max-width: 359px) {
 	#everything-else .icon {
 		display: none;
 	}

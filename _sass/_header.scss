@@ -65,12 +65,15 @@
     }
 
     #masthead > nav {
-        margin-left: -0.25rem;
-        margin-right: -0.25rem;
+        margin-left: -0.2rem;
+        margin-right: -0.2rem;
     }
 
+    // Tight enough for the name and the three pills to share one row on a
+    // 390px phone.
     #masthead nav > a {
-        padding: 0.4rem 0.7rem;
+        padding: 0.4rem 0.6rem;
+        margin: 0.2rem;
     }
 
     #masthead nav .icon {
