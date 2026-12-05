@@ -3,10 +3,15 @@ $column-width: 3.5rem;
 // Base grid
 // Sizes: screen > page > middle > text 
 // Asides: kicker (left), and gutter (right)
+//
+// A column's width comes from the window alone, never from what is placed in
+// it: the minimum is 0, not min-content. With a content-based minimum a long
+// BibTeX line, or just a longer title, makes that page's columns wider than
+// the next page's.
 main, header, footer {
 	display: grid;
 	justify-items: stretch;
-	grid-template-columns: [screen-start] 1fr [page-start kicker-start] minmax(min-content, $column-width) [middle-start] minmax(min-content, $column-width) [text-start kicker-end] repeat(8, minmax(min-content, $column-width)) [text-end gutter-start] minmax(min-content, $column-width) [middle-end] minmax(min-content, $column-width) [page-end gutter-end] 1fr [screen-end];
+	grid-template-columns: [screen-start] 1fr [page-start kicker-start] minmax(0, $column-width) [middle-start] minmax(0, $column-width) [text-start kicker-end] repeat(8, minmax(0, $column-width)) [text-end gutter-start] minmax(0, $column-width) [middle-end] minmax(0, $column-width) [page-end gutter-end] 1fr [screen-end];
 	grid-column-gap: 1.5rem;
 }
 
