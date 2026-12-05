@@ -11,9 +11,7 @@ bg: true
 {% endcase %}
 {% assign bib = page.bibtex | strip %}
 
-<nav class="crumb" aria-label="Breadcrumb">
-	<a href="{{ site.baseurl }}/publications/"><span aria-hidden="true">&larr;</span> Publications</a>
-</nav>
+{% include crumb.html href="/publications/" label="Publications" %}
 
 <div class="paper-head">
 	<p class="paper-kicker">{{ paper_kind }} <span aria-hidden="true">&middot;</span> {{ page.venue-shorthand | default: page.venue }} {{ page.year }}</p>

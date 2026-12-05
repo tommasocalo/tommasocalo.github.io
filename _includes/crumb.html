@@ -1,0 +1,47 @@
+{% comment %}
+  The way back, above the title of a paper or a post. As printed it leads to
+  the list the page belongs to (include.href, include.label). A visitor who
+  came from another of the site's main pages is taken back there instead, and
+  to the place on it they left: opening a paper from the home page and going
+  back returns to the home page, not to Publications.
+{% endcomment %}
+<nav class="crumb" aria-label="Breadcrumb">
+	<a href="{{ site.baseurl }}{{ include.href }}"><span aria-hidden="true">&larr;</span> {{ include.label }}</a>
+</nav>
+<script>
+(function () {
+	var a = document.querySelector('.crumb a');
+	if (!a || !document.referrer) return;
+	var from;
+	try { from = new URL(document.referrer); } catch (e) { return; }
+	var base = '{{ site.baseurl }}';
+	var names = {};
+	names[base + '/'] = 'Home';
+	names[base + '/cv/'] = 'CV';
+	names[base + '/publications/'] = 'Publications';
+	names[base + '/news/'] = 'News';
+	var name = names[from.pathname];
+	if (from.origin !== location.origin || !name) return;
+	a.setAttribute('href', from.pathname);
+	a.lastChild.nodeValue = ' ' + name;
+
+	// Going back through the history, not to a fresh copy of that page, is
+	// what returns the visitor to the place they left. It is done only when
+	// the entry before this page is known to be that page.
+	var anchored = false;
+	window.addEventListener('hashchange', function () { anchored = true; });
+	a.addEventListener('click', function (e) {
+		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		var nav = window.navigation;
+		if (nav && nav.entries && nav.currentEntry) {
+			var all = nav.entries(), i = nav.currentEntry.index - 1;
+			// This page's own #anchors are not the page before it.
+			while (i >= 0 && new URL(all[i].url).pathname === location.pathname) i--;
+			if (i >= 0 && new URL(all[i].url).pathname === from.pathname) { e.preventDefault(); nav.traverseTo(all[i].key); }
+		} else if (history.length > 1 && !anchored) {
+			e.preventDefault();
+			history.back();
+		}
+	});
+})();
+</script>
