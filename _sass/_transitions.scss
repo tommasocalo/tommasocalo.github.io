@@ -1,0 +1,189 @@
+// Moving between pages. A browser with cross-document view transitions draws
+// the change; any other just loads the next page, and so does a visitor who
+// asked for less motion.
+//
+// Two elements with the same view-transition-name, one on the page being left
+// and one on the page being entered, are drawn as one thing that travels from
+// the first to the second. Everything without a name is the page itself: it
+// lets go and lifts a little, and the next page comes up into place.
+//
+//   site-nav       the bar, wherever it is in view
+//   nav-cv, nav-publications, nav-news
+//                  a destination: its link in the bar or, on the home page
+//                  while the bar is away, its button in the hero. Going home,
+//                  the bar's links come down into the buttons; leaving, the
+//                  buttons go up into the bar.
+//   nav-current    the mark of the section being read, which slides from one
+//                  link of the bar to another
+//   me             the portrait: small in the bar, large in the hero
+//   theme-toggle   whichever theme toggle is in use
+//   fig-<paper>    a paper's figure and, while that paper is being opened, its
+//                  thumbnail (named at the click, see _includes/head.html)
+//
+// A name can be on one element at a time, or the browser drops the whole
+// transition. That is why each pair below is split on .is-away, the state of
+// the bar on the home page (see _includes/site-nav.html).
+
+.site-nav:not(.is-away) {
+	view-transition-name: site-nav;
+}
+
+.site-nav:not(.is-away) .site-nav__home img,
+.site-nav.is-away ~ main #intro-image {
+	view-transition-name: me;
+}
+
+.site-nav:not(.is-away) .site-nav__links a[href$="/cv/"],
+.site-nav.is-away ~ main #everything-else > a[href$="/cv/"] {
+	view-transition-name: nav-cv;
+}
+
+.site-nav:not(.is-away) .site-nav__links a[href$="/publications/"],
+.site-nav.is-away ~ main #everything-else > a[href$="/publications/"] {
+	view-transition-name: nav-publications;
+}
+
+.site-nav:not(.is-away) .site-nav__links a[href$="/news/"],
+.site-nav.is-away ~ main #everything-else > a[href$="/news/"] {
+	view-transition-name: nav-news;
+}
+
+.site-nav:not(.is-away) .site-nav__links a.is-current::before {
+	view-transition-name: nav-current;
+}
+
+// From 1101px the floating toggle is on every page. Below that it is the one
+// in the bar, or the floating one while the bar is away.
+@media screen and (min-width: $homepage-pre-mobile + 1) {
+	.theme-toggle--float {
+		view-transition-name: theme-toggle;
+	}
+}
+
+@media screen and (max-width: $homepage-pre-mobile) {
+	.site-nav.is-away ~ .theme-toggle--float,
+	.site-nav:not(.is-away) .theme-toggle {
+		view-transition-name: theme-toggle;
+	}
+}
+
+// On the home page the same exchange happens without leaving the page: the
+// bar comes in, or goes away, as the hero's buttons scroll past, and the
+// script in _includes/site-nav.html sets .vt-bar for as long as it takes. The
+// page itself takes no part then. It stays live, and keeps scrolling, under
+// the pieces that travel.
+:root.vt-bar {
+	view-transition-name: none;
+}
+
+:root.vt-bar .site-nav {
+	transition: none;
+}
+
+:root.vt-bar::view-transition {
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+
+	::view-transition-old(root) {
+		animation: vt-page-leave 0.16s cubic-bezier(0.4, 0, 1, 1) both;
+	}
+
+	::view-transition-new(root) {
+		animation: vt-page-enter 0.4s cubic-bezier(0.16, 0.84, 0.3, 1) 0.04s both;
+	}
+
+	// What travels takes the whole time and slows into place.
+	::view-transition-group(*) {
+		animation-duration: 0.44s;
+		animation-timing-function: cubic-bezier(0.3, 0.8, 0.2, 1);
+	}
+
+	// Something with a name that only one of the two pages has belongs to
+	// that page, and leaves or arrives with it.
+	::view-transition-old(*):only-child {
+		animation: vt-page-leave 0.16s cubic-bezier(0.4, 0, 1, 1) both;
+	}
+
+	::view-transition-new(*):only-child {
+		animation: vt-page-enter 0.4s cubic-bezier(0.16, 0.84, 0.3, 1) 0.04s both;
+	}
+
+	// The bar is drawn above the page, the mark of the current section on the
+	// bar, and the links, the portrait and the toggle on top: in that order,
+	// whichever of the two pages the browser met each of them on.
+	::view-transition-group(site-nav) {
+		z-index: 1;
+	}
+
+	::view-transition-group(nav-current) {
+		z-index: 2;
+	}
+
+	::view-transition-group(nav-cv),
+	::view-transition-group(nav-publications),
+	::view-transition-group(nav-news),
+	::view-transition-group(me),
+	::view-transition-group(theme-toggle) {
+		z-index: 3;
+	}
+
+	// A link of the bar and a button of the hero have different proportions.
+	// Each keeps its own, centred, while one turns into the other; stretched
+	// to the other's shape the label would smear. The one gives way to the
+	// other early in the journey, so two labels of different sizes are not
+	// read on top of each other for long.
+	::view-transition-old(nav-cv),
+	::view-transition-new(nav-cv),
+	::view-transition-old(nav-publications),
+	::view-transition-new(nav-publications),
+	::view-transition-old(nav-news),
+	::view-transition-new(nav-news) {
+		height: 100%;
+		object-fit: contain;
+		animation-duration: 0.2s;
+	}
+
+	// The bar itself does not travel. Where only one of the two pages has it
+	// in view, it and its mark fade where they stand: out at once, in as the
+	// links arrive.
+	::view-transition-old(site-nav):only-child,
+	::view-transition-old(nav-current):only-child {
+		animation: vt-fade-out 0.12s ease both;
+	}
+
+	::view-transition-new(site-nav):only-child,
+	::view-transition-new(nav-current):only-child {
+		animation: vt-fade-in 0.26s ease 0.16s both;
+	}
+}
+
+@keyframes vt-page-leave {
+	to {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+}
+
+@keyframes vt-page-enter {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+
+@keyframes vt-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+	}
+}

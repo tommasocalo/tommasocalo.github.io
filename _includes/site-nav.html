@@ -20,12 +20,34 @@
 (function () {
 	var nav = document.getElementById('site-nav');
 	if (!nav) return;
+	var root = document.documentElement;
+	var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+	var away = nav.classList.contains('is-away');
+	var running = 0;
+	function apply() { nav.classList.toggle('is-away', away); }
+	// The bar comes in and goes away. Where the browser can draw it, the
+	// hero's buttons and portrait turn into the bar's links and portrait, and
+	// back (they share view-transition-names, see _sass/_transitions.scss);
+	// .vt-bar keeps the rest of the page out of it. Elsewhere the bar slides.
+	function set(next) {
+		if (next === away) return;
+		away = next;
+		if (!document.startViewTransition || still.matches) { apply(); return; }
+		function done() { if (--running === 0) { root.classList.remove('vt-bar'); apply(); } }
+		running++;
+		root.classList.add('vt-bar');
+		try { document.startViewTransition(apply).finished.then(done, done); } catch (e) { done(); }
+	}
 	function start() {
 		var pills = document.getElementById('everything-else');
-		if (!pills || !('IntersectionObserver' in window)) { nav.classList.remove('is-away'); return; }
+		if (!pills || !('IntersectionObserver' in window)) { away = false; apply(); return; }
+		// The same test once by hand: the observer first answers after a frame,
+		// and a page reopened part of the way down should start with the bar in.
+		away = pills.getBoundingClientRect().bottom > 0;
+		apply();
 		new IntersectionObserver(function (entries) {
 			var e = entries[entries.length - 1];
-			nav.classList.toggle('is-away', e.isIntersecting || e.boundingClientRect.top > 0);
+			set(e.isIntersecting || e.boundingClientRect.top > 0);
 		}).observe(pills);
 	}
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

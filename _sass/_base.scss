@@ -76,17 +76,3 @@ img {
     justify-content: center;
 }
 
-// Moving between pages: the old page fades into the new one, the navigation
-// bar stays where it is, and a paper's thumbnail grows into its figure (the
-// two share a view-transition-name, set where they are printed). A browser
-// without view transitions just loads the next page.
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
-.site-nav {
-  view-transition-name: site-nav;
-}
-
