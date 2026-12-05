@@ -31,9 +31,10 @@ var ART = (document.getElementById('bg') || {}).dataset
   if (ART !== 'sketch') return;
   var canvas = document.getElementById('bg');
   if (!canvas) return;
-  /* Same capability question as everywhere else: is ANY fine pointer
-     available? Without one there is nothing to resolve, so nothing runs. */
-  if (window.matchMedia('not ((any-hover: hover) and (any-pointer: fine))').matches) return;
+  /* Without a fine pointer nothing follows the hand, but the wall still
+     works on its own (see armAuto). On a touch screen it does so at a slower
+     pace: fewer mockups resolving at once, longer pauses between them. */
+  var TOUCH_ONLY = window.matchMedia('not ((any-hover: hover) and (any-pointer: fine))').matches;
 
   var ctx = canvas.getContext('2d');
   if (!ctx.roundRect) {                       /* tiny fallback for old engines */
@@ -366,7 +367,7 @@ var ART = (document.getElementById('bg') || {}).dataset
     return drawGlassLenses();
   }
 
-  var GLASS_SEL = '.cover, #masthead nav > a, #everything-else > a, .social-link, .theme-toggle, .news-pager__btn';
+  var GLASS_SEL = '.cover, #everything-else > a, .social-link, .theme-toggle--float, .news-pager__btn';
   var glassEls = [];
   function scanGlass() {
     glassEls = Array.prototype.slice.call(document.querySelectorAll(GLASS_SEL));
@@ -786,14 +787,14 @@ var ART = (document.getElementById('bg') || {}).dataset
         var busyIdx = {};
         for (var q = 0; q < autos.length; q++) busyIdx[autos[q].i] = 1;
         var free = vis.filter(function (n) { return !busyIdx[n]; });
-        if (free.length && autos.length < 5) {
+        if (free.length && autos.length < (TOUCH_ONLY ? 2 : 5)) {
           autos.push({ i: free[Math.floor(Math.random() * free.length)],
                        t0: performance.now(), dur: 3200 + Math.random() * 2600 });
           schedule();
         }
       }
       armAuto();
-    }, 600 + Math.random() * 1500);
+    }, (600 + Math.random() * 1500) * (TOUCH_ONLY ? 2.5 : 1));
   }
   function schedule() { if (!rafId && !document.hidden && !hidden()) rafId = requestAnimationFrame(tick); }
 

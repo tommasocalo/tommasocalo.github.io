@@ -21,6 +21,36 @@ footer {
     color: $footer-text;
 }
 
+// The same ways to reach him as on the home page, on every page.
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.footer-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: var(--text-footer-muted);
+    transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+    color: var(--text-footer);
+    background-color: var(--glass-tint-strong);
+    text-decoration: none;
+}
+
+.footer-links .icon {
+    font-size: 1.1rem;
+}
+
 // The year is part of the sentence, not a date stamp.
 #footer-center time {
     color: inherit;

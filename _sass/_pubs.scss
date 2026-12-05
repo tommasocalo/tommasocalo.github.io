@@ -120,15 +120,12 @@
 	margin-top: 0.5rem;
 }
 
-// Between a phone and a desktop the page has no gutter to spare: the list
-// moves into the text column and the thumbnail takes its left edge.
-@media screen and (max-width: $homepage-pre-mobile) {
+// Below 984px the page grid's columns shrink, and the gutter with them. The
+// thumbnail follows the same arithmetic (two columns and the gap between
+// them), so a title still starts on the edge of the text column.
+@media screen and (min-width: 769px) and (max-width: 983px) {
 	.pubs {
-		grid-column: text;
-	}
-
-	.pub-year__head {
-		padding-left: 0;
+		--pub-thumb: calc((100vw - 19.5rem) / 6 + 1.5rem);
 	}
 }
 
@@ -141,6 +138,10 @@
 
 	.pub__thumb {
 		display: none;
+	}
+
+	.pub-year__head {
+		padding-left: 0;
 	}
 
 	.pub__award {

@@ -3,8 +3,8 @@
   {% include head.html %}
   <body{% if page.bg or layout.bg %} class="has-bg"{% endif %}>
     {% if page.bg or layout.bg %}{% include bg.html %}{% endif %}
+    {% include site-nav.html %}
     {% include theme-toggle.html %}
-    {% include header.html %}
     <main>
       {{ content }}
     </main>

@@ -35,6 +35,26 @@
 	margin-top: 0.75rem;
 }
 
+// The rail and the main column are a wide-screen arrangement (see the end of
+// this file). Up to there the wrappers dissolve, and what they contain lines
+// up in the text column like everything else.
+.paper-body,
+.paper-rail,
+.paper-main {
+	display: contents;
+}
+
+// Dissolved wrappers leave their children to the page grid, which only
+// places its own direct children, so they are placed here.
+.paper-rail > *,
+.paper-main > * {
+	grid-column: text;
+}
+
+.paper-main > .paper-figure {
+	grid-column: middle;
+}
+
 .paper-kicker {
 	margin: 0 0 0.5rem;
 	font-size: var(--fs-200);
@@ -272,5 +292,68 @@
 	#paper-materials a,
 	.paper-soon {
 		padding: 0.55rem 0.95rem;
+	}
+}
+
+// A wide screen: the rail says who wrote the paper, where it appeared and how
+// to get it, and stays in view while the paper is read. It hangs in the left
+// gutter, where the publications list keeps its thumbnails and the news page
+// its dates, so the title and the text start on the same edge as on every
+// other page. The figure is the one thing that runs to the full width.
+@media screen and (min-width: 1101px) {
+	.paper-head {
+		grid-column: text-start / page-end;
+	}
+
+	.paper-body {
+		grid-column: page;
+		display: grid;
+		// The rail is wider than the gutter, so it starts a little to its left.
+		grid-template-columns: 12.5rem minmax(0, 1fr);
+		column-gap: 1.5rem;
+		margin-left: -4rem;
+		margin-top: 2rem;
+		align-items: start;
+	}
+
+	.paper-rail {
+		display: block;
+		position: sticky;
+		top: 5rem;
+	}
+
+	.paper-rail .paper-authors {
+		flex-direction: column;
+		gap: 0.6rem;
+		margin-top: 0;
+	}
+
+	.paper-rail .paper-venue {
+		margin-top: 1.25rem;
+		font-size: var(--fs-300);
+	}
+
+	.paper-rail #paper-materials {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.paper-rail #paper-materials a {
+		justify-content: center;
+	}
+
+	.paper-main {
+		display: block;
+		min-width: 0;
+	}
+
+	.paper-main .paper-figure {
+		margin-top: 0;
+	}
+
+	// Text keeps the measure of the text column under the wider figure.
+	.paper-main .paper-section,
+	.paper-main .paper-nav {
+		max-width: 38.5rem;
 	}
 }

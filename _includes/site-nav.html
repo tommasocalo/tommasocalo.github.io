@@ -1,0 +1,34 @@
+{% comment %}
+  The navigation bar: one frosted capsule at the top of every page. On the
+  home page it starts out of view (is-away) and comes in once the three pills
+  of the hero have scrolled off, so the same links are never on screen twice.
+{% endcomment %}
+<nav class="site-nav{% if page.layout == 'home' %} is-away{% endif %}" id="site-nav" aria-label="Site">
+	<a class="site-nav__home" href="{{ site.baseurl }}/"{% if page.layout == 'home' %} aria-current="page"{% endif %} aria-label="{{ site.author.name }}, home">
+		<img src="{{ site.baseurl }}/images/people/tommaso-calo.jpg" alt="" width="28" height="28">
+		<span>{{ site.title }}</span>
+	</a>
+	<span class="site-nav__links">
+		{% include nav-links.html %}
+	</span>
+	{% include theme-toggle-button.html %}
+</nav>
+{% if page.layout == 'home' %}
+<noscript><style>.site-nav.is-away { opacity: 1; visibility: visible; transform: none; }</style></noscript>
+<script>
+// On the home page the bar waits until the hero's own pills are gone.
+(function () {
+	var nav = document.getElementById('site-nav');
+	if (!nav) return;
+	function start() {
+		var pills = document.getElementById('everything-else');
+		if (!pills || !('IntersectionObserver' in window)) { nav.classList.remove('is-away'); return; }
+		new IntersectionObserver(function (entries) {
+			var e = entries[entries.length - 1];
+			nav.classList.toggle('is-away', e.isIntersecting || e.boundingClientRect.top > 0);
+		}).observe(pills);
+	}
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+{% endif %}

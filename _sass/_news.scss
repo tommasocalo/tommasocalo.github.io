@@ -419,8 +419,7 @@
     text-decoration: none;
 }
 
-.news-timeline__links a i,
-.news-timeline__links a svg {
+.news-timeline__links a .icon {
     font-size: var(--fs-100);
     opacity: 0.8;
 }
@@ -534,6 +533,19 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
     html.news-snap,
     html.news-snap-mandatory {
         scroll-snap-type: none;
+    }
+}
+
+// Tablet -------------------------------------------------------------------
+// Below 984px the page grid's columns start to shrink, and with them the
+// gutter the dates sit in. The gap and the indent tighten, and the date
+// column takes what is left of the gutter (two columns and their gaps), so a
+// headline still starts on the edge of the text column.
+@media screen and (min-width: 769px) and (max-width: 983px) {
+    .news {
+        --news-gap: 1.25rem;
+        --news-indent: 1.25rem;
+        --news-date-col: calc((100vw - 19.5rem) / 6 + 0.5rem);
     }
 }
 

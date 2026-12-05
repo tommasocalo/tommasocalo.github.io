@@ -1,13 +1,9 @@
-// Floating, because the homepage and the CV deliberately have no header to put
-// it in. Small enough to ignore, always in the same place on every page.
+// The theme toggle is one button in two places: floating in the top right
+// corner, and inside the navigation bar. This is what the two share.
 .theme-toggle {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 50;
-
   width: 2rem;
   height: 2rem;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -49,20 +45,50 @@ html:not([data-theme]) .theme-toggle { display: none; }
   .theme-toggle { display: none; }
 }
 
-// Above 1100px the page column leaves a free margin and the toggle floats
-// there for the whole scroll. At 1100px and below the content runs to the
-// page edge, where a floating toggle would sit on top of text and figures, so
-// it stays in the same corner but scrolls away with the top of the page.
+// The floating one. Above 1100px the page column leaves a free margin and it
+// stays there for the whole scroll.
+.theme-toggle--float {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+}
+
+// The one in the navigation bar: a plain round button, shown where the
+// floating one is not.
+.site-nav .theme-toggle {
+  display: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: transparent;
+}
+
+.site-nav .theme-toggle:hover {
+  background: var(--glass-tint-strong);
+}
+
+// At 1100px and below the content runs to the page edge, where a floating
+// toggle would sit on top of text and figures. The bar takes it over; on the
+// home page, where the bar is away at the top, the floating one stays in its
+// corner and scrolls off with the hero.
 @media screen and (max-width: $homepage-pre-mobile) {
-  .theme-toggle {
+  .theme-toggle--float {
     position: absolute;
+  }
+
+  body:not(.is-home) .theme-toggle--float {
+    display: none;
+  }
+
+  .site-nav .theme-toggle {
+    display: flex;
   }
 }
 
 // Deliberately NOT moved to the bottom on narrow screens: a control that
 // changes corner when the window is resized reads as a bug, not as a layout.
 @media screen and (max-width: $mobile) {
-  .theme-toggle {
+  .theme-toggle--float {
     top: 0.75rem;
     right: 0.75rem;
   }
@@ -81,15 +107,24 @@ html:not([data-theme]) .theme-toggle { display: none; }
   border: 0;
 }
 
-// Social icons. The colour used to be an inline style="color:" straight from the
-// data file, which no token could override — the greys scored 2.09 on the dark
-// page. Now the data supplies --brand / --brand-dark and the stylesheet decides.
-.social-link i,
-.cv-social-link i {
+// Icons: glyphs from assets/icons.svg, filled with the colour of the text they
+// sit in. Each is 1em tall and as wide as its glyph (the element's own width
+// and height, set by _includes/icon.html), so an icon is resized with
+// font-size, never with width or height.
+.icon {
+	flex: none;
+	fill: currentColor;
+	vertical-align: -0.125em;
+}
+
+// Social icons take the colour of their service. The data supplies --brand /
+// --brand-dark and the stylesheet decides which one applies.
+.social-link .icon,
+.cv-social-link .icon {
 	color: var(--brand);
 }
 
-:root[data-theme="dark"] .social-link i,
-:root[data-theme="dark"] .cv-social-link i {
+:root[data-theme="dark"] .social-link .icon,
+:root[data-theme="dark"] .cv-social-link .icon {
 	color: var(--brand-dark, var(--text));
 }

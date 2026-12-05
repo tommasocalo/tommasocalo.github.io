@@ -18,7 +18,15 @@ bg: true
 <div class="paper-head">
 	<p class="paper-kicker">{{ paper_kind }} <span aria-hidden="true">&middot;</span> {{ page.venue-shorthand | default: page.venue }} {{ page.year }}</p>
 	<h1 class="paper-title">{{ page.title }}</h1>
+</div>
 
+{% comment %}
+  On a wide screen the rail (who, where, the links) stays beside the paper
+  while it is read. Below that the two wrappers dissolve and everything is
+  one column again, in this order.
+{% endcomment %}
+<div class="paper-body">
+<aside class="paper-rail" aria-label="About this paper">
 	<ul class="paper-authors">
 		{% for person in page.authors %}
 		<li class="author">{% include person-image.html person=person %}<span>{% include person.html person=person %}{% for p in page.equal-contribution %}{% if person == p %}*{% endif %}{% endfor %}</span></li>
@@ -26,32 +34,33 @@ bg: true
 	</ul>
 
 	<p class="paper-venue">{{ page.venue }}{% if page.location %}, {{ page.location }}{% endif %}</p>
-	{% if page.award %}<p class="paper-award"><i class="fas fa-trophy" aria-hidden="true"></i> {{ page.award }}</p>{% endif %}
-	{% if page.highlight %}<p class="paper-award"><i class="fas fa-star" aria-hidden="true"></i> {{ page.highlight }}</p>{% endif %}
+	{% if page.award %}<p class="paper-award">{% include icon.html name="trophy" %} {{ page.award }}</p>{% endif %}
+	{% if page.highlight %}<p class="paper-award">{% include icon.html name="star" %} {{ page.highlight }}</p>{% endif %}
 	{% if page.equal-contribution %}<p class="paper-note">*Authors contributed equally</p>{% endif %}
 
 	<div id="paper-materials">
 		{% if page.coming-soon == true %}<span class="paper-soon">Coming soon</span>{% endif %}
-		{% if page.pdf %}<a class="is-primary" href="{{ page.pdf }}"><i class="far fa-file-pdf" aria-hidden="true"></i> PDF</a>{% endif %}
-		{% if page.doi %}<a href="https://doi.org/{{ page.doi }}"><i class="fas fa-anchor" aria-hidden="true"></i> DOI</a>{% endif %}
-		{% if page.website %}<a href="{{ page.website }}"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>{% endif %}
-		{% if page.demo %}<a href="{{ page.demo }}"><i class="fas fa-play" aria-hidden="true"></i> Demo</a>{% endif %}
-		{% if page.code %}<a href="{{ page.code }}"><i class="fas fa-code" aria-hidden="true"></i> Code</a>{% endif %}
-		{% if page.data %}<a href="{{ page.data }}"><i class="fas fa-database" aria-hidden="true"></i> Data</a>{% endif %}
-		{% if page.video %}<a href="{{ page.video }}"><i class="fas fa-film" aria-hidden="true"></i> Video</a>{% endif %}
-		{% if page.talk %}<a href="{{ page.talk }}"><i class="fas fa-video" aria-hidden="true"></i> Talk</a>{% endif %}
-		{% if page.recording %}<a href="{{ page.recording }}"><i class="fas fa-video" aria-hidden="true"></i> Recording</a>{% endif %}
-		{% if page.slides %}<a href="{{ page.slides }}"><i class="fas fa-window-maximize" aria-hidden="true"></i> Slides</a>{% endif %}
-		{% if page.poster %}<a href="{{ page.poster }}"><i class="fas fa-image" aria-hidden="true"></i> Poster</a>{% endif %}
-		{% if page.blog %}<a href="{{ page.blog }}"><i class="fas fa-newspaper" aria-hidden="true"></i> Blog</a>{% endif %}
-		{% if page.preview %}<a href="{{ page.preview }}"><i class="fas fa-eye" aria-hidden="true"></i> Preview</a>{% endif %}
-		{% if bib != "" %}<a href="#bibtex"><i class="fas fa-quote-right" aria-hidden="true"></i> Cite</a>{% endif %}
+		{% if page.pdf %}<a class="is-primary" href="{{ page.pdf }}">{% include icon.html name="pdf-outline" %} PDF</a>{% endif %}
+		{% if page.doi %}<a href="https://doi.org/{{ page.doi }}">{% include icon.html name="anchor" %} DOI</a>{% endif %}
+		{% if page.website %}<a href="{{ page.website }}">{% include icon.html name="globe" %} Website</a>{% endif %}
+		{% if page.demo %}<a href="{{ page.demo }}">{% include icon.html name="play" %} Demo</a>{% endif %}
+		{% if page.code %}<a href="{{ page.code }}">{% include icon.html name="code" %} Code</a>{% endif %}
+		{% if page.data %}<a href="{{ page.data }}">{% include icon.html name="database" %} Data</a>{% endif %}
+		{% if page.video %}<a href="{{ page.video }}">{% include icon.html name="film" %} Video</a>{% endif %}
+		{% if page.talk %}<a href="{{ page.talk }}">{% include icon.html name="video" %} Talk</a>{% endif %}
+		{% if page.recording %}<a href="{{ page.recording }}">{% include icon.html name="video" %} Recording</a>{% endif %}
+		{% if page.slides %}<a href="{{ page.slides }}">{% include icon.html name="slides" %} Slides</a>{% endif %}
+		{% if page.poster %}<a href="{{ page.poster }}">{% include icon.html name="image" %} Poster</a>{% endif %}
+		{% if page.blog %}<a href="{{ page.blog }}">{% include icon.html name="news" %} Blog</a>{% endif %}
+		{% if page.preview %}<a href="{{ page.preview }}">{% include icon.html name="eye" %} Preview</a>{% endif %}
+		{% if bib != "" %}<a href="#bibtex">{% include icon.html name="quote" %} Cite</a>{% endif %}
 	</div>
-</div>
+</aside>
 
+<div class="paper-main">
 {% if page.figure %}
 <figure class="paper-figure l-middle">
-	<img src="{{ page.figure }}" alt="{% if page.caption %}{% else %}Figure: {{ page.feature-title | default: page.title | escape }}{% endif %}" width="1600" height="800">
+	<img src="{{ page.figure }}" alt="{% if page.caption %}{% else %}Figure: {{ page.feature-title | default: page.title | escape }}{% endif %}" width="1600" height="800" style="view-transition-name: fig-{{ page.url | split: '/' | last }}">
 	{% if page.caption %}<figcaption>{{ page.caption }}</figcaption>{% endif %}
 </figure>
 {% endif %}
@@ -90,6 +99,8 @@ bg: true
 	</a>
 	{% endif %}
 </nav>
+</div>
+</div>
 
 <script>
 // The copy button exists only where it can work.

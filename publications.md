@@ -32,7 +32,7 @@ Research publications for fans of Machine Learning and Human-Computer Interactio
 				<p class="pub__meta">Ph.D. dissertation <span aria-hidden="true">&middot;</span> 2025</p>
 				<h3 class="pub__title"><a href="{{ site.baseurl }}/phd-thesis.pdf">From Human Representations to AI Realization: Algorithms and Tools for Creating and Refining Interactive Systems</a></h3>
 				<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
-				<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/phd-thesis.pdf"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</a></span></div>
+				<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/phd-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
 			</div>
 		</li>
 		<li class="pub">
@@ -41,7 +41,7 @@ Research publications for fans of Machine Learning and Human-Computer Interactio
 				<p class="pub__meta">Master thesis <span aria-hidden="true">&middot;</span> 2021</p>
 				<h3 class="pub__title"><a href="{{ site.baseurl }}/projects/finsum/">Financial Time Series Summarization</a></h3>
 				<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
-				<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/papers/tommaso-calo-thesis.pdf"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</a></span></div>
+				<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/papers/tommaso-calo-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
 			</div>
 		</li>
 	</ol>

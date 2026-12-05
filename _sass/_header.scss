@@ -1,87 +1,172 @@
-#masthead {
-    border-bottom: 1px solid $border-color;
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
+// The navigation bar: one frosted capsule floating at the top of every page,
+// with the way home, the three destinations and, on narrow screens, the theme
+// toggle. It is frosted, unlike the clear pills, because page content scrolls
+// underneath it and the labels have to stay readable over anything.
+.site-nav {
+	position: fixed;
+	top: 0.75rem;
+	// Centred by its margins, not by left: 50% and a transform: that would
+	// leave it only half the screen to size itself in.
+	left: 0;
+	right: 0;
+	margin: 0 auto;
+	width: fit-content;
+	max-width: calc(100% - 1.5rem);
+	z-index: 60;
+
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.3rem;
+
+	border-radius: 999px;
+	border: 1px solid var(--glass-edge);
+	background-color: var(--surface);
+	background-color: color-mix(in srgb, var(--surface) 74%, transparent);
+	-webkit-backdrop-filter: blur(18px) saturate(1.7);
+	backdrop-filter: blur(18px) saturate(1.7);
+	box-shadow:
+		inset 0 1px 0 var(--glass-hi),
+		var(--glass-drop);
+
+	font-size: var(--fs-300);
+	white-space: nowrap;
+	transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.2s ease, visibility 0s;
 }
 
-#masthead > .site-title {
-    grid-column: text-start / 6;
-    font-size: var(--fs-600);
-    font-weight: 700;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+// Out of view above the page: the home page keeps it there while the hero's
+// own pills are on screen.
+.site-nav.is-away {
+	transform: translateY(-150%);
+	opacity: 0;
+	visibility: hidden;
+	transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.2s ease, visibility 0s 0.3s;
 }
 
-#masthead > .site-title > a {
-    color: var(--text-strong);
-}
-
-#masthead > .site-title > a:hover {
-    text-decoration: none;
-    color: var(--accent);
-}
-
-#masthead > nav {
-    grid-column: 6 / text-end;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
-    font-size: var(--fs-300);
-}
-
-#masthead nav > a {
-	background-color: $black-025;
-	border-radius: 5rem;
-	padding: 0.5rem 0.75rem;
-	margin: 0.25rem;
-	text-align: center;
-	grid-column: 1fr;
-	transition: all .2s ease-in-out;
-	color: $text-color;
+.site-nav a {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+	gap: 0.4rem;
+	height: 2.25rem;
+	border-radius: 999px;
+	color: var(--text);
 	font-weight: 500;
+	transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-#masthead nav > a:hover {
-    text-decoration: none;
-	background: $black-05;
-	transform: scale(1.03);
-    color: $text-color;
+.site-nav a:hover,
+.site-nav a:focus-visible {
+	color: var(--text-strong);
+	text-decoration: none;
 }
 
-// One row on a phone: the name on the left, the pills on the right, and room
-// kept clear at the far right for the floating theme toggle. Narrower than
-// that, the pills wrap under the name.
-@media screen and (max-width: $mobile) {
+.site-nav__home {
+	padding: 0 0.8rem 0 0.2rem;
+	font-size: var(--fs-350);
+	font-weight: 700 !important;
+	color: var(--text-strong) !important;
+}
 
-    #masthead {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        column-gap: 0.5rem;
-        padding: 0.5rem 3.25rem 0.5rem 1rem;
-    }
+.site-nav__home img {
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 50%;
+	object-fit: cover;
+}
 
-    #masthead > nav {
-        margin-left: -0.2rem;
-        margin-right: -0.2rem;
-    }
+.site-nav__links {
+	display: flex;
+	align-items: center;
+	gap: 0.125rem;
+	padding-left: 0.3rem;
+	border-left: 1px solid var(--border);
+}
 
-    // Tight enough for the name and the three pills to share one row on a
-    // 390px phone.
-    #masthead nav > a {
-        padding: 0.4rem 0.6rem;
-        margin: 0.2rem;
-    }
+.site-nav__links a {
+	padding: 0 0.8rem;
+}
 
-    #masthead nav .icon {
-        display: none;
-    }
+.site-nav__links a:hover {
+	background-color: var(--glass-tint-strong);
+}
 
+// The section being read.
+.site-nav__links a.is-current {
+	background-color: var(--glass-tint-strong);
+	color: var(--text-strong);
+	box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+// Pages other than the home start below the bar.
+body:not(.is-home) main {
+	padding-top: 3.25rem;
+}
+
+// A phone: the capsule spans the screen. The name gives way first, then the
+// icons, so the three labels always fit.
+@media screen and (max-width: 560px) {
+	.site-nav {
+		left: 0.6rem;
+		right: 0.6rem;
+		width: auto;
+		max-width: none;
+		justify-content: space-between;
+		gap: 0.15rem;
+	}
+
+	.site-nav__links {
+		flex: 1 1 auto;
+		justify-content: center;
+		border-left: 0;
+		padding-left: 0;
+	}
+
+	.site-nav__links a {
+		padding: 0 0.7rem;
+	}
+}
+
+@media screen and (max-width: 560px) {
+	.site-nav__links .icon {
+		display: none;
+	}
+}
+
+@media screen and (max-width: 440px) {
+	.site-nav__home {
+		padding-right: 0.2rem;
+	}
+
+	.site-nav__links a {
+		padding: 0 0.6rem;
+	}
+
+	.site-nav__home span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.site-nav {
+		background-color: var(--surface);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-nav,
+	.site-nav.is-away {
+		transition: none;
+	}
 }
 
 @media print {
-    #masthead { display: none; }
+	.site-nav { display: none; }
 }

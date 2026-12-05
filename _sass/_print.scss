@@ -13,7 +13,7 @@
 // left alone at the foot of a sheet.
 @media print {
 
-  .theme-toggle, #bg, .news-jump, .crumb, .paper-nav, .copy-btn {
+  .theme-toggle, #bg, .news-jump, .crumb, .paper-nav, .copy-btn, .footer-links {
     display: none !important;
   }
 
@@ -27,6 +27,11 @@
 
   html, footer {
     background: none;
+  }
+
+  // The space kept clear for the navigation bar is not needed on paper.
+  body:not(.is-home) main {
+    padding-top: 0;
   }
 
   footer {

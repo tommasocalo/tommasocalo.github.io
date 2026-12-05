@@ -111,7 +111,7 @@ My research bridges <b>Human–Computer Interaction</b> and <b>Artificial Intell
 <div><a href="{{ site.url }}/phd-thesis.pdf"><b>From Human Representations to AI Realization: Algorithms and Tools for Creating and Refining Interactive Systems</b></a></div>
 <div class="cv-description cv-authors">Tommaso Calò</div>
 <div class="cv-description"><i>Ph.D. Dissertation, Politecnico di Torino. Turin, Italy, 2025.</i></div>
-<div class="pub-misc"><a href="{{ site.url }}/phd-thesis.pdf"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</a></div>
+<div class="pub-misc"><a href="{{ site.url }}/phd-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></div>
 
 <div class="cv-spacer-large"></div>
 

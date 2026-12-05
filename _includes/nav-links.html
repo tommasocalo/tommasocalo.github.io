@@ -1,6 +1,6 @@
 {% comment %}
-  The site's destinations, shared by the home pills and the masthead.
-  A paper belongs to Publications and a news post to News, so those pills stay
+  The site's destinations, shared by the home pills and the navigation bar.
+  A paper belongs to Publications and a news post to News, so those links stay
   marked while reading one.
 {% endcomment %}
 {% assign nav_section = "" %}
@@ -8,6 +8,6 @@
 {% elsif page.url == "/publications/" or page.layout == "paper" or page.categories contains "projects" %}{% assign nav_section = "publications" %}
 {% elsif page.url == "/news/" or page.categories contains "news" %}{% assign nav_section = "news" %}
 {% endif %}
-<a href="{{ site.baseurl }}/cv/"{% if nav_section == "cv" %} class="is-current"{% endif %}{% if page.url == "/cv/" %} aria-current="page"{% endif %}><div><i class="fa fa-portrait icon icon-right-space" aria-hidden="true"></i>CV</div></a>
-<a href="{{ site.baseurl }}/publications/"{% if nav_section == "publications" %} class="is-current"{% endif %}{% if page.url == "/publications/" %} aria-current="page"{% endif %}><div><i class="fa fa-book-open icon icon-right-space" aria-hidden="true"></i>Publications</div></a>
-<a href="{{ site.baseurl }}/news/"{% if nav_section == "news" %} class="is-current"{% endif %}{% if page.url == "/news/" %} aria-current="page"{% endif %}><div><i class="fa fa-newspaper icon icon-right-space" aria-hidden="true"></i>News</div></a>
+<a href="{{ site.baseurl }}/cv/"{% if nav_section == "cv" %} class="is-current"{% endif %}{% if page.url == "/cv/" %} aria-current="page"{% endif %}>{% include icon.html name="cv" %}<span>CV</span></a>
+<a href="{{ site.baseurl }}/publications/"{% if nav_section == "publications" %} class="is-current"{% endif %}{% if page.url == "/publications/" %} aria-current="page"{% endif %}>{% include icon.html name="publications" %}<span>Publications</span></a>
+<a href="{{ site.baseurl }}/news/"{% if nav_section == "news" %} class="is-current"{% endif %}{% if page.url == "/news/" %} aria-current="page"{% endif %}>{% include icon.html name="news" %}<span>News</span></a>

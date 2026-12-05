@@ -2,7 +2,7 @@
 
 	<div class="cover-image">
 		<a href="{{ feature.url }}" tabindex="-1" aria-hidden="true">
-			<img src="{{ feature.thumb | default: feature.image }}" alt="" width="800" height="400" loading="lazy" decoding="async">
+			<img src="{{ feature.thumb | default: feature.image }}" alt="" width="800" height="400" loading="lazy" decoding="async" style="view-transition-name: fig-{{ feature.url | split: '/' | last }}">
 		</a>
 	</div>
 
@@ -28,7 +28,7 @@
 			</div>
 
 			{% if feature.award %}
-			<div class="cover-award"><i class="fas fa-trophy" aria-hidden="true"></i> {{ feature.award }}</div>
+			<div class="cover-award">{% include icon.html name="trophy" %} {{ feature.award }}</div>
 			{% endif %}
 
 		</div>

@@ -6,7 +6,7 @@
 {% if mentee.awards %}
 	<div>
 		{% for award in mentee.awards %}
-			<div class="cv-description"><i class="fas fa-award" aria-hidden="true"></i> {{ award }}</div>
+			<div class="cv-description">{% include icon.html name="award" %} {{ award }}</div>
 		{% endfor %}
 	</div>
 {% endif %}

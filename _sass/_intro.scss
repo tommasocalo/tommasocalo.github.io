@@ -70,18 +70,17 @@ $cv-icon-aspect-ratio: 1.33;
 
 .social-link {
 	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
 	background-color: $black-025;
 	border-radius: 2.5rem;
 	transition: all .2s ease-in-out;
 	color: $text-color;
-	height: 2.5rem; // must match .social-link > i {height}
 }
 
-.social-link > i {
-	text-align: center;
-	height: 2.5rem;
-	width: 2.5rem;
-	line-height: 2.5rem;
+.social-link .icon {
 	font-size: var(--fs-500);
 }
 
@@ -93,10 +92,6 @@ $cv-icon-aspect-ratio: 1.33;
 
 .social-link-text-wrapper > a {
 	color: $text-color;
-}
-
-.icon-right-space {
-	margin-right: 0.5rem
 }
 
 #intro-cv-wrapper {
@@ -159,12 +154,14 @@ $cv-icon-aspect-ratio: 1.33;
 }
 
 #everything-else > a {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
 	background-color: $black-025;
 	border-radius: 5rem;
 	padding: 0.75rem 0.75rem;
 	margin: 0.25rem;
-	text-align: center;
-	grid-column: 1fr;
 	transition: all .2s ease-in-out;
 	font-size: var(--fs-400);
 	color: $text-color;
@@ -175,17 +172,6 @@ $cv-icon-aspect-ratio: 1.33;
 	text-decoration: none;
 	background: $black-05;
 	transform: scale(1.03);
-}
-
-@media screen and (max-width: $homepage-pre-mobile) {
-	#intro-wrapper, .feature-title, .feature-text, .intro-text, .home-hr {
-		grid-column: page !important;
-	}
-	#everything-else {
-		grid-column: page !important;
-		display: flex;
-		flex-direction: row;
-	}
 }
 
 @media screen and (max-width: $mobile) {
@@ -217,13 +203,10 @@ $cv-icon-aspect-ratio: 1.33;
 
 	#everything-else > a {
 		flex: 1 1 0;
+		gap: 0.4rem;
 		padding: 0.55rem 0.7rem;
 		font-size: var(--fs-350);
 		white-space: nowrap;
-	}
-
-	#everything-else .icon-right-space {
-		margin-right: 0.4rem;
 	}
 
 }
@@ -252,11 +235,9 @@ $cv-icon-aspect-ratio: 1.33;
 		grid-gap: 0.35rem;
 	}
 
-	.social-link,
-	.social-link > i {
+	.social-link {
 		height: 2.25rem;
 		width: 2.25rem;
-		line-height: 2.25rem;
 	}
 }
 

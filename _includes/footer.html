@@ -1,5 +1,12 @@
 <footer>
 	<div id="footer-center">
+		<div class="footer-links">
+			{% for link in site.data.social-links %}
+			{% if link.on-homepage == true %}
+			<a href="{{ link.url }}" aria-label="{{ link.id | capitalize }}: {{ link.description }}">{% include icon.html name=link.icon %}</a>
+			{% endif %}
+			{% endfor %}
+		</div>
 		Website template by <a href="https://fredhohman.com">Fred Hohman</a>. &copy; <time datetime="{{ site.time | date: '%Y' }}">{{ site.time | date: '%Y' }}</time> Tommaso Calò
 	</div>
 </footer>

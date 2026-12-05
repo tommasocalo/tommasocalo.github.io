@@ -237,11 +237,40 @@ $cover-width: 8.5px;
   .cover--more:nth-child(2n + 1) { @include cover-more-bar; }
 }
 
+// On a phone the cards sit side by side in one row that is swiped, each a
+// little narrower than the screen so the next one shows at the edge. The row
+// runs to the screen edges; its padding brings the first card back onto the
+// page margin and leaves room for the shadows.
 @media screen and (max-width: 599px) {
-  .cover-wrapper-3-col,
-  .cover-wrapper-2-col {
-    grid-template-columns: 1fr;
+  .cover-wrapper-3-col {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0 -1rem;
+    padding: 0.25rem 1rem 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 1rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .cover--more { @include cover-more-bar; }
+  .cover-wrapper-3-col::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cover-wrapper-3-col > .cover {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+
+  // The last stop of the row: the way to the full list, as tall as the cards.
+  .cover-wrapper-3-col > .cover--more {
+    flex-basis: 62%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.25rem;
+    scroll-snap-align: end;
+  }
 }

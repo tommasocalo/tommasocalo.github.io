@@ -1,0 +1,31 @@
+# Width of each icon in assets/icons.svg, in em, when it is 1em tall
+# (the glyph's viewBox width / 512). _includes/icon.html reads it.
+home: 1.125
+cv: 0.75
+publications: 1.125
+news: 1.125
+mail: 1
+twitter: 1
+github: 0.9688
+linkedin: 0.8752
+scholar: 1.25
+address-card: 1.125
+pdf: 0.75
+pdf-outline: 0.75
+anchor: 1.125
+globe: 0.9688
+link: 1
+external: 1.125
+quote: 1
+book: 0.875
+video: 1.125
+film: 1
+play: 0.875
+slides: 1
+image: 1
+code: 1.25
+database: 0.875
+eye: 1.125
+trophy: 1.125
+star: 1.125
+award: 0.75

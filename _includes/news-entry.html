@@ -70,19 +70,21 @@
     {% if n.projects or n.pdfs or n.project or n.pdf or n.links %}
     <div class="news-timeline__links">
       {% if n.projects %}{% for l in n.projects %}
-        <a href="{{ l }}"{% if l contains '://' %} target="_blank" rel="noopener"{% endif %}><i class="fas fa-external-link-alt" aria-hidden="true"></i>Project</a>
+        <a href="{{ l }}"{% if l contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="external" %}Project</a>
       {% endfor %}{% elsif n.project %}
-        <a href="{{ n.project }}"{% if n.project contains '://' %} target="_blank" rel="noopener"{% endif %}><i class="fas fa-external-link-alt" aria-hidden="true"></i>Project</a>
+        <a href="{{ n.project }}"{% if n.project contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="external" %}Project</a>
       {% endif %}
 
       {% if n.pdfs %}{% for l in n.pdfs %}
-        <a href="{{ l }}"{% if l contains '://' %} target="_blank" rel="noopener"{% endif %}><i class="fas fa-file-pdf" aria-hidden="true"></i>PDF</a>
+        <a href="{{ l }}"{% if l contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="pdf" %}PDF</a>
       {% endfor %}{% elsif n.pdf %}
-        <a href="{{ n.pdf }}"{% if n.pdf contains '://' %} target="_blank" rel="noopener"{% endif %}><i class="fas fa-file-pdf" aria-hidden="true"></i>PDF</a>
+        <a href="{{ n.pdf }}"{% if n.pdf contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="pdf" %}PDF</a>
       {% endif %}
 
       {% if n.links %}{% for l in n.links %}
-        <a href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}><i class="fas {{ l.icon | default: 'fa-link' }}" aria-hidden="true"></i>{{ l.label }}</a>
+        {% comment %} icon: a name from assets/icons.svg; a legacy "fa-" prefix is dropped. {% endcomment %}
+        {% assign link_icon = l.icon | default: "link" | remove: "fa-" %}
+        <a href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name=link_icon %}{{ l.label }}</a>
       {% endfor %}{% endif %}
     </div>
     {% endif %}

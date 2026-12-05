@@ -1,20 +1,11 @@
-<button type="button" id="theme-toggle" class="theme-toggle" aria-label="Colour theme">
-  <span class="theme-toggle__icon" aria-hidden="true">
-    <svg class="theme-toggle__light" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
-      <circle cx="10" cy="10" r="3.6"/>
-      <path d="M10 1.6v2.2M10 16.2v2.2M18.4 10h-2.2M3.8 10H1.6M15.9 4.1l-1.6 1.6M5.7 14.3l-1.6 1.6M15.9 15.9l-1.6-1.6M5.7 5.7L4.1 4.1" stroke-linecap="round"/>
-    </svg>
-    <svg class="theme-toggle__dark" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
-      <path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z" stroke-linejoin="round"/>
-    </svg>
-  </span>
-</button>
+{% include theme-toggle-button.html id="theme-toggle" class="theme-toggle--float" %}
 <span id="theme-status" role="status" aria-live="polite" class="visually-hidden"></span>
 
 <script>
 (function () {
-  var btn = document.getElementById('theme-toggle');
-  if (!btn) return;
+  // Every toggle on the page: the floating one and the one in the navigation bar.
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.theme-toggle'));
+  if (!btns.length) return;
   var status = document.getElementById('theme-status');
   var root = document.documentElement;
   var media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -37,21 +28,25 @@
   function paint(theme, announce) {
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
-    btn.dataset.theme = theme;
     var meta = document.getElementById('meta-theme-color');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#15151A' : '#ffffff');
     var next = theme === 'dark' ? 'light' : 'dark';
-    btn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
-    btn.setAttribute('title', 'Switch to ' + next + ' theme');
+    btns.forEach(function (btn) {
+      btn.dataset.theme = theme;
+      btn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+      btn.setAttribute('title', 'Switch to ' + next + ' theme');
+    });
     if (announce && status) status.textContent = (theme === 'dark' ? 'Dark' : 'Light') + ' theme';
   }
 
-  btn.addEventListener('click', function () {
-    var next = current() === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('theme', next); } catch (e) {}
-    root.classList.add('theme-anim');
-    paint(next, true);
-    window.setTimeout(function () { root.classList.remove('theme-anim'); }, 220);
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      root.classList.add('theme-anim');
+      paint(next, true);
+      window.setTimeout(function () { root.classList.remove('theme-anim'); }, 220);
+    });
   });
 
   // Follow the OS live until the visitor has expressed a preference of their own,

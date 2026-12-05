@@ -34,101 +34,101 @@
 
 	{% if pub.demo %}
 	  <a href="{{ pub.demo }}">
-	    <i class="fas fa-play" aria-hidden="true"></i> Demo
+	    {% include icon.html name="play" %} Demo
 	  </a>
 	{% endif %}
 
 	{% if pub.pdf %}
 	  <a href="{{ pub.pdf }}">
-	    <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+	    {% include icon.html name="pdf" %} PDF
 	  </a>
 	{% endif %}
 
 	{% if pub.blog %}
 	  <a href="{{ pub.blog }}">
-	    <i class="fas fa-newspaper" aria-hidden="true"></i> Blog
+	    {% include icon.html name="news" %} Blog
 	  </a>
 	{% endif %}
 
 	{% if pub.video %}
 	  <a href="{{ pub.video }}">
-	    <i class="fas fa-film" aria-hidden="true"></i> Video
+	    {% include icon.html name="film" %} Video
 	  </a>
 	{% endif %}
 
 	{% if pub.preview %}
 	  <a href="{{ pub.preview }}">
-	    <i class="fas fa-eye" aria-hidden="true"></i> Preview
+	    {% include icon.html name="eye" %} Preview
 	  </a>
 	{% endif %}
 
 	{% if pub.talk %}
 	  <a href="{{ pub.talk }}">
-	    <i class="fas fa-video" aria-hidden="true"></i> Talk
+	    {% include icon.html name="video" %} Talk
 	  </a>
 	{% endif %}
 
 	{% if pub.recording %}
 	  <a href="{{ pub.recording }}">
-	    <i class="fas fa-video" aria-hidden="true"></i> Recording
+	    {% include icon.html name="video" %} Recording
 	  </a>
 	{% endif %}
 
 	{% if pub.slides %}
 	  <a href="{{ pub.slides }}">
-	    <i class="fas fa-window-maximize" aria-hidden="true"></i> Slides
+	    {% include icon.html name="slides" %} Slides
 	  </a>
 	{% endif %}
 
 	{% if pub.poster %}
 	  <a href="{{ pub.poster }}">
-	    <i class="fas fa-image" aria-hidden="true"></i> Poster
+	    {% include icon.html name="image" %} Poster
 	  </a>
 	{% endif %}
 
 	{% if pub.code %}
 	  <a href="{{ pub.code }}">
-	    <i class="fas fa-code" aria-hidden="true"></i> Code
+	    {% include icon.html name="code" %} Code
 	  </a>
 	{% endif %}
 
 	{% if pub.data %}
 	  <a href="{{ pub.data }}">
-	    <i class="fas fa-database" aria-hidden="true"></i> Data
+	    {% include icon.html name="database" %} Data
 	  </a>
 	{% endif %}
 
 	{% if feature.slides %}
 	  <a href="{{ feature.slides }}">
-	    <i class="fas fa-window-maximize" aria-hidden="true"></i> Slides
+	    {% include icon.html name="slides" %} Slides
 	  </a>
 	{% endif %}
 
 	{% if bib != "" %}
 		{% if selectedBoolForBibtex == true %}
 			<a href="#_{{ pub.id }}_selected" role="button" aria-expanded="false" aria-controls="_{{ pub.id }}_selected" onclick="toggleBibtex('_{{ pub.id }}_selected', this); return false;">
-				<i class="fas fa-book" aria-hidden="true"></i> BibTeX
+				{% include icon.html name="book" %} BibTeX
 			</a>
 		{% endif %}
 		{% if selectedBoolForBibtex == false %}
 			<a href="#_{{ pub.id }}" role="button" aria-expanded="false" aria-controls="_{{ pub.id }}" onclick="toggleBibtex('_{{ pub.id }}', this); return false;">
-				<i class="fas fa-book" aria-hidden="true"></i> BibTeX
+				{% include icon.html name="book" %} BibTeX
 			</a>
 		{% endif %}
 	{% endif %}
 
 	{% if pub.doi %}
       <a href="https://doi.org/{{ pub.doi }}">
-	    <i class="fas fa-anchor" aria-hidden="true"></i> DOI
+	    {% include icon.html name="anchor" %} DOI
 	  </a>
 	{% endif %}
 
 	{% if pub.award %}
-	    <span class="cv-award"><i class="fas fa-trophy" aria-hidden="true"></i> {{ pub.award }}</span>
+	    <span class="cv-award">{% include icon.html name="trophy" %} {{ pub.award }}</span>
 	{% endif %}
 
 	{% if pub.highlight %}
-		<span class="cv-award"><i class="fas fa-star" aria-hidden="true"></i> {{ pub.highlight }}</span>
+		<span class="cv-award">{% include icon.html name="star" %} {{ pub.highlight }}</span>
 	{% endif %}
 
 	{% if pub.equal-contribution %}
