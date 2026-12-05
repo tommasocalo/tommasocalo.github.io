@@ -103,8 +103,11 @@ body:not(.is-home) main {
 	padding-top: 3.25rem;
 }
 
-// A phone: the capsule spans the screen. The name gives way first, then the
-// icons, so the three labels always fit.
+// A narrow screen: the capsule spans it, and as it narrows the bar gives
+// things up in this order, so that the three labels always fit: the name
+// (the portrait still leads home), then the air around the links, and only
+// on the narrowest phones the icons. Each step is where the step before it
+// stops fitting, with a little to spare.
 @media screen and (max-width: 560px) {
 	.site-nav {
 		left: 0.6rem;
@@ -127,19 +130,9 @@ body:not(.is-home) main {
 	}
 }
 
-@media screen and (max-width: 560px) {
-	.site-nav__links .icon {
-		display: none;
-	}
-}
-
-@media screen and (max-width: 440px) {
+@media screen and (max-width: 499px) {
 	.site-nav__home {
 		padding-right: 0.2rem;
-	}
-
-	.site-nav__links a {
-		padding: 0 0.6rem;
 	}
 
 	.site-nav__home span {
@@ -149,6 +142,23 @@ body:not(.is-home) main {
 		overflow: hidden;
 		clip: rect(0 0 0 0);
 		white-space: nowrap;
+	}
+}
+
+@media screen and (max-width: 399px) {
+	.site-nav__links a {
+		gap: 0.3rem;
+		padding: 0 0.5rem;
+	}
+}
+
+@media screen and (max-width: 374px) {
+	.site-nav__links a {
+		padding: 0 0.6rem;
+	}
+
+	.site-nav__links .icon {
+		display: none;
 	}
 }
 
