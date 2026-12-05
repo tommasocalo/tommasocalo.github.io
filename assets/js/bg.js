@@ -348,7 +348,7 @@ var ART = (document.getElementById('bg') || {}).dataset
     ctx.rect(0, 0, W, H);
     for (var gi = 0; gi < glassEls.length; gi++) {
       var gr = glassEls[gi].getBoundingClientRect();
-      if (!gr.width || gr.bottom < 0 || gr.top > H) continue;
+      if (!gr.width || gr.bottom < 0 || gr.top > H || !shown(glassEls[gi])) continue;
       var grad2 = glassEls[gi].classList.contains('cover') ? 16 : Math.min(gr.width, gr.height) / 2;
       ctx.roundRect(gr.left, gr.top, gr.width, gr.height, grad2);
     }
@@ -369,6 +369,11 @@ var ART = (document.getElementById('bg') || {}).dataset
 
   var GLASS_SEL = '.cover, #everything-else > a, .social-link, .theme-toggle--float, .news-pager__btn';
   var glassEls = [];
+  /* A pane that is not shown bends nothing: the home page's buttons stay at
+     the top of the screen, hidden, once they have become the bar. */
+  function shown(el) {
+    return !el.checkVisibility || el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true });
+  }
   function scanGlass() {
     glassEls = Array.prototype.slice.call(document.querySelectorAll(GLASS_SEL));
   }
@@ -589,7 +594,7 @@ var ART = (document.getElementById('bg') || {}).dataset
 
       /* Is the cursor inside THIS frame? Tracked per pane, and eased, so the
          answer is never a hard yes/no on any single frame. */
-      var inside = ptr.on && rc.width > 0 &&
+      var inside = ptr.on && rc.width > 0 && shown(el) &&
                    ptr.x >= rc.left && ptr.x <= rc.right &&
                    ptr.y >= rc.top && ptr.y <= rc.bottom;
       var eng = engage.get(el) || 0;

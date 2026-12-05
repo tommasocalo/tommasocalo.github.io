@@ -1,9 +1,12 @@
 {% comment %}
   The navigation bar: one frosted capsule at the top of every page. On the
-  home page it starts out of view (is-away) and comes in once the three pills
-  of the hero have scrolled off, so the same links are never on screen twice.
+  home page it starts out of view (is-away) and is made out of the hero's
+  three buttons once those have scrolled to the top, so the same links are
+  never on screen twice. The capsule is an element of its own, behind the
+  rest, so that it can come and go apart from what stands on it.
 {% endcomment %}
 <nav class="site-nav{% if page.layout == 'home' %} is-away{% endif %}" id="site-nav" aria-label="Site">
+	<span class="site-nav__bg" aria-hidden="true"></span>
 	<a class="site-nav__home" href="{{ site.baseurl }}/"{% if page.layout == 'home' %} aria-current="page"{% endif %} aria-label="{{ site.author.name }}, home">
 		<img src="{{ site.baseurl }}/images/people/tommaso-calo.jpg" alt="" width="28" height="28">
 		<span>{{ site.title }}</span>
@@ -16,39 +19,97 @@
 {% if page.layout == 'home' %}
 <noscript><style>.site-nav.is-away { opacity: 1; visibility: visible; transform: none; }</style></noscript>
 <script>
-// On the home page the bar waits until the hero's own pills are gone.
+// On the home page the bar is made out of the hero's three buttons. The row
+// stays at the top of the screen once the hero has scrolled past (position:
+// sticky), and over the next stretch of scrolling the buttons close in on the
+// places of the bar's links while the bar appears around them. How far along
+// that is, from 0 (buttons) to 1 (bar), is --p, and it depends on the scroll
+// position alone: it goes at the pace of the hand, and back the same way.
+// The styles are in _sass/_header.scss.
 (function () {
 	var nav = document.getElementById('site-nav');
 	if (!nav) return;
 	var root = document.documentElement;
-	var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-	var away = nav.classList.contains('is-away');
-	var running = 0;
-	function apply() { nav.classList.toggle('is-away', away); }
-	// The bar comes in and goes away. Where the browser can draw it, the
-	// hero's buttons and portrait turn into the bar's links and portrait, and
-	// back (they share view-transition-names, see _sass/_transitions.scss);
-	// .vt-bar keeps the rest of the page out of it. Elsewhere the bar slides.
-	function set(next) {
-		if (next === away) return;
-		away = next;
-		if (!document.startViewTransition || still.matches) { apply(); return; }
-		function done() { if (--running === 0) { root.classList.remove('vt-bar'); apply(); } }
-		running++;
-		root.classList.add('vt-bar');
-		try { document.startViewTransition(apply).finished.then(done, done); } catch (e) { done(); }
+	var pills, pairs = [], from = 0, span = 90, shown = -1, queued = false, width = 0;
+	function put(el, p) {
+		el.style.setProperty('--p', p);
+		el.style.setProperty('--q', p * p * (3 - 2 * p));
 	}
-	function start() {
-		var pills = document.getElementById('everything-else');
-		if (!pills || !('IntersectionObserver' in window)) { away = false; apply(); return; }
-		// The same test once by hand: the observer first answers after a frame,
-		// and a page reopened part of the way down should start with the bar in.
-		away = pills.getBoundingClientRect().bottom > 0;
-		apply();
+
+	// Without what this needs, or for a visitor who asked for less motion,
+	// the bar simply shows once the buttons are gone.
+	function plain() {
+		if (!pills || !('IntersectionObserver' in window)) { nav.classList.remove('is-away'); return; }
 		new IntersectionObserver(function (entries) {
 			var e = entries[entries.length - 1];
-			set(e.isIntersecting || e.boundingClientRect.top > 0);
+			nav.classList.toggle('is-away', e.isIntersecting || e.boundingClientRect.top > 0);
 		}).observe(pills);
+	}
+
+	// Where the row sticks, where the exchange starts, and how far each
+	// button is from its link: taken with the bar and the buttons each in
+	// their own shape and place.
+	function measure() {
+		width = window.innerWidth;
+		root.classList.add('bar-measuring');
+		put(nav, 1);
+		put(pills, 0);
+		var row = pills.getBoundingClientRect();
+		var link = pairs[0][0].getBoundingClientRect(), pill = pairs[0][1].getBoundingClientRect();
+		// The row sticks where its buttons are level with the bar's links.
+		var top = Math.max(0, link.top + link.height / 2 - (pill.top + pill.height / 2 - row.top));
+		var k = parseFloat(getComputedStyle(pairs[0][0]).fontSize) / parseFloat(getComputedStyle(pairs[0][1]).fontSize);
+		from = row.top + window.pageYOffset - top;
+		// The row stays put only as far as the block it is in reaches: the
+		// exchange has to be over by then.
+		span = Math.max(40, Math.min(90, pills.parentNode.getBoundingClientRect().bottom - row.bottom - 12));
+		pills.style.setProperty('--stick', top + 'px');
+		pills.style.setProperty('--k', k);
+		nav.style.setProperty('--k', k);
+		pairs.forEach(function (pair) {
+			var l = pair[0].getBoundingClientRect(), b = pair[1].getBoundingClientRect();
+			var dx = (l.left + l.width / 2) - (b.left + b.width / 2) + 'px';
+			pair[0].style.setProperty('--dx', dx);
+			pair[1].style.setProperty('--dx', dx);
+		});
+		root.classList.remove('bar-measuring');
+		shown = -1;
+		update();
+	}
+
+	function update() {
+		queued = false;
+		var p = Math.min(1, Math.max(0, (window.pageYOffset - from) / span));
+		if (p === shown) return;
+		shown = p;
+		put(nav, p);
+		put(pills, p);
+		// Until they have faded the buttons are the ones in use, then the bar.
+		nav.classList.toggle('is-away', p < 0.3);
+		nav.classList.toggle('is-out', p === 0);
+		pills.classList.toggle('is-docked', p >= 0.3);
+	}
+
+	function start() {
+		pills = document.getElementById('everything-else');
+		var can = pills && window.CSS && CSS.supports && CSS.supports('translate', '1px') && CSS.supports('position', 'sticky') &&
+			!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (can) {
+			Array.prototype.forEach.call(nav.querySelectorAll('.site-nav__links a'), function (link) {
+				var pill = pills.querySelector('a[href="' + link.getAttribute('href') + '"]');
+				if (pill) pairs.push([link, pill]);
+			});
+		}
+		if (!can || !pairs.length) { plain(); return; }
+		root.classList.add('bar-morph');
+		measure();
+		window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+		// Only a change of width moves things; a phone's toolbars coming and
+		// going change the height all the time.
+		window.addEventListener('resize', function () { if (window.innerWidth !== width) measure(); });
+		window.addEventListener('load', measure);
+		window.addEventListener('pageshow', measure);
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 	}
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

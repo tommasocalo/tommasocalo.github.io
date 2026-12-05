@@ -20,6 +20,26 @@
 	padding: 0.3rem;
 
 	border-radius: 999px;
+	// The room of the capsule's edge, which is drawn by the layer below.
+	border: 1px solid transparent;
+
+	font-size: var(--fs-300);
+	white-space: nowrap;
+	transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.2s ease, visibility 0s;
+}
+
+// The capsule is an element of its own behind what stands on the bar, so that
+// on the home page it can come and go apart from the links (further down).
+// It carries the frosting itself: a blur looks no further back than the
+// nearest ancestor with a view-transition-name, and the bar must not be one.
+.site-nav__bg {
+	position: absolute;
+	top: -1px;
+	right: -1px;
+	bottom: -1px;
+	left: -1px;
+	z-index: -1;
+	border-radius: inherit;
 	border: 1px solid var(--glass-edge);
 	background-color: var(--surface);
 	background-color: color-mix(in srgb, var(--surface) 74%, transparent);
@@ -28,10 +48,6 @@
 	box-shadow:
 		inset 0 1px 0 var(--glass-hi),
 		var(--glass-drop);
-
-	font-size: var(--fs-300);
-	white-space: nowrap;
-	transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.2s ease, visibility 0s;
 }
 
 // Out of view above the page: the home page keeps it there while the hero's
@@ -41,6 +57,80 @@
 	opacity: 0;
 	visibility: hidden;
 	transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.2s ease, visibility 0s 0.3s;
+}
+
+// On the home page, where the script in _includes/site-nav.html can run it,
+// the bar does not slide in: it is made out of the hero's three buttons. The
+// row of buttons stays at the top of the screen once the hero has scrolled
+// past, and over the next stretch of scrolling the buttons close in on the
+// places of the bar's links and the bar forms around them. --p says how far
+// along that is, from 0 (buttons) to 1 (bar), and --q is the same eased at
+// both ends. They follow the scroll position and nothing else, so the
+// exchange goes at the pace of the hand and back the same way, and nothing on
+// screen has to catch up with the page.
+//
+// In order: the buttons set off and their outlines dissolve (up to 0.3), the
+// capsule forms around the labels as they arrive (0.25 to 0.75), and the
+// portrait, the name and the toggle come last (from 0.85), when the links
+// have left their part of the bar free.
+//
+// A button and its link stay exactly on top of each other all the way: they
+// start --dx apart, and --k is the ratio of their type sizes. So one fades
+// into the other without the two labels ever being read side by side.
+.bar-morph #everything-else {
+	position: sticky;
+	top: var(--stick, 0.5rem);
+	z-index: 61;
+}
+
+// While the script measures them, the row is where it would be without this.
+.bar-measuring #everything-else {
+	position: static;
+}
+
+.bar-morph #everything-else > a {
+	translate: calc(var(--dx, 0px) * var(--q, 0)) 0;
+	scale: calc(1 - (1 - var(--k, 1)) * var(--p, 0));
+	opacity: calc(1 - var(--p, 0) / 0.3);
+	// Not the three above: those belong to the scroll position.
+	transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+// Once the buttons have faded the bar is the one in use, and the row is out
+// of its way.
+.bar-morph #everything-else.is-docked {
+	visibility: hidden;
+}
+
+.bar-morph .site-nav,
+.bar-morph .site-nav.is-away {
+	transform: none;
+	transition: none;
+	visibility: visible;
+	opacity: 1;
+}
+
+.bar-morph .site-nav.is-away {
+	pointer-events: none;
+}
+
+.bar-morph .site-nav.is-out {
+	visibility: hidden;
+}
+
+.bar-morph .site-nav__bg {
+	opacity: calc((var(--p, 1) - 0.25) * 2);
+}
+
+.bar-morph .site-nav__links a {
+	translate: calc(var(--dx, 0px) * (var(--q, 1) - 1)) 0;
+	scale: calc(1 + (1 / var(--k, 1) - 1) * (1 - var(--p, 1)));
+	opacity: calc(var(--p, 1) / 0.3);
+}
+
+.bar-morph .site-nav__home,
+.bar-morph .site-nav .theme-toggle {
+	opacity: calc((var(--p, 1) - 0.85) / 0.15);
 }
 
 .site-nav a {
@@ -62,10 +152,22 @@
 }
 
 .site-nav__home {
+	position: relative;
 	padding: 0 0.8rem 0 0.2rem;
 	font-size: var(--fs-350);
 	font-weight: 700 !important;
 	color: var(--text-strong) !important;
+}
+
+// The rule between the name and the links. It is the home link's, so that it
+// comes and goes with the name.
+.site-nav__home::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(100% + 0.25rem);
+	border-left: 1px solid var(--border);
 }
 
 .site-nav__home img {
@@ -79,8 +181,8 @@
 	display: flex;
 	align-items: center;
 	gap: 0.125rem;
-	padding-left: 0.3rem;
-	border-left: 1px solid var(--border);
+	// The home link's rule, and the space after it.
+	padding-left: calc(0.3rem + 1px);
 }
 
 .site-nav__links a {
@@ -135,10 +237,13 @@ body:not(.is-home) main {
 		gap: 0.15rem;
 	}
 
+	.site-nav__home::after {
+		display: none;
+	}
+
 	.site-nav__links {
 		flex: 1 1 auto;
 		justify-content: center;
-		border-left: 0;
 		padding-left: 0;
 	}
 
@@ -180,7 +285,7 @@ body:not(.is-home) main {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-	.site-nav {
+	.site-nav__bg {
 		background-color: var(--surface);
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
