@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ site.lang | default: "en-US" }}">
   {% include head.html %}
-  <body{% if page.bg or layout.bg %} class="has-bg"{% endif %}>
+  <body>
     {% if page.bg or layout.bg %}{% include bg.html %}{% endif %}
     {% include site-nav.html %}
     {% include theme-toggle.html %}

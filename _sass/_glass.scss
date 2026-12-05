@@ -143,27 +143,14 @@
 
 
 
-// The fill of a pill. Over a plain page it is the clear tint, which is what
-// makes the pill read as glass. Where the sketch runs behind it, it takes a
-// thin veil instead, so a line passing behind a label stays behind it. The
-// sketch is drawn only on pages that include it, from tablet width up (see
-// _bg.scss), so the veil follows the same conditions.
-body {
-	--pill-bg: var(--glass-tint);
-	--pill-bg-strong: var(--glass-tint-strong);
-}
-
-@media screen and (min-width: 768px) {
-	body.has-bg {
-		--pill-bg: var(--glass-pill);
-		--pill-bg-strong: var(--glass-pill-strong);
-	}
-}
-
+// The fill of a pill: a thin veil of page colour, thinner than the cards'.
+// It is the same on every page and at every width, so the pills of a phone
+// are the pills of a desktop. Where the sketch runs behind a pill, a line
+// passing behind the label stays behind it.
 #everything-else > a,
 .social-link,
 .theme-toggle--float {
-	background-color: var(--pill-bg);
+	background-color: var(--glass-pill);
 }
 
 // --- chips (PDF / DOI / BibTeX) ------------------------------------------
@@ -229,7 +216,7 @@ body {
 .social-link:hover,
 .theme-toggle--float:hover,
 .news-pager__btn:hover {
-	background-color: var(--pill-bg-strong);
+	background-color: var(--glass-pill-strong);
 }
 
 // The touch pager dresses like the "All news" link beside it — typography,
@@ -247,13 +234,13 @@ body {
 // The material links are the same pills as the nav, with the PDF filled in
 // the accent; BibTeX sits on a quiet glass slab instead of hard white.
 #paper-materials a {
-	background-color: var(--pill-bg);
+	background-color: var(--glass-pill);
 	border: 1px solid var(--glass-edge);
 	box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo);
 }
 
 #paper-materials a:hover {
-	background-color: var(--pill-bg-strong);
+	background-color: var(--glass-pill-strong);
 	text-decoration: none;
 }
 
@@ -341,7 +328,7 @@ body {
 	#everything-else > a:hover,
 	.social-link:hover,
 	.theme-toggle--float:hover {
-		background-color: var(--pill-bg);
+		background-color: var(--glass-pill);
 		transform: none;
 	}
 
@@ -360,7 +347,7 @@ body {
 		color: var(--text) !important;
 	}
 
-	#paper-materials a:hover { background-color: var(--pill-bg); }
+	#paper-materials a:hover { background-color: var(--glass-pill); }
 	#paper-materials a.is-primary:hover { background-color: var(--accent); border-color: var(--accent); }
 	.news-more:hover, .news-years__chip:hover { color: var(--text-subtle); }
 	.news-timeline__title a:hover { color: inherit; }
