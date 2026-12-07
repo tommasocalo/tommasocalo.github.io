@@ -108,9 +108,17 @@ $cover-width: 8.5px;
   padding: 0.5rem;
 }
 
-.cover-image > a > img {
+// The frame is the link's, not the picture's: the picture comes a little
+// closer under a pointer (_motion.scss) and must stay inside it.
+.cover-image > a {
+  display: block;
+  overflow: hidden;
   border-radius: 6px;
   border: 1px solid var(--border);
+}
+
+.cover-image > a > img {
+  display: block;
   // A mat, not a surface: paper figures need light behind them in both themes.
   background-color: var(--surface-media);
   // Every thumbnail is cut to 2:1. Reserving that box before the lazy image

@@ -1,0 +1,244 @@
+// Motion, apart from the passage between pages (_transitions.scss) and the
+// news list's own (_news.scss). The rules it keeps to:
+//
+//  * one curve and short times: things arrive quickly and settle softly;
+//  * only opacity and a few pixels of movement, which a phone draws without
+//    effort, and nothing that travels across the screen;
+//  * a visitor who asked for less motion gets none of it;
+//  * nothing is hidden unless the script that shows it again has run.
+
+:root {
+	--ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+// --- arriving on a page ------------------------------------------------------
+// The blocks of a page come up into place one after the other, once. Only on
+// a page that no view transition brought in: there the transition is the
+// arrival, and two arrivals on top of each other read as a stutter. The
+// script in _includes/head.html sets .enter before the first frame.
+@keyframes enter {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	// Only the first few blocks: those are what is on screen, and a long page
+	// (the CV has a hundred) must not start a hundred animations on a phone.
+	// "backwards": a block is held at the start while it waits its turn, and
+	// once it has arrived the animation lets go of it altogether.
+	.enter main > :nth-child(-n + 8) {
+		animation: enter 0.38s var(--ease) backwards;
+	}
+
+	.enter main > :nth-child(2) { animation-delay: 0.03s; }
+	.enter main > :nth-child(3) { animation-delay: 0.06s; }
+	.enter main > :nth-child(4) { animation-delay: 0.09s; }
+	.enter main > :nth-child(5) { animation-delay: 0.12s; }
+	.enter main > :nth-child(n + 6) { animation-delay: 0.15s; }
+
+	// A paper's parts are main's own children up to 1100px (their wrappers
+	// dissolve, see _papers.scss), and are missed by the rule above.
+	@media screen and (max-width: $homepage-pre-mobile) {
+		.enter .paper-rail > *,
+		.enter .paper-main > :nth-child(-n + 2) {
+			animation: enter 0.38s var(--ease) 0.09s backwards;
+		}
+	}
+}
+
+// --- coming into view --------------------------------------------------------
+// What is below the fold when a page arrives fades in the first time it is
+// scrolled to, like the entries of the news list and with the same numbers.
+// assets/js/motion.js adds .js-reveal, after marking as shown whatever is
+// already on screen: that has arrived with the page. Once an element has
+// faded in (.is-settled) none of this applies to it any more, and its own
+// transitions are back.
+.js-reveal .cover:not(.is-shown),
+.js-reveal .pub:not(.is-shown),
+.js-reveal .paper-section:not(.is-shown),
+.js-reveal .feature-title:not(.is-shown),
+.js-reveal .feature-text:not(.is-shown) {
+	opacity: 0;
+	transform: translateY(6px);
+}
+
+// --d: those that come into view together follow one another.
+.js-reveal .is-shown:not(.is-settled) {
+	transition: opacity 0.3s var(--ease) var(--d, 0s), transform 0.3s var(--ease) var(--d, 0s);
+}
+
+@media print {
+	.js-reveal .cover:not(.is-shown),
+	.js-reveal .pub:not(.is-shown),
+	.js-reveal .paper-section:not(.is-shown),
+	.js-reveal .feature-title:not(.is-shown),
+	.js-reveal .feature-text:not(.is-shown) {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+// --- under a pointer ---------------------------------------------------------
+@media (hover: hover) {
+	// A card's picture comes a little closer, inside its frame.
+	.cover-image > a > img {
+		transition: transform 0.5s var(--ease);
+	}
+
+	.cover:hover .cover-image > a > img {
+		transform: scale(1.03);
+	}
+
+	// A button gives a little when it is pressed.
+	#everything-else > a:active,
+	.social-link:active,
+	#paper-materials a:active,
+	.pub-misc a:active,
+	.news-timeline__links a:active,
+	.site-nav__links a:active,
+	.theme-toggle:active,
+	.copy-btn:active {
+		transform: scale(0.97);
+	}
+}
+
+// --- under a finger ----------------------------------------------------------
+// A touch screen has no hover, and Safari keeps a tapped element's :hover
+// style on until something else is touched. On the bar that put a second
+// highlight on the link just tapped, ahead of the mark of the current section
+// moving to it. So here the tap moves the mark itself, at once
+// (assets/js/motion.js), and nothing else lights up. The mark is not animated
+// in: the page change that follows pairs it with the next page's mark, and
+// one caught half way in would be seen arriving twice.
+@media (hover: none) {
+	.site-nav__links a:hover,
+	.site-nav .theme-toggle:hover {
+		background: transparent;
+	}
+
+	.theme-toggle:hover {
+		color: var(--text-subtle);
+	}
+
+	.crumb a:hover {
+		color: var(--text-subtle);
+	}
+
+	.crumb a:hover span,
+	.news-more:hover span,
+	.cover--more:hover .cover-more__arrow,
+	.pub:hover .pub__thumb img {
+		transform: none;
+	}
+
+	// The same on the News page. A year chip tapped stayed lit, apart from
+	// the one marked as the year being read, as the bar's links did; the
+	// mark follows the page as it scrolls there.
+	.news-years__chip:hover {
+		color: var(--text-subtle);
+		background: transparent;
+		border-color: transparent;
+		transform: none;
+	}
+
+	.news-years__chip[aria-current="true"]:hover {
+		color: var(--text-strong);
+		background: var(--surface-raised);
+	}
+
+	.news-timeline__links a:hover {
+		background-color: transparent;
+		box-shadow: inset 0 0 0 1px var(--border);
+		color: var(--text-subtle);
+	}
+
+	.news-jump:hover {
+		background: var(--surface);
+		color: var(--text-muted);
+		border-color: var(--border);
+	}
+
+	.copy-btn:hover:not(.is-done) {
+		color: var(--text-muted);
+		border-color: var(--border);
+	}
+
+	.footer-links a:hover {
+		color: var(--text-footer-muted);
+		background-color: transparent;
+	}
+
+	.paper-nav__link:hover .paper-nav__title {
+		color: inherit;
+	}
+
+	// The give under the finger, for what has no pressed look of its own.
+	.site-nav__links a:active,
+	.site-nav__home:active,
+	.theme-toggle:active,
+	.crumb a:active,
+	.footer-links a:active,
+	.news-timeline__links a:active,
+	.copy-btn:active {
+		transform: scale(0.95);
+	}
+
+	// The jump button's transform is its way in and out (_news.scss).
+	.news-jump:active {
+		scale: 0.92;
+	}
+
+	// A link in running text dims while it is held. Only there: the home
+	// page's buttons, the chips and a paper's links have a pressed look of
+	// their own (_glass.scss), and a card is pressed as a whole.
+	.intro-bio a:active,
+	.feature-title a:active,
+	.author a:active,
+	.paper-abstract a:active,
+	.news-timeline__summary a:active,
+	main > p a:active,
+	#cv a:not([class]):active,
+	.pub__title a:active,
+	.paper-nav__link:active {
+		opacity: 0.55;
+	}
+
+	#cv .pub-misc a:active {
+		opacity: 1;
+	}
+}
+
+// --- small things ------------------------------------------------------------
+// The theme toggle's new icon turns into place when the theme is switched (the
+// script in _includes/theme-toggle.html sets .is-switching for that moment).
+@keyframes toggle-in {
+	from {
+		opacity: 0;
+		transform: rotate(-70deg) scale(0.6);
+	}
+}
+
+// "Copied" lands with a small bounce.
+@keyframes pop {
+	40% {
+		transform: scale(1.08);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.theme-toggle.is-switching svg {
+		animation: toggle-in 0.36s var(--ease) backwards;
+	}
+
+	.copy-btn.is-done {
+		animation: pop 0.3s var(--ease);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cover-image > a > img {
+		transition: none;
+	}
+}

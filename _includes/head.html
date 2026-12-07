@@ -99,25 +99,19 @@
   <!-- CSS -->
   <link rel="stylesheet" href="{{ site.baseurl }}/styles.css">
 
-  <!-- A paper's thumbnail travels into its figure when the paper is opened
-       (see _sass/_transitions.scss). The thumbnail being opened takes the
-       figure's view-transition-name at the click, if it is on screen. Were
-       every thumbnail to carry one, all those that two pages have in common
-       would fly across the screen. -->
+  <!-- Motion (see _sass/_motion.scss). A page that no view transition
+       brought in gets .enter, before its first frame, and its first blocks
+       come up into place; a transition is an arrival already. The rest is in
+       motion.js. -->
   <script>
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href]');
-      if (!a || a.origin !== location.origin) return;
-      var thumbs = document.querySelectorAll('[data-vt]'), i, r;
-      for (i = 0; i < thumbs.length; i++) thumbs[i].style.viewTransitionName = '';
-      var name = 'fig-' + a.pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, '');
-      for (i = 0; i < thumbs.length; i++) {
-        if (thumbs[i].getAttribute('data-vt') !== name) continue;
-        r = thumbs[i].getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) { thumbs[i].style.viewTransitionName = name; break; }
-      }
-    }, true);
+    (function () {
+      var root = document.documentElement;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!('onpagereveal' in window)) { root.classList.add('enter'); return; }
+      window.addEventListener('pagereveal', function (e) { if (!e.viewTransition) root.classList.add('enter'); }, { once: true });
+    })();
   </script>
+  <script src="{{ site.baseurl }}/assets/js/motion.js" defer></script>
 
   <!-- Icons -->
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=xQdLjRyXLj">

@@ -9,7 +9,7 @@
 {% endcase %}
 <li class="pub">
 	{% if pub.image %}
-	<a class="pub__thumb" href="{{ pub.url }}" tabindex="-1" aria-hidden="true"><img src="{{ pub.thumb | default: pub.image }}" alt="" width="800" height="400" loading="lazy" decoding="async" data-vt="fig-{{ pub.url | split: '/' | last }}"></a>
+	<a class="pub__thumb" href="{{ pub.url }}" tabindex="-1" aria-hidden="true"><img src="{{ pub.thumb | default: pub.image }}" alt="" width="800" height="400" loading="lazy" decoding="async"></a>
 	{% else %}
 	<div class="pub__thumb" aria-hidden="true"></div>
 	{% endif %}

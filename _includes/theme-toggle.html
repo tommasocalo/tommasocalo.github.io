@@ -45,7 +45,10 @@
       try { localStorage.setItem('theme', next); } catch (e) {}
       root.classList.add('theme-anim');
       paint(next, true);
+      // The new icon turns into place (see _sass/_motion.scss).
+      btns.forEach(function (b) { b.classList.add('is-switching'); });
       window.setTimeout(function () { root.classList.remove('theme-anim'); }, 220);
+      window.setTimeout(function () { btns.forEach(function (b) { b.classList.remove('is-switching'); }); }, 400);
     });
   });
 

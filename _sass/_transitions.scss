@@ -18,8 +18,6 @@
 //                  link of the bar to another
 //   me             the portrait: small in the bar, large in the hero
 //   theme-toggle   whichever theme toggle is in use
-//   fig-<paper>    a paper's figure and, while that paper is being opened, its
-//                  thumbnail (named at the click, see _includes/head.html)
 //
 // A name can be on one element at a time, or the browser drops the whole
 // transition. That is why each pair below is split on .is-away, the state of

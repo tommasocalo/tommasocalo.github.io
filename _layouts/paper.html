@@ -58,7 +58,7 @@ bg: true
 <div class="paper-main">
 {% if page.figure %}
 <figure class="paper-figure l-middle">
-	<img src="{{ page.figure }}" alt="{% if page.caption %}{% else %}Figure: {{ page.feature-title | default: page.title | escape }}{% endif %}" width="1600" height="800" style="view-transition-name: fig-{{ page.url | split: '/' | last }}">
+	<img src="{{ page.figure }}" alt="{% if page.caption %}{% else %}Figure: {{ page.feature-title | default: page.title | escape }}{% endif %}" width="1600" height="800">
 	{% if page.caption %}<figcaption>{{ page.caption }}</figcaption>{% endif %}
 </figure>
 {% endif %}

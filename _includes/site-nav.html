@@ -59,7 +59,10 @@
 		// The row sticks where its buttons are level with the bar's links.
 		var top = Math.max(0, link.top + link.height / 2 - (pill.top + pill.height / 2 - row.top));
 		var k = parseFloat(getComputedStyle(pairs[0][0]).fontSize) / parseFloat(getComputedStyle(pairs[0][1]).fontSize);
-		from = row.top + window.pageYOffset - top;
+		// The row's place in the page as laid out: its box may be on the
+		// move just now (a page's blocks come up into place as it arrives).
+		for (var y = 0, el = pills; el; el = el.offsetParent) y += el.offsetTop;
+		from = y - top;
 		// The row stays put only as far as the block it is in reaches: the
 		// exchange has to be over by then.
 		span = Math.max(40, Math.min(90, pills.parentNode.getBoundingClientRect().bottom - row.bottom - 12));
