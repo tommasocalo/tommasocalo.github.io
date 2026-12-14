@@ -29,6 +29,7 @@ bg: true
 		{% for person in page.authors %}
 		<li class="author">{% include person-image.html person=person %}<span>{% include person.html person=person %}{% for p in page.equal-contribution %}{% if person == p %}*{% endif %}{% endfor %}</span></li>
 		{% endfor %}
+		{% if page.et-al %}<li class="author author--more">et al.</li>{% endif %}
 	</ul>
 
 	<p class="paper-venue">{{ page.venue }}{% if page.location %}, {{ page.location }}{% endif %}</p>
@@ -57,8 +58,12 @@ bg: true
 
 <div class="paper-main">
 {% if page.figure %}
+{% comment %}
+  Figures are 1600 by 800 unless the paper says otherwise with figure-width
+  and figure-height, so the box reserved for one always has its proportions.
+{% endcomment %}
 <figure class="paper-figure l-middle">
-	<img src="{{ page.figure }}" alt="{% if page.caption %}{% else %}Figure: {{ page.feature-title | default: page.title | escape }}{% endif %}" width="1600" height="800">
+	<img src="{{ page.figure }}" alt="{% if page.caption %}{% else %}Figure: {{ page.feature-title | default: page.title | escape }}{% endif %}" width="{{ page.figure-width | default: 1600 }}" height="{{ page.figure-height | default: 800 }}">
 	{% if page.caption %}<figcaption>{{ page.caption }}</figcaption>{% endif %}
 </figure>
 {% endif %}

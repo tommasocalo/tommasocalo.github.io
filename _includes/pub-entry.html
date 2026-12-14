@@ -1,4 +1,8 @@
-{% comment %} One row of the publications list. Param: pub. {% endcomment %}
+{% comment %}
+  One row of the publications list. Param: pub.
+  et-al: true in a paper's front matter says its `authors` are only the first
+  of a longer list.
+{% endcomment %}
 {% assign pub = include.pub %}
 {% case pub.type %}
   {% when "journal" %}{% assign pub_kind = "Journal article" %}
@@ -16,7 +20,7 @@
 	<div class="pub__body">
 		<p class="pub__meta">{{ pub.venue-shorthand | default: pub.venue }} {{ pub.year }} <span aria-hidden="true">&middot;</span> {{ pub_kind }}{% if pub.award %} <span class="pub__award">{% include icon.html name="trophy" %} {{ pub.award }}</span>{% endif %}</p>
 		<h3 class="pub__title"><a href="{{ pub.url }}">{{ pub.title }}</a></h3>
-		<p class="pub__authors">{% for person in pub.authors %}{% if person == "Tommaso Calò" %}<span class="pub__me">{{ person }}</span>{% else %}{{ person }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+		<p class="pub__authors">{% for person in pub.authors %}{% if person == "Tommaso Calò" %}<span class="pub__me">{{ person }}</span>{% else %}{{ person }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% if pub.et-al %}, et al.{% endif %}</p>
 		<p class="pub__venue">{{ pub.venue }}{% if pub.location %}, {{ pub.location }}{% endif %}</p>
 		{% comment %} cover-links: the chip row the cards use, so the chips are the same ones. {% endcomment %}
 		<div class="cover-links">{% include pub-links.html pub=pub %}</div>

@@ -3,6 +3,7 @@
   venue-shorthand: ISS
   years:
     - year: 2026
+      location: Turin
 
 - role: Social Media Chair
   venue: European Conference on Computer-Supported Cooperative Work

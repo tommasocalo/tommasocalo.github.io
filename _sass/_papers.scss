@@ -105,6 +105,12 @@
 	color: var(--accent);
 }
 
+// "et al." closes a list that names only the first authors.
+.author--more {
+	min-height: 1.75rem;
+	color: var(--text-muted);
+}
+
 .paper-venue {
 	margin: 0.9rem 0 0;
 	font-size: var(--fs-350);
@@ -326,6 +332,11 @@
 		flex-direction: column;
 		gap: 0.6rem;
 		margin-top: 0;
+	}
+
+	// Under the names, past the width of an avatar and its gap.
+	.paper-rail .author--more {
+		padding-left: 2.25rem;
 	}
 
 	.paper-rail .paper-venue {

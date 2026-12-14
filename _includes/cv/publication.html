@@ -18,7 +18,7 @@
 		{% if forloop.last == false %}
 			{% include person.html person=person %}{% for p in pub.equal-contribution %}{% if person == p %}*{% endif %}{% endfor %},
 		{% elsif forloop.last == true %}
-			{% include person.html person=person %}{% for p in pub.equal-contribution %}{% if person == p %}*{% endif %}{% endfor %}
+			{% include person.html person=person %}{% for p in pub.equal-contribution %}{% if person == p %}*{% endif %}{% endfor %}{% if pub.et-al %}, <span class="cv-author">et al.</span>{% endif %}
 		{% endif %}
 	{% endfor %}
 </div>
