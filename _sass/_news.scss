@@ -1,7 +1,8 @@
 // News timeline — v2.
 //
 // Shared between the homepage preview and /news/ through `news-list.html`.
-// The `--home` modifier gives the compact three-entry variant.
+// The `--home` modifier is the home page's deck: one entry at a time on a
+// pile of panes (see "Homepage variant").
 //
 // What changed from v1, and why:
 //
@@ -95,10 +96,6 @@
     margin: 1rem 0 0.5rem;
     // Only ever driven by the boundary rubber band; 0 the rest of the time.
     transition: transform 0.3s var(--news-ease);
-}
-
-.news-timeline-wrapper--home {
-    margin: 1.35rem 0 0.25rem;
 }
 
 .news.is-banding .news-timeline-wrapper {
@@ -225,13 +222,15 @@
 // Reveal on first entry, once. The hiding rule is namespaced under `.js-news`,
 // a class the motion script adds to <html> only after it has confirmed that
 // IntersectionObserver exists — so with JS off, or if the file 404s, every
-// entry is simply visible. Never `opacity: 0` unconditionally.
-.js-news .news-timeline__item {
+// entry is simply visible. Never `opacity: 0` unconditionally. The home
+// page's deck has no part in it: where its entries are is the deck's own
+// business.
+.js-news .news:not(.news--home) .news-timeline__item {
     opacity: 0;
     transform: translateY(6px);
 }
 
-.js-news .news-timeline__item.is-seen {
+.js-news .news:not(.news--home) .news-timeline__item.is-seen {
     opacity: 1;
     transform: none;
     transition: opacity 0.3s var(--news-ease), transform 0.3s var(--news-ease);
@@ -424,30 +423,140 @@
     opacity: 0.8;
 }
 
-// Homepage variant ---------------------------------------------------------
-.news-timeline-wrapper--home .news-timeline__item {
-    padding-bottom: 1.4rem;
+// Homepage variant: the deck -------------------------------------------------
+// The home page shows the latest entries one at a time on a pile of panes of
+// glass (_glass.scss): the top one can be read, and the lower edges of the
+// next two show under it. The script (assets/js/news-carousel.js) says where
+// each entry is: --pile on an entry is its place from the top of the pile
+// (0, 1, 2 and so on), .is-offstage marks every entry but the top one and
+// .is-past those that have left the pile.
+.news--home {
+    margin-top: 0.5rem;
 }
 
-// The preview is a teaser, and one entry with a photo is three times the height
-// of the other two — it unbalances the block and pushes the publications section
-// off the fold. Images stay on /news/. Delete this rule to let them through.
+.news-timeline-wrapper--home {
+    margin: 0;
+}
+
+// The frame of the deck. Under the pile it leaves room for the two lips and
+// their shadows.
+.news-carousel {
+    position: relative;
+    margin-bottom: 1.2rem;
+    border-radius: 18px;
+}
+
+.news-carousel.is-live {
+    margin-bottom: 3rem;
+}
+
+.news-carousel.is-live:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+}
+
+// Every entry lies in the same cell: the pile is as tall as its tallest
+// entry, and does not change height as it is wound through.
+.news--home .news-timeline {
+    display: grid;
+}
+
+.news--home .news-timeline__item {
+    grid-area: 1 / 1;
+    display: block;
+    padding: 1rem 1.3rem 1.1rem;
+    border-radius: 18px;
+    transform-origin: 50% 100%;
+    transform: translateY(calc(var(--pile, 0) * 12px)) scale(calc(1 - var(--pile, 0) * 0.04));
+    opacity: calc(1 - var(--pile, 0) * 0.34);
+    z-index: calc(20 - var(--pile, 0));
+    // What of the entry is drawn: its box and a margin for its shadow. Of an
+    // entry under the top one, less (below).
+    clip-path: inset(-40px -24px -40px -24px);
+    transition: transform 0.38s var(--news-ease), clip-path 0.38s var(--news-ease), opacity 0.3s ease;
+}
+
+.news--home .news-timeline__item > * {
+    transition: opacity 0.25s ease;
+}
+
+// Without the script the deck is its top entry.
+.news--home .news-timeline__item:nth-child(n + 2) { display: none; }
+.news-carousel.is-live .news-timeline__item:nth-child(n) { display: block; }
+
+// Glass is seen through, so of an entry under the top one only the lip that
+// sticks out is drawn, and none of its text.
+.news-carousel.is-live .news-timeline__item.is-offstage {
+    pointer-events: none;
+    clip-path: inset(calc(100% - 30px) -24px -40px -24px);
+}
+
+.news-carousel.is-live .news-timeline__item.is-offstage > * {
+    opacity: 0;
+}
+
+// An entry that has left the pile goes up a little and fades.
+.news-carousel.is-live .news-timeline__item.is-past {
+    transform: translateY(-26px);
+    opacity: 0;
+    clip-path: inset(-40px -24px -40px -24px);
+}
+
+// The date and the kind stand on one line over the headline, where the flow
+// puts them. The timeline's dot is not drawn.
+.news--home .news-timeline__meta {
+    position: relative;
+    top: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0 0 0.4rem;
+    text-align: left;
+}
+
+.news--home .news-timeline__meta::after { display: none; }
+.news--home .news-timeline__kind { margin-top: 0; }
+.news--home .news-timeline__content { padding-left: 0; }
+
+.news--home .news-timeline__title {
+    font-size: var(--fs-600);
+    line-height: 1.3;
+    margin-bottom: 0.3rem;
+}
+
+// Images stay on /news/: one entry with a photo would make the whole pile
+// three times as tall.
 .news-timeline-wrapper--home .news-timeline__media {
     display: none;
 }
 
-// Three entries have no "how far down the record am I" to answer.
-.news-timeline-wrapper--home .news-spine__prog {
-    display: none;
+// On a wide screen the pane's text starts on the edge of the text column and
+// the pane ends just past the column's other edge: the gutter is two columns
+// and two gaps (10rem), the column eight and seven (38.5rem).
+@media screen and (min-width: 984px) {
+    .news-carousel {
+        margin-left: calc(10rem - 1.3rem - 1px);
+        width: calc(38.5rem + 2.6rem + 2px);
+    }
 }
 
-// Nothing to stick to on the homepage — three entries never travel. It stays
-// `relative` and not `static`, though: the dot is an ::after on this box, so a
-// static meta would hand it to the wrapper as its containing block and fling it
-// to the far right of the page. That was a real bug, found on the built site.
-.news-timeline-wrapper--home .news-timeline__meta {
-    position: relative;
-    top: auto;
+@media screen and (max-width: $mobile) {
+    .news--home .news-timeline__item {
+        padding: 0.9rem 1rem 1rem;
+    }
+}
+
+@media print {
+    // On paper the deck is its top entry, where it stands.
+    .news--home .news-timeline__item {
+        transform: none;
+        clip-path: none;
+    }
+
+    .news-carousel.is-live .news-timeline__item.is-offstage,
+    .news-foot .news-pager {
+        display: none;
+    }
 }
 
 .news-more {
@@ -517,9 +626,15 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
 // A reduced-motion visitor asked for less motion, not for a slower version of
 // the same motion: the friction, the snapping and the reveal all switch off.
 @media (prefers-reduced-motion: reduce) {
-    .js-news .news-timeline__item {
+    .js-news .news:not(.news--home) .news-timeline__item {
         opacity: 1;
         transform: none;
+        transition: none;
+    }
+
+    // The deck changes entry at once.
+    .news--home .news-timeline__item,
+    .news--home .news-timeline__item > * {
         transition: none;
     }
 
@@ -667,80 +782,20 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
     }
 }
 
-// Latest News carousel (homepage only) --------------------------------------
-// A fixed window onto the most recent entries that you wind through in place.
-// Every rule here is gated on `.is-live`, which the script adds only once it
-// has decided the carousel should run — so with JS off, on touch, or under
-// reduced motion this is an ordinary list and nothing is clipped or hidden.
-.news-carousel.is-live {
-    position: relative;
-    overflow: hidden;
-    // The entry leaving and the one arriving dissolve at the edges instead of
-    // being cut, so the window reads as a window rather than as a broken box.
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 88%, transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 88%, transparent 100%);
-}
-
-// At the ends there is nothing to dissolve into, so the mask is released and
-// the first and last entries sit flush.
-.news-carousel.is-live[data-at-start="true"] {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 88%, transparent 100%);
-            mask-image: linear-gradient(to bottom, #000 0, #000 88%, transparent 100%);
-}
-
-.news-carousel.is-live[data-at-end="true"] {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 100%);
-            mask-image: linear-gradient(to bottom, transparent 0, #000 5%, #000 100%);
-}
-
-.news-carousel.is-live[data-at-start="true"][data-at-end="true"] {
-    -webkit-mask-image: none;
-            mask-image: none;
-}
-
-.news-carousel.is-live .news-timeline {
-    will-change: transform;
-}
-
-// Off-window entries stay in the DOM — findable with ⌘F, present for a screen
-// reader — but are dimmed and taken out of the tab order by the script.
-.news-carousel.is-live .news-timeline__item.is-offstage {
-    opacity: 0.32;
-}
-
-.news-carousel.is-live:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 6px;
-}
-
-// The spine is drawn by the wrapper inside the clip, so it travels with the
-// entries rather than standing still behind them.
-.news-carousel.is-live .news-spine__prog,
-.news-carousel.is-live .news-spine__pull {
-    display: none;
-}
-
-// Without the carousel — no JS, touch, reduced motion — the homepage shows
-// only the window's worth of entries. The extra ones are rendered for the
-// carousel to wind through, not to be dumped on the page: switching the
-// carousel off used to reveal the entire archive on the homepage.
-// The `4` is `window` + 1; they are set together in index.md.
-.news--home .news-timeline__item:nth-child(n + 4) { display: none; }
-.news-carousel.is-live .news-timeline__item:nth-child(n + 4) { display: grid; }
-
-// Touch pager -------------------------------------------------------------
-// Only ever shown on a coarse pointer, where the wheel mechanic does not apply.
-// One control row under the list: paging on the left, the way out on the
-// right. They are the same kind of thing — ways of getting to more entries —
-// so they belong on one line rather than stacked as two separate blocks.
+// The deck's controls ------------------------------------------------------------
+// One row under the pile, on the right: the entry's place ("3 of 12"), the
+// two arrows, and the way out to all the news. On a wide screen it ends
+// where the text column does, and below that where the pane's text does.
 .news-foot {
     display: flex;
     align-items: center;
-    // One right-aligned breath: position, the two steppers, the way out.
     justify-content: flex-end;
     gap: 0.35rem;
-    margin-top: 0.9rem;
-    padding-left: calc(var(--news-date-col) + var(--news-gap) + var(--news-indent));
+    padding: 0 calc(1.3rem + 1px);
+}
+
+@media screen and (min-width: 984px) {
+    .news-foot { padding: 0 10rem 0 0; }
 }
 
 .news-pager {
@@ -755,8 +810,8 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    // Typography, not chrome: the pager wears the same clothes as "All news"
-    // beside it — quiet ink, no disc, no border. The hit area stays 44px.
+    // Typography, not chrome: the arrows wear the same clothes as "All news"
+    // beside them, quiet ink with no disc and no border. The hit area is 44px.
     width: 44px;
     height: 44px;
     padding: 0;
@@ -806,39 +861,16 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
     font-size: var(--fs-200);
     font-variant-numeric: tabular-nums;
     color: var(--text-subtle);
+    white-space: nowrap;
 }
 
+// On a phone the row has the width it needs: nothing in it breaks onto a
+// second line, and the way out has no indent of its own.
 @media screen and (max-width: $mobile) {
-    .news-foot { padding-left: 0; }
-    // 44px is the comfortable touch target; the pager only ever appears on
-    // touch, so it grows there rather than shrinking everywhere else.
-    .news-pager__btn { width: 44px; height: 44px; }
+    .news-foot { padding: 0 calc(1rem + 1px) 0 0; }
+    .news-foot .news-more { padding-left: 0; }
 }
 
-// "All news" closes the row; a hairline dot separates it from the pager.
-.news-foot .news-more { margin-left: 0.65rem; }
+// "All news" closes the row, a little apart from the arrows.
+.news-foot .news-more { margin-left: 0.65rem; white-space: nowrap; }
 
-// On touch the window is paged with buttons, a screenful at a time — the
-// bottom dissolve only made the third entry look broken. Hard edge there.
-@media (hover: none), (pointer: coarse) {
-    .news-carousel.is-live,
-    .news-carousel.is-live[data-at-start="true"],
-    .news-carousel.is-live[data-at-end="true"] {
-        -webkit-mask-image: none;
-        mask-image: none;
-    }
-}
-
-// The foot row spans the wide l-page column, but its right edge should sit on
-// the TEXT column's right edge: page-end minus the gutter and middle tracks —
-// two column widths (3.5rem) plus two grid gaps (1.5rem) = 10rem.
-@media screen and (min-width: 1101px) {
-    .news-foot { padding-right: 10rem; }
-}
-
-// The wrapper's top margin was INSIDE the clipped window, shifting the whole
-// slice 22px down while the height maths assumed it started at the top edge —
-// the last entry's truncation, found by measurement. The breathing room moves
-// to the frame itself; inside the glass, geometry starts at zero.
-.news-carousel.is-live { margin: 1.35rem 0 0.25rem; }
-.news-carousel.is-live .news-timeline-wrapper--home { margin: 0; }

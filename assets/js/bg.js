@@ -291,8 +291,36 @@ var ART = (document.getElementById('bg') || {}).dataset
     }
   }
 
+  /* One wall for the whole site. Where it has drifted to and what is resolved
+     on it are kept when a page is left, and the next page starts from there:
+     between two pages the sketch stays as it is instead of starting over. */
+  var KEEP = 'wall', wallBase = 0;
+  function keepWall() {
+    if (!frames.length || reduced()) return;
+    var now = performance.now();
+    try {
+      sessionStorage.setItem(KEEP, JSON.stringify({
+        w: W, h: H,
+        off: Math.round((wallBase + (window.scrollY || 0) * SCROLL_FAC) % P),
+        r: frames.map(function (f) { return Math.round(f.r * 100) / 100; }),
+        a: autos.map(function (ev) { return [ev.i, Math.round(now - ev.t0), Math.round(ev.dur)]; })
+      }));
+    } catch (e) {}
+  }
+  function recallWall() {
+    var k = null;
+    try { k = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) {}
+    /* The same wall only at the same size: another window has another layout. */
+    if (!k || k.w !== W || k.h !== H || !k.r || k.r.length !== frames.length || reduced()) return;
+    var now = performance.now();
+    wallBase = k.off - (window.scrollY || 0) * SCROLL_FAC;
+    for (var i = 0; i < frames.length; i++) frames[i].r = k.r[i] || 0;
+    autos = (k.a || []).filter(function (a) { return a[0] < frames.length; })
+      .map(function (a) { return { i: a[0], t0: now - a[1], dur: a[2] }; });
+  }
+
   function layoutPositions() {
-    var off = reduced() ? 0 : (window.scrollY || 0) * SCROLL_FAC;
+    var off = reduced() ? 0 : wallBase + (window.scrollY || 0) * SCROLL_FAC;
     for (var i = 0; i < frames.length; i++) {
       var f = frames[i];
       f.sy = ((f.y - off) % P + P) % P - STRIDE;
@@ -317,40 +345,47 @@ var ART = (document.getElementById('bg') || {}).dataset
   }
 
   function render() {
+    var began = performance.now();
     layoutPositions();
+    /* Where each pane is, and how much of it is there. */
+    var sig = '', gi, gr, ga;
+    for (gi = 0; gi < glassEls.length; gi++) {
+      gr = glassBox[gi] = glassEls[gi].getBoundingClientRect();
+      glassOn[gi] = 0;
+      if (!gr.width || gr.bottom < 0 || gr.top > H || gr.right < 0 || gr.left > W) continue;
+      ga = glassOn[gi] = presence(glassEls[gi]);
+      sig += gi + ':' + Math.round(gr.left * 2) + ',' + Math.round(gr.top * 2) + ',' + Math.round(gr.width * 2) + ',' + Math.round(ga * 100) + ' ';
+    }
+
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < frames.length; i++) {
       var f = frames[i];
       if (f.sy > H + 40 || f.sy + f.h < -40) continue;
       drawFrame(f);
     }
-    /* Snapshot BEFORE the column is quieted. Behind a glass pane the sketch
-       is at full strength — the pane's own tint is what protects the text
-       there, so attenuating underneath as well left the lens with almost
-       nothing to bend (measured: alpha 0.61/255 under a card). */
-    if (flowEnergy > 0.012) {
-      if (snapC.width !== canvas.width || snapC.height !== canvas.height) {
-        snapC.width = canvas.width; snapC.height = canvas.height;
-      }
-      snapX.clearRect(0, 0, snapC.width, snapC.height);
-      snapX.drawImage(canvas, 0, 0);
-      snapFresh = true;
-    } else snapFresh = false;
+    /* The scene goes to the lens BEFORE the column is quieted, and only when
+       a pane has the pointer in it. Behind a glass pane the sketch is at full
+       strength: the pane's own tint is what protects the text there, and
+       attenuating underneath as well left the lens with almost nothing to
+       bend (measured: alpha 0.61/255 under a card). */
+    snapFresh = flowEnergy > 0.012 && lensWanted() && lensSource();
 
     if (!colGrad) buildColGrad();
     ctx.save();
     /* The column is quieted EXCEPT under the glass panes, punched out as
-       even-odd holes. Under a pane the sketch stays at full strength — which
-       is also exactly what the warp samples, so a warped patch and the flat
-       scene around it can never disagree in brightness. That mismatch, plus
-       the warp covering only part of a pane, was the "static UI underneath". */
+       even-odd holes. Under a pane the sketch stays at full strength, which
+       is also exactly what the lens samples, so a bent patch and the flat
+       scene around it can never disagree in brightness. */
     ctx.beginPath();
     ctx.rect(0, 0, W, H);
-    for (var gi = 0; gi < glassEls.length; gi++) {
-      var gr = glassEls[gi].getBoundingClientRect();
-      if (!gr.width || gr.bottom < 0 || gr.top > H || !shown(glassEls[gi])) continue;
-      var grad2 = glassEls[gi].classList.contains('cover') ? 16 : Math.min(gr.width, gr.height) / 2;
+    var partial = [];
+    for (gi = 0; gi < glassEls.length; gi++) {
+      ga = glassOn[gi];
+      if (!ga) continue;
+      gr = glassBox[gi];
+      var grad2 = Math.min(glassRad[gi], gr.width / 2, gr.height / 2);
       ctx.roundRect(gr.left, gr.top, gr.width, gr.height, grad2);
+      if (ga < 1) partial.push([gr, grad2, ga]);
     }
     ctx.clip('evenodd');
     ctx.globalCompositeOperation = 'destination-out';
@@ -358,39 +393,64 @@ var ART = (document.getElementById('bg') || {}).dataset
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
-    /* THE GLASS IS THE LENS — permanently, not only under the pointer. For
-       every glass element on screen, the scene behind its rounded rect is
-       redrawn through a magnifying transform centred on the element: thick
-       glass, always bending what passes behind it. Hover deepens the optic
-       and the damping animates the change. True vector re-rendering, so it
-       is crisp and identical in every browser — the background is ours. */
-    return drawGlassLenses();
+    /* THE GLASS IS A LENS under the pointer: the scene behind the pane the
+       pointer is in is drawn again through the field the pointer has left
+       (see FLOWMAP). */
+    var lensed = drawGlassLenses();
+
+    /* A pane part of the way in or out has that part of the full strength
+       under it: the column's quieting is laid over the rest. */
+    for (var pi = 0; pi < partial.length; pi++) {
+      var pr = partial[pi][0];
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(pr.left, pr.top, pr.width, pr.height, partial[pi][1]);
+      ctx.clip();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = 1 - partial[pi][2];
+      ctx.fillStyle = colGrad;
+      ctx.fillRect(pr.left, pr.top, pr.width, pr.height);
+      ctx.restore();
+    }
+
+    /* The panes are drawn where they were found. One that has moved or faded
+       since the frame before is still on its way, and gets another frame. */
+    glassMoved = sig !== glassSig;
+    glassSig = sig;
+    drawnAt = performance.now();
+    cost += (drawnAt - began - cost) * 0.2;
+    return lensed;
   }
 
-  var GLASS_SEL = '.cover, #everything-else > a, .social-link, .theme-toggle--float, .news-pager__btn';
-  var glassEls = [];
-  /* A pane that is not shown bends nothing: the home page's buttons stay at
-     the top of the screen, hidden, once they have become the bar. */
-  function shown(el) {
-    return !el.checkVisibility || el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true });
+  var GLASS_SEL = '.cover, .news--home .news-timeline__item, .footer-links, #everything-else > a, .social-link, .theme-toggle--float';
+  var glassEls = [], glassOn = [], glassBox = [], glassRad = [], glassWide = [], glassSig = '', glassMoved = false;
+  var drawnAt = 0;                    /* when the wall was last drawn, ms    */
+  /* How much of a pane is on screen, from 0 to 1: its own opacity and that of
+     what it stands in. A pane that is not shown bends nothing (the home
+     page's buttons stay at the top of the screen, hidden, once they have
+     become the bar), and one that is fading has that much of the sketch
+     under it (the same buttons on their way, a card coming into view). An
+     entry of the news deck under the top one is not a pane here: it lies
+     under that entry, with only its lower lip showing. */
+  function presence(el) {
+    if (el.classList.contains('is-offstage')) return 0;
+    if (el.checkVisibility && !el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })) return 0;
+    var a = 1;
+    for (var n = el; n && n !== document.body && a > 0.01; n = n.parentElement) a *= parseFloat(getComputedStyle(n).opacity);
+    return a > 0.01 ? Math.min(1, a) : 0;
   }
+  /* With each pane, the radius its stylesheet gives its corners, and whether
+     it is one that text stands on. */
   function scanGlass() {
     glassEls = Array.prototype.slice.call(document.querySelectorAll(GLASS_SEL));
+    glassOn = []; glassBox = [];
+    glassRad = glassEls.map(function (el) { return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; });
+    glassWide = glassEls.map(function (el) { return el.matches('.cover, .news-timeline__item'); });
   }
 
 
-  /* Flat-scene snapshot for the fluid pass: reading and writing the same
-     canvas region in one drawImage is undefined, the copy makes it exact. */
-  var snapC = document.createElement('canvas'), snapX = snapC.getContext('2d');
+  /* Whether the lens has this frame's scene (see lensSource). */
   var snapFresh = false;
-
-  function paintScene() {
-    for (var j = 0; j < frames.length; j++) {
-      var f2 = frames[j];
-      if (f2.sy > H + 60 || f2.sy + f2.h < -60) continue;
-      drawFrame(f2);
-    }
-  }
 
   /* ======================================================================
    * FLOWMAP — the mechanism behind DeepSeek's liquid lens, ported to 2D.
@@ -562,16 +622,75 @@ var ART = (document.getElementById('bg') || {}).dataset
     return _fs;
   }
 
-  /* Scratch buffers for the warp. Sized to the disturbed box, reused. */
-  var wsC = document.createElement('canvas'), wsX = wsC.getContext('2d', { willReadFrequently: true });
-  var wdC = document.createElement('canvas'), wdX = wdC.getContext('2d');
+  /* ---- the lens, on the graphics card -----------------------------------
+     The scene is given to the card as a picture, and a pane's patch of it
+     comes back through a net of points, each moved by what the field holds
+     there. Nothing is read back from the card and no point of the patch is
+     worked out here: only the net's own points are. */
+  var lens = null, lensOff = false;
+  function lensReady() {
+    if (lens) return true;
+    if (lensOff) return false;
+    var c = document.createElement('canvas'), gl = null;
+    try { gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); } catch (e) {}
+    if (!gl) { lensOff = true; return false; }
+    function shader(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      return sh;
+    }
+    var prog = gl.createProgram();
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER,
+      'attribute vec4 a;varying vec2 v;void main(){v=a.zw;gl_Position=vec4(a.xy,0.,1.);}'));
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER,
+      '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
+      'uniform sampler2D s;varying vec2 v;void main(){gl_FragColor=texture2D(s,v);}'));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { lensOff = true; return false; }
+    gl.useProgram(prog);
+    var at = gl.getAttribLocation(prog, 'a');
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.enableVertexAttribArray(at);
+    gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    /* The canvas holds ink times its own alpha, and so does the picture. */
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    lens = { c: c, gl: gl, most: gl.getParameter(gl.MAX_TEXTURE_SIZE), points: new Float32Array(0), net: '' };
+    /* A card that takes its picture back gives a new lens the next time. */
+    c.addEventListener('webglcontextlost', function () { lens = null; });
+    return true;
+  }
+
+  /* Does a pane have the pointer in it, or is one still letting go of it? */
+  function lensWanted() {
+    for (var g = 0; g < glassEls.length; g++) {
+      if (engage.get(glassEls[g])) return true;
+      var rc = glassBox[g];
+      if (ptr.on && glassOn[g] > 0 && ptr.x >= rc.left && ptr.x <= rc.right && ptr.y >= rc.top && ptr.y <= rc.bottom) return true;
+    }
+    return false;
+  }
+
+  /* The scene as it is on the canvas now, to the card. */
+  function lensSource() {
+    if (!lensReady() || Math.max(canvas.width, canvas.height) > lens.most) return false;
+    try { lens.gl.texImage2D(lens.gl.TEXTURE_2D, 0, lens.gl.RGBA, lens.gl.RGBA, lens.gl.UNSIGNED_BYTE, canvas); }
+    catch (e) { return false; }
+    return true;
+  }
 
   function drawGlassLenses() {
-    if (!snapFresh || flowEnergy < 0.012) return false;
+    if (!snapFresh || !lens || flowEnergy < 0.012) return false;
+    var gl = lens.gl;
 
     /* The disturbed region. Outside it displacement is zero, so the flat
-       scene already IS the right answer — the optimisation and the reason
-       there is never a seam at the boundary of the worked area. */
+       scene already IS the right answer. */
     var THRESH = 0.012;
     var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
     for (var j = 0; j < fh; j++) {
@@ -586,15 +705,16 @@ var ART = (document.getElementById('bg') || {}).dataset
     if (maxX < minX) return false;
     minX -= FLOW_CELL; minY -= FLOW_CELL; maxX += FLOW_CELL * 2; maxY += FLOW_CELL * 2;
 
-    var LAT = 8;                       /* displacement lattice spacing, px   */
+    var LAT = 8;                       /* the net's spacing, px              */
+    var any = false;
 
     for (var g = 0; g < glassEls.length; g++) {
       var el = glassEls[g];
-      var rc = el.getBoundingClientRect();
+      var rc = glassBox[g];
 
       /* Is the cursor inside THIS frame? Tracked per pane, and eased, so the
          answer is never a hard yes/no on any single frame. */
-      var inside = ptr.on && rc.width > 0 && shown(el) &&
+      var inside = ptr.on && rc.width > 0 && glassOn[g] > 0 &&
                    ptr.x >= rc.left && ptr.x <= rc.right &&
                    ptr.y >= rc.top && ptr.y <= rc.bottom;
       var eng = engage.get(el) || 0;
@@ -608,48 +728,27 @@ var ART = (document.getElementById('bg') || {}).dataset
       /* Does the field reach this pane at all? */
       if (rc.right < minX || rc.left > maxX || rc.bottom < minY || rc.top > maxY) continue;
 
-      /* Warp the WHOLE pane, not just the disturbed part: a partial warp left
-         the rest of the pane showing the untouched scene, which read as a
-         second, static layer sitting under the moving one. Where the field is
-         quiet the displacement is zero, so those pixels come through
-         unchanged — one coherent image, always. */
+      /* The WHOLE pane goes through the net, not just the disturbed part: a
+         partial patch left the rest of the pane showing the untouched scene,
+         which read as a second, static layer sitting under the moving one.
+         Where the field is quiet the points stay where they are, so those
+         pixels come through unchanged: one coherent image, always. */
       var ax = Math.max(rc.left, 0), ay = Math.max(rc.top, 0);
       var bx = Math.min(rc.right, W), by = Math.min(rc.bottom, H);
       var bw = Math.round(bx - ax), bh = Math.round(by - ay);
       if (bw < 4 || bh < 4) continue;
       ax = Math.round(ax); ay = Math.round(ay);
 
-      var isCard = el.classList.contains('cover');
-      var amp = (isCard ? 1 : 0.5) * eng;   /* small chrome bends less       */
+      var amp = (glassWide[g] ? 1 : 0.5) * eng;   /* small chrome bends less */
 
-      /* --- source, resampled to CSS resolution, WITH A MARGIN ------------
-         Near the rim the displacement pulls content from outside the pane. A
-         source that stopped at the pane had no data there, so those pixels
-         fell back to their undisplaced selves — a static band all round the
-         edge exactly as wide as the displacement. The source therefore
-         extends PAD px beyond the pane on every side; the output does not. */
-      var PAD = Math.ceil(DISTORT * 1.6 + SWIRL_PX + LENS_R * LENS_MAG * 0.5) + 8;
-      var sax = Math.max(ax - PAD, 0), say = Math.max(ay - PAD, 0);
-      var sw = Math.round(Math.min(ax + bw + PAD, W) - sax);
-      var sh = Math.round(Math.min(ay + bh + PAD, H) - say);
-      var offX = ax - sax, offY = ay - say;      /* pane origin inside source */
-
-      if (wsC.width !== sw || wsC.height !== sh) { wsC.width = sw; wsC.height = sh; }
-      if (wdC.width !== bw || wdC.height !== bh) { wdC.width = bw; wdC.height = bh; }
-      wsX.clearRect(0, 0, sw, sh);
-      wsX.drawImage(snapC, sax * DPR, say * DPR, sw * DPR, sh * DPR, 0, 0, sw, sh);
-      var src = wsX.getImageData(0, 0, sw, sh);
-      var sd = src.data;
-      var out = wdX.createImageData(bw, bh);
-      var od = out.data;
-
-      /* --- displacement on a coarse lattice ------------------------------
-         Computed every LAT px and bilinearly interpolated per pixel, so the
-         warp is CONTINUOUS by construction. The previous version resampled
-         cell by cell, each with its own rigid offset, which tore the image
-         at every cell edge — the discontinuities. */
+      /* --- the net: a point every LAT px, and where each looks ------------
+         A point of the patch shows the scene from a little way off: by how
+         much is worked out at the net's points and runs evenly between
+         them, so the patch is continuous by construction. Near the rim a
+         point looks beyond the pane, and finds the scene there. */
       var lw = Math.ceil(bw / LAT) + 1, lh = Math.ceil(bh / LAT) + 1;
-      var dX = new Float32Array(lw * lh), dY = new Float32Array(lw * lh);
+      if (lens.points.length < lw * lh * 4) lens.points = new Float32Array(lw * lh * 4);
+      var pts = lens.points, n = 0;
       for (var lj = 0; lj < lh; lj++) {
         for (var li = 0; li < lw; li++) {
           var wx = ax + li * LAT, wy = ay + lj * LAT;
@@ -657,9 +756,9 @@ var ART = (document.getElementById('bg') || {}).dataset
           /* NO wall pinning. Fading the displacement to zero at the rim was
              tried and is worse: the middle moves while the edges sit still,
              which is precisely what reads as a static layer underneath. A
-             real lens cuts the image at its own rim — inside is displaced,
-             outside is not, and they do not line up. The pane is warped
-             edge to edge. */
+             real lens cuts the image at its own rim: inside is displaced,
+             outside is not, and they do not line up. The pane is bent edge
+             to edge. */
           /* Amplitudes scale WITH the radius, so shrinking the brush thins
              the effect instead of leaving a small patch bending as hard as a
              big one. 62px was the reference the constants were tuned at. */
@@ -672,15 +771,15 @@ var ART = (document.getElementById('bg') || {}).dataset
             oy = -f.y * inf * DISTORT;
             var rx = wx - mSm.x, ry = wy - mSm.y;
             var rl = Math.sqrt(rx * rx + ry * ry);
-            /* 2. tangential shear — the vortex, as a bounded offset */
+            /* 2. tangential shear: the vortex, as a bounded offset */
             if (SWIRL_PX && rl > 0.5) {
               ox += (-ry / rl) * inf * SWIRL_PX;
               oy += (rx / rl) * inf * SWIRL_PX;
             }
             /* 3. the lens. prof is flat at the centre and flat again at the
-                  rim — no kink at either end, so nothing is ever pierced. It
-                  also vanishes as rl -> 0, which removes the singularity the
-                  old radial pull had at the exact centre. */
+                  rim, with no kink at either end, so nothing is ever pierced.
+                  It also vanishes as rl -> 0, which removes the singularity
+                  the old radial pull had at the exact centre. */
             if (rl < LENS_R) {
               var t = 1 - (rl * rl) / (LENS_R * LENS_R);
               var prof = t * t;
@@ -689,68 +788,67 @@ var ART = (document.getElementById('bg') || {}).dataset
               if (rl > 0.001) { ox += pull * rx / rl; oy += pull * ry / rl; }
             }
           }
-          dX[lj * lw + li] = ox; dY[lj * lw + li] = oy;
+          /* Where the point is in the patch, and where in the scene it looks. */
+          pts[n++] = li * LAT / bw * 2 - 1;
+          pts[n++] = 1 - lj * LAT / bh * 2;
+          pts[n++] = (wx + ox) / W;
+          pts[n++] = (wy + oy) / H;
         }
       }
 
-      /* --- per-pixel gather, bilinear in both the field and the source --- */
-      for (var y = 0; y < bh; y++) {
-        var fy = y / LAT, j0 = fy | 0, ty = fy - j0;
-        if (j0 > lh - 2) { j0 = lh - 2; ty = 1; }
-        var r0 = j0 * lw, r1 = r0 + lw;
-        for (var x = 0; x < bw; x++) {
-          var fx = x / LAT, i0 = fx | 0, tx = fx - i0;
-          if (i0 > lw - 2) { i0 = lw - 2; tx = 1; }
-          var w0 = (1 - tx) * (1 - ty), w1 = tx * (1 - ty), w2 = (1 - tx) * ty, w3 = tx * ty;
-          var ox2 = dX[r0 + i0] * w0 + dX[r0 + i0 + 1] * w1 + dX[r1 + i0] * w2 + dX[r1 + i0 + 1] * w3;
-          var oy2 = dY[r0 + i0] * w0 + dY[r0 + i0 + 1] * w1 + dY[r1 + i0] * w2 + dY[r1 + i0 + 1] * w3;
-
-          var sx = offX + x + ox2, sy = offY + y + oy2;
-          var o = (y * bw + x) * 4;
-          /* Undisplaced pixels are the vast majority of a pane: 4 reads
-             instead of 16, and bit-exact rather than merely equal. */
-          if (ox2 > -0.02 && ox2 < 0.02 && oy2 > -0.02 && oy2 < 0.02) {
-            var q = ((offY + y) * sw + (offX + x)) * 4;
-            od[o] = sd[q]; od[o + 1] = sd[q + 1]; od[o + 2] = sd[q + 2]; od[o + 3] = sd[q + 3];
-            continue;
+      /* --- the patch, drawn by the card at the canvas's own detail ------- */
+      var dw = Math.round(bw * DPR), dh = Math.round(bh * DPR);
+      if (lens.c.width < dw) lens.c.width = dw;
+      if (lens.c.height < dh) lens.c.height = dh;
+      if (lens.net !== lw + 'x' + lh) {
+        var tri = new Uint16Array((lw - 1) * (lh - 1) * 6), q = 0;
+        for (var tj = 0; tj < lh - 1; tj++) {
+          for (var ti = 0; ti < lw - 1; ti++) {
+            var a0 = tj * lw + ti, c0 = a0 + lw;
+            tri[q++] = a0; tri[q++] = a0 + 1; tri[q++] = c0;
+            tri[q++] = a0 + 1; tri[q++] = c0 + 1; tri[q++] = c0;
           }
-          if (sx < 0) sx = 0; else if (sx > sw - 1.001) sx = sw - 1.001;
-          if (sy < 0) sy = 0; else if (sy > sh - 1.001) sy = sh - 1.001;
-          var sxi = sx | 0, syi = sy | 0, ux = sx - sxi, uy = sy - syi;
-          var p00 = (syi * sw + sxi) * 4, p10 = p00 + 4, p01 = p00 + sw * 4, p11 = p01 + 4;
-          var b0 = (1 - ux) * (1 - uy), b1 = ux * (1 - uy), b2 = (1 - ux) * uy, b3 = ux * uy;
-          od[o]     = sd[p00]     * b0 + sd[p10]     * b1 + sd[p01]     * b2 + sd[p11]     * b3;
-          od[o + 1] = sd[p00 + 1] * b0 + sd[p10 + 1] * b1 + sd[p01 + 1] * b2 + sd[p11 + 1] * b3;
-          od[o + 2] = sd[p00 + 2] * b0 + sd[p10 + 2] * b1 + sd[p01 + 2] * b2 + sd[p11 + 2] * b3;
-          od[o + 3] = sd[p00 + 3] * b0 + sd[p10 + 3] * b1 + sd[p01 + 3] * b2 + sd[p11 + 3] * b3;
         }
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tri, gl.DYNAMIC_DRAW);
+        lens.net = lw + 'x' + lh; lens.count = tri.length;
       }
+      gl.viewport(0, lens.c.height - dh, dw, dh);
+      gl.bufferData(gl.ARRAY_BUFFER, pts.subarray(0, n), gl.DYNAMIC_DRAW);
+      gl.drawElements(gl.TRIANGLES, lens.count, gl.UNSIGNED_SHORT, 0);
 
-      wdX.putImageData(out, 0, 0);
-
-      var rad = isCard ? 16 : Math.min(rc.width, rc.height) / 2;
+      var rad = Math.min(glassRad[g], rc.width / 2, rc.height / 2);
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(rc.left, rc.top, rc.width, rc.height, rad);
       ctx.clip();
       /* Clear first: the canvas is ink on transparency, so compositing the
-         warped result source-over would leave the flat scene underneath. */
+         patch source-over would leave the flat scene underneath. */
       ctx.clearRect(ax, ay, bw, bh);
-      ctx.drawImage(wdC, ax, ay);
+      ctx.drawImage(lens.c, 0, 0, dw, dh, ax, ay, bw, bh);
       ctx.restore();
+      any = true;
     }
-    return true;
+    return any;
   }
 
-  var lastFrameAt = 0, FRAME_MS = 1000 / 30;   /* DeepSeek's cap, same reason */
+  /* The wall's own life is drawn thirty times a second: its mockups resolve
+     slowly, and more would be work nobody sees. While the page scrolls or a
+     pane moves, the wall and the patches under the panes have to keep up
+     with them: then a picture is drawn with every frame the screen shows, as
+     long as drawing one is quick here (cost, the time the last ones took). */
+  var lastFrameAt = 0, FRAME_MS = 1000 / 30;
+  var keepUntil = 0, scrolledAt = 0, flowedAt = 0, cost = 0, QUICK = 4;
   function tick(now) {
     rafId = 0;
-    if (now - lastFrameAt < FRAME_MS) { schedule(); return; }
+    var following = (performance.now() - scrolledAt < 120 || now < keepUntil) && cost < QUICK;
+    if (!following && now - lastFrameAt < FRAME_MS) { schedule(); return; }
     lastFrameAt = now;
     blinking = (performance.now() - lastMove) < 2500;
     var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016; lastT = now;
     layoutPositions();
-    flowStep();
+    /* The field keeps its own time, thirty steps a second, whatever the pace
+       of the pictures. */
+    if (now - flowedAt > FRAME_MS - 2) { flowedAt = now; flowStep(); }
 
     /* Autonomous events: a bell of resolution, up and back down. */
     var autoT = {};
@@ -773,7 +871,10 @@ var ART = (document.getElementById('bg') || {}).dataset
       else f.r = tg;
       if (f.r > 0.985 && blinking) { f.t += dt; busy = true; }
     }
-    if (render()) busy = true;
+    /* Drawn a moment ago for a pane that moved (see __bgPoke): not again in
+       the same frame. */
+    if (performance.now() - drawnAt < 5 || render()) busy = true;
+    if (glassMoved || now < keepUntil) busy = true;
     if (busy && !reduced()) schedule();
     else lastT = 0;                                     /* settled: 0% CPU */
   }
@@ -816,6 +917,7 @@ var ART = (document.getElementById('bg') || {}).dataset
     render();
   }
 
+  var recalled = false;
   function resize() {
     if (hidden()) { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } return; }
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -824,6 +926,7 @@ var ART = (document.getElementById('bg') || {}).dataset
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     readTokens(); buildLayout(); flowResize();
+    if (!recalled) { recalled = true; recallWall(); }
     colGrad = null;                       /* width changed: rebuild the ramp */
     if (reduced()) renderStatic(); else { render(); schedule(); }
   }
@@ -834,9 +937,18 @@ var ART = (document.getElementById('bg') || {}).dataset
   }, { passive: true });
   document.addEventListener('pointerleave', function () { ptr.on = false; schedule(); });
   window.addEventListener('blur', function () { ptr.on = false; schedule(); });
-  /* One frame per scroll event: the wall drifts at SCROLL_FAC of the page,
-     wrapping on its period, and the loop still stops when the page does. */
-  window.addEventListener('scroll', function () { if (!reduced()) schedule(); }, { passive: true });
+  /* A finger that has lifted, or that the page took for a scroll, is no
+     pointer any more: the field lets go of the place it was at. */
+  function lifted(e) { if (e.pointerType !== 'mouse') { ptr.on = false; schedule(); } }
+  window.addEventListener('pointerup', lifted, { passive: true });
+  window.addEventListener('pointercancel', lifted, { passive: true });
+  /* The wall drifts at SCROLL_FAC of the page, wrapping on its period, and is
+     drawn again for as long as the page goes on scrolling (see tick). */
+  window.addEventListener('scroll', function () {
+    if (reduced()) return;
+    scrolledAt = performance.now();
+    schedule();
+  }, { passive: true });
 
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
@@ -845,6 +957,13 @@ var ART = (document.getElementById('bg') || {}).dataset
     else if (!reduced()) { lastT = 0; schedule(); }
   });
   mqReduce.addEventListener('change', resize);
+  window.addEventListener('pagehide', keepWall);
+  /* Back to a page the browser had kept: it takes the wall up from the page
+     just left, like any other. */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || hidden() || reduced()) return;
+    recallWall(); render(); schedule();
+  });
 
   /* The site's theme toggle rewrites data-theme; the ink must follow. */
   new MutationObserver(function () {
@@ -852,7 +971,14 @@ var ART = (document.getElementById('bg') || {}).dataset
     if (reduced()) renderStatic(); else { render(); schedule(); }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  window.__bgPoke = function () { render(); schedule(); };
+  /* For what moves a pane without the page scrolling: draw now, in step with
+     it, and keep drawing for as long as it says the move lasts (ms). */
+  window.__bgPoke = function (ms) {
+    if (!W || reduced() || document.hidden || hidden()) return;
+    if (ms) keepUntil = Math.max(keepUntil, performance.now() + ms);
+    render();
+    schedule();
+  };
 
   resize();
   scanGlass();

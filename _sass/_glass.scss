@@ -1,156 +1,204 @@
-// Liquid glass, second pass — built by looking at Apple's own imagery.
+// The glass of the site: the home page's cards, the panes of its news and its
+// buttons, the round social buttons, the floating theme toggle and the bar of
+// links at the foot of every page. Each is a slab of clear glass with a
+// rounded rim, and has what such a slab has.
 //
-// What the pictures actually show, and the first attempt got wrong:
-//  * on light backdrops the material is a slight DARKENING, never a white fill
-//    (white-on-white was invisible);
-//  * the interior is nearly clear — minimal blur, so what is behind passes
-//    through and visibly bends at the rim (Chromium gets the real refraction,
-//    others keep a light frost);
-//  * the brightest element is a crisp specular on the top rim, with a soft
-//    counter-shade on the bottom inner edge — that curvature shading is what
-//    sells "glass" even over quiet areas;
-//  * it floats on a tight contact shadow plus a soft one, not a big blob.
+//  * On a light page the material is a slight darkening, never a white fill:
+//    white on white cannot be seen.
+//  * It is nearly clear. A 1px pencil stroke does not survive frosting, and
+//    glass that cannot be seen through is a panel.
+//  * Its rim catches the light. ::before is a ring over the border, bright
+//    where the rim faces the light and shaded where it faces away. --lit-tl,
+//    --lit-tr, --lit-bl and --lit-br are how much of the light reaches the
+//    rim from each corner. The light is above and to the left, and a little
+//    of it comes out through the glass on the far side; under a pointer it
+//    is where the pointer is (assets/js/glass.js, which works out the same
+//    four numbers for a piece at rest).
+//  * What is behind it bends at the rim. --lens is that bending: glass.js
+//    sets it where the browser can draw it, and elsewhere it is a trace of
+//    blur.
+//  * It has thickness: light and shade inside the rim (--glass-bezel) and a
+//    shadow under the slab (--glass-drop).
 
-%glass {
-	background-color: var(--glass-tint);
-	border: 1px solid var(--glass-edge);
-	// Barely any blur: a 1px sketch stroke does not survive frosting, and a
-	// glass you cannot see through is a panel.
-	-webkit-backdrop-filter: blur(0.5px) saturate(1.4);
-	backdrop-filter: blur(0.5px) saturate(1.4);
-	box-shadow:
-		inset 0 1px 0 var(--glass-hi),
-		inset 0 -1px 1px var(--glass-lo),
-		var(--glass-drop);
-}
-
+// The navigation bar's capsule is frosted, not clear, and has the same rim:
+// the home page's buttons turn into it.
 .cover,
+.news--home .news-timeline__item,
+.footer-links,
 #everything-else > a,
 .social-link,
 .theme-toggle--float,
-.news-pager__btn {
-	@extend %glass;
-	// NO position here. This group once carried `position: relative` for the
-	// retired optical pseudo-layers, and — imported after the component
-	// partials — it silently overrode the theme toggle's position: fixed,
-	// throwing it into the flow at the left edge. Positioning belongs to the
-	// components, not to the material.
+.site-nav__bg {
+	--lit-tl: 0.97;
+	--lit-tr: 0.26;
+	--lit-bl: 0.08;
+	--lit-br: 0.29;
+	border: 1px solid transparent;
+	box-shadow: var(--glass-bezel), var(--glass-drop);
 }
 
-.cover { position: relative; }
+.cover,
+.news--home .news-timeline__item,
+.footer-links,
+#everything-else > a,
+.social-link,
+.theme-toggle--float {
+	--lens: blur(0.5px);
+	-webkit-backdrop-filter: blur(0.5px) saturate(1.4);
+	backdrop-filter: var(--lens) saturate(1.4);
+}
 
-// The children sit above the optical layers.
+// No position for the theme toggle: it has its own, and this file comes
+// after the components'.
+.cover,
+.footer-links,
+#everything-else > a,
+.social-link {
+	position: relative;
+}
+
+// What stands on the glass is above its light (::before here, and a button's
+// ::after further down).
 .cover > *,
+.news--home .news-timeline__item > *,
+.footer-links > *,
 #everything-else > a > *,
 .social-link > *,
-.theme-toggle--float > *,
-.news-pager__btn > * {
+.theme-toggle--float > * {
 	position: relative;
 	z-index: 1;
 }
 
-// THE LOCAL OPTIC. The body of the material stays frosted; under the pointer
-// it turns into true clear glass — blur drops away and the displacement lens
-// bends what is behind — inside a radial mask that follows the cursor
-// (--mx/--my fed by assets/js/glass.js). The material's transparency changes
-// locally; nothing is painted on top. Safari cannot take url() in a backdrop,
-// so it gets a local clarity/saturation spot instead — weaker, same idea.
 .cover::before,
+.news--home .news-timeline__item::before,
+.footer-links::before,
 #everything-else > a::before,
 .social-link::before,
 .theme-toggle--float::before,
-.news-pager__btn::before {
+.site-nav__bg::before {
 	content: "";
 	position: absolute;
-	inset: 0;
+	top: -1px;
+	right: -1px;
+	bottom: -1px;
+	left: -1px;
+	padding: 1px;
 	border-radius: inherit;
-	z-index: 0;
 	pointer-events: none;
-	-webkit-backdrop-filter: saturate(1.6);
-	backdrop-filter: saturate(1.6);
-	backdrop-filter: url(#lg-lens) saturate(1.5);
-	-webkit-mask-image: radial-gradient(230px circle at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.7) 40%, transparent 68%);
-	        mask-image: radial-gradient(230px circle at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.7) 40%, transparent 68%);
-	opacity: 0;
-	transition: opacity .3s ease;
+	// A corner's light fades along the two sides that leave it, and is gone
+	// at the corners next to it.
+	background:
+		linear-gradient(to bottom right, rgba(255, 255, 255, calc(var(--lit-tl) * var(--glass-glint))), rgba(255, 255, 255, 0) 50%),
+		linear-gradient(to bottom left, rgba(255, 255, 255, calc(var(--lit-tr) * var(--glass-glint))), rgba(255, 255, 255, 0) 50%),
+		linear-gradient(to top right, rgba(255, 255, 255, calc(var(--lit-bl) * var(--glass-glint))), rgba(255, 255, 255, 0) 50%),
+		linear-gradient(to top left, rgba(255, 255, 255, calc(var(--lit-br) * var(--glass-glint))), rgba(255, 255, 255, 0) 50%),
+		var(--glass-rim);
+	// Only the ring: the box less what is inside its padding.
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	mask-composite: exclude;
 }
 
-// Displacement scale is absolute pixels: small chrome gets the gentler lens
-// and a tighter spot.
-#everything-else > a::before,
-.social-link::before,
-.theme-toggle--float::before,
-.news-pager__btn::before {
-	backdrop-filter: url(#lg-lens-sm) saturate(1.5);
-	-webkit-mask-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.7) 45%, transparent 72%);
-	        mask-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.7) 45%, transparent 72%);
-}
-
-.cover:hover::before,
-#everything-else > a:hover::before,
-.social-link:hover::before,
-.theme-toggle--float:hover::before,
-.news-pager__btn:hover::before {
-	opacity: 1;
-}
-
-// A faint specular rides with the optic — the light component of the touch.
-.cover::after,
-#everything-else > a::after,
-.social-link::after,
-.theme-toggle--float::after,
-.news-pager__btn::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	border-radius: inherit;
-	background: radial-gradient(170px circle at var(--mx, 50%) var(--my, 50%),
-		var(--glass-sheen), transparent 60%);
-	opacity: 0;
-	transition: opacity .25s ease;
-	pointer-events: none;
-}
-
-.cover:hover::after,
-#everything-else > a:hover::after,
-.social-link:hover::after,
-.theme-toggle--float:hover::after,
-.news-pager__btn:hover::after {
-	opacity: 1;
-}
-
-.cover {
-	border-radius: 16px;
-	// Cards carry paragraphs, and a paragraph over pencil wireframes was a
-	// chore to read. So the card alone gets a veil of page colour under its
-	// text — the sketch and the lens still come through, muted, rather than
-	// competing with the type. The pills keep the clear tint: one word over
-	// a line is fine, and clear is what makes them glass.
-	background-color: var(--glass-veil);
-	transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
-}
-
-// Hover: the lens engages in the canvas beneath, the panel dilates a touch,
-// and the tint deepens one translucent step — the same faint thickening of
-// the glass the pills have. No shadow bloom.
-.cover:hover {
-	// No scale(). The canvas behind does not scale with the card, so while the
-	// pane grew the sketch slid against its own border — a fixed sliver at the
-	// edges, exactly as reported. The lift and the tint carry the hover.
-	transform: translateY(-1px);
-	background-color: var(--glass-veil-strong);
-}
-
-
-
-// The fill of a pill: a thin veil of page colour, thinner than the cards'.
-// It is the same on every page and at every width, so the pills of a phone
-// are the pills of a desktop. Where the sketch runs behind a pill, a line
-// passing behind the label stays behind it.
+// The fill is a thin veil of page colour: enough that a sketch line passing
+// behind a label stays behind it, and no more, so the glass is seen through.
+// It is the same on every piece, on every page and at every width.
+.cover,
+.news--home .news-timeline__item,
+.footer-links,
 #everything-else > a,
 .social-link,
 .theme-toggle--float {
 	background-color: var(--glass-pill);
+}
+
+// --- the cards -----------------------------------------------------------------
+.cover {
+	border-radius: 16px;
+	transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+// Under a pointer a card lifts a little and its veil thickens one step. It
+// does not grow: the wall behind does not scale with the card, and while the
+// card grew the sketch slid against its border.
+.cover:hover {
+	transform: translateY(-1px);
+	background-color: var(--glass-pill-strong);
+}
+
+// --- the buttons ---------------------------------------------------------------
+
+// Pressed, a button lights up from the point of the touch (::after; --px,
+// --py and --reach from glass.js) and gives under a pointer or swells under
+// a finger, then comes back with a spring.
+
+// How far the light of a press has spread. Registered so that it can be
+// animated; where it cannot, the light is simply on or off.
+@property --glow {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+// The glass has a curve of its own, a spring: it goes a little past its place
+// and settles.
+:root {
+	--spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+	:root {
+		--spring: linear(0, 0.037 3%, 0.132 6%, 0.263 9%, 0.41 12%, 0.607 16%, 0.782 20%, 0.923 24%, 1.025 28%, 1.089 32%, 1.12 36%, 1.126 40%, 1.111 45%, 1.082 50%, 1.045 56%, 1.014 62%, 0.991 70%, 0.984 80%, 0.99 90%, 1);
+	}
+}
+
+#everything-else > a,
+.social-link,
+.theme-toggle--float {
+	transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.5s var(--spring);
+}
+
+#everything-else > a::after,
+.social-link::after,
+.theme-toggle--float::after {
+	--glow: 0px;
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), var(--press-b), var(--press-a) calc(var(--glow) * 0.6), transparent var(--glow));
+	opacity: 0;
+	// Let go of, the light fades where it is and is then put out.
+	transition: opacity 0.45s ease, --glow 0s 0.45s;
+}
+
+#everything-else > a:active::after,
+.social-link:active::after,
+.theme-toggle--float:active::after {
+	--glow: var(--reach, 20rem);
+	opacity: 1;
+	transition: opacity 0.08s ease, --glow 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#everything-else > a,
+	.social-link,
+	.theme-toggle--float {
+		transition: background-color 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	#everything-else > a::after,
+	.social-link::after,
+	.theme-toggle--float::after,
+	#everything-else > a:active::after,
+	.social-link:active::after,
+	.theme-toggle--float:active::after {
+		transition: opacity 0.2s ease;
+	}
 }
 
 // --- chips (PDF / DOI / BibTeX) ------------------------------------------
@@ -176,58 +224,28 @@
 	text-decoration: none;
 }
 
-// --- honesty switches ----------------------------------------------------
+// --- for a visitor who asked for less transparency --------------------------
 @media (prefers-reduced-transparency: reduce) {
-	.cover, #everything-else > a, .social-link,
-	.theme-toggle--float, .news-pager__btn {
+	.cover, .news--home .news-timeline__item, .footer-links, #everything-else > a, .social-link,
+	.theme-toggle--float {
 		background-color: var(--surface-raised);
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
-	.cover::before, #everything-else > a::before,
-	.social-link::before, .theme-toggle--float::before, .news-pager__btn::before {
-		display: none;
-	}
 }
 
+// On paper a card is an outline.
 @media print {
-	.cover { background-color: #fff; box-shadow: none; }
+	.cover, .news--home .news-timeline__item { background-color: #fff; border-color: var(--border); box-shadow: none; }
+	.cover::before, .news--home .news-timeline__item::before { display: none; }
 }
 
-// No painted light. The complaint was right: a white radial reads as a lamp,
-// not as glass. The hover is the lens above and nothing else.
-.cover::after, #everything-else > a::after,
-.social-link::after, .theme-toggle--float::after, .news-pager__btn::after {
-	display: none;
-}
-
-// The CSS optical spot is retired: in browsers without SVG-in-backdrop it
-// degraded to a saturation disc — the "halo". The real optics live in the
-// background canvas now (see bg.js): the glass hands the lens to the medium.
-.cover::before, #everything-else > a::before,
-.social-link::before, .theme-toggle--float::before, .news-pager__btn::before {
-	display: none;
-}
-
-// The component partials still carry their pre-glass opaque hovers
-// ($black-05 / --surface-raised-hover). On glass, hover stays glass: the
-// tint deepens one translucent step and the lens beneath does the rest.
+// Under a pointer a button stays glass: its veil thickens one step. The
+// components' own files give it an opaque fill there, which this replaces.
 #everything-else > a:hover,
 .social-link:hover,
-.theme-toggle--float:hover,
-.news-pager__btn:hover {
+.theme-toggle--float:hover {
 	background-color: var(--glass-pill-strong);
-}
-
-// The touch pager dresses like the "All news" link beside it — typography,
-// not glass chrome. Later in the cascade, so it undresses the material.
-.news-pager__btn,
-.news-pager__btn:hover {
-	background: transparent;
-	border: 0;
-	-webkit-backdrop-filter: none;
-	backdrop-filter: none;
-	box-shadow: none;
 }
 
 // --- paper pages join the material ---------------------------------------
@@ -269,14 +287,18 @@
 	background: transparent;
 }
 
-// --- THE PRESS (touch only) -----------------------------------------------
-// On a phone there is no hover to carry feedback, and a bare darkening reads
-// as "hard". Pressing puts GLASS under the finger: an iridescent wash from
-// the accent into violet, the specular rims, and a slight give. Instant on
-// press (no transition in), soft on release (the base transition eases back).
+// --- the press, on a touch screen ---------------------------------------------
+// There is no hover to answer a finger, and a bare darkening reads as hard.
+// A button lights up from the touch and swells (the buttons, above, and the
+// end of the next block). A chip or a link puts glass under the finger: a
+// wash from the accent into violet, the rim's light, and a slight give, at
+// once on the press and softly on the release.
 @media (hover: none) {
-	#everything-else > a,
-	.social-link,
+	#everything-else > a:active,
+	.social-link:active {
+		text-decoration: none;
+	}
+
 	.news-more,
 	.news-years__chip,
 	.news-timeline__title a,
@@ -287,8 +309,6 @@
 		transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 	}
 
-	#everything-else > a:active,
-	.social-link:active,
 	.news-more:active,
 	.news-years__chip:active,
 	#cv .pub-misc a:active,
@@ -332,10 +352,8 @@
 		transform: none;
 	}
 
-	// The card and the pills rest on veils of different weight, so the two
-	// reset separately.
 	.cover:hover {
-		background-color: var(--glass-veil);
+		background-color: var(--glass-pill);
 		transform: none;
 	}
 
@@ -351,6 +369,21 @@
 	#paper-materials a.is-primary:hover { background-color: var(--accent); border-color: var(--accent); }
 	.news-more:hover, .news-years__chip:hover { color: var(--text-subtle); }
 	.news-timeline__title a:hover { color: inherit; }
+}
+
+// A button swells a little towards the finger that presses it. After the
+// block above, whose reset would hold it still in a browser that counts a
+// press as a hover.
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+	#everything-else > a:active {
+		transform: scale(1.04);
+		transition: transform 0.16s cubic-bezier(0.22, 0.61, 0.36, 1);
+	}
+
+	.social-link:active {
+		transform: scale(1.08);
+		transition: transform 0.16s cubic-bezier(0.22, 0.61, 0.36, 1);
+	}
 }
 
 // --- keyboard focus on pills and chips --------------------------------------

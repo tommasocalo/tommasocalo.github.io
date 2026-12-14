@@ -374,7 +374,7 @@
   /* ===================================================================== */
   /*  7. FRAME LOOP                                                        */
   /* ===================================================================== */
-  var running = false;
+  var running = false, wheelOn = false;
   function ensureLoop() {
     if (running) return;
     running = true;
@@ -404,6 +404,8 @@
 
     paintTension();
     if (telemetryFn) telemetryFn(readTelemetry());
+    /* With the wheel left to the page there is nothing for the loop to do. */
+    if (mode === 'off' && !telemetryFn) { running = false; return; }
     requestAnimationFrame(tick);
   }
 
@@ -486,6 +488,16 @@
     endBand(false);
     paintTension();
     measureTall();
+    /* The wheel is listened to, and the loop runs, only in a mode that
+       answers the wheel. A listener that may hold a wheel event back makes
+       the browser ask this script before every scroll of the page. */
+    var wants = mode !== 'off';
+    if (wants !== wheelOn) {
+      wheelOn = wants;
+      if (wants) window.addEventListener('wheel', onWheel, { passive: false });
+      else window.removeEventListener('wheel', onWheel, { passive: false });
+    }
+    if (wants) ensureLoop();
   }
 
   /* ===================================================================== */
@@ -507,8 +519,6 @@
     paintProgress();
     measureTall();
   });
-
-  window.addEventListener('wheel', onWheel, { passive: false });
 
   /* j / k already move the page on this site. In friction mode they move one
      entry, which gives the carousel a keyboard equivalent without stealing the
@@ -551,7 +561,6 @@
   applyMode();
   markYear();
   paintProgress();
-  ensureLoop();
 
   /* Small surface so the prototype can drive this exact file. Harmless on the
      live site; nothing depends on it. */
@@ -561,7 +570,7 @@
     getMode: function () { return mode; },
     setBand: function (on) { bandEnabled = !!on; endBand(false); },
     setSnapStrict: function (on) { snapStrict = !!on; applyMode(); },
-    onTelemetry: function (fn) { telemetryFn = fn; },
+    onTelemetry: function (fn) { telemetryFn = fn; ensureLoop(); },
     rebuild: function () {
       items = [].slice.call(root.querySelectorAll('.news-timeline__item'));
       LAST = items.length - 1;

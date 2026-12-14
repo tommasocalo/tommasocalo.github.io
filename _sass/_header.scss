@@ -32,6 +32,7 @@
 // on the home page it can come and go apart from the links (further down).
 // It carries the frosting itself: a blur looks no further back than the
 // nearest ancestor with a view-transition-name, and the bar must not be one.
+// Its rim and its shadow are those of the glass buttons (_glass.scss).
 .site-nav__bg {
 	position: absolute;
 	top: -1px;
@@ -40,14 +41,11 @@
 	left: -1px;
 	z-index: -1;
 	border-radius: inherit;
-	border: 1px solid var(--glass-edge);
+	border: 1px solid transparent;
 	background-color: var(--surface);
 	background-color: color-mix(in srgb, var(--surface) 74%, transparent);
 	-webkit-backdrop-filter: blur(18px) saturate(1.7);
 	backdrop-filter: blur(18px) saturate(1.7);
-	box-shadow:
-		inset 0 1px 0 var(--glass-hi),
-		var(--glass-drop);
 }
 
 // Out of view above the page: the home page keeps it there while the hero's
@@ -62,21 +60,27 @@
 // On the home page, where the script in _includes/site-nav.html can run it,
 // the bar does not slide in: it is made out of the hero's three buttons. The
 // row of buttons stays at the top of the screen once the hero has scrolled
-// past, and over the next stretch of scrolling the buttons close in on the
-// places of the bar's links and the bar forms around them. --p says how far
-// along that is, from 0 (buttons) to 1 (bar), and --q is the same eased at
-// both ends. They follow the scroll position and nothing else, so the
-// exchange goes at the pace of the hand and back the same way, and nothing on
-// screen has to catch up with the page.
+// past. Going down, that sets the exchange off and it runs to its end in its
+// own time: the buttons close in on the places of the bar's links and the bar
+// forms around them. Going back up, the bar opens out in step with the page
+// and is the row of buttons again when the row leaves the top. Both the row
+// and the bar stand still on the screen meanwhile, so nothing has to catch up
+// with the page.
 //
-// In order: the buttons set off and their outlines dissolve (up to 0.3), the
-// capsule forms around the labels as they arrive (0.25 to 0.75), and the
-// portrait, the name and the toggle come last (from 0.85), when the links
-// have left their part of the bar free.
+// The script draws it through these properties, on the row and on the bar:
+//   --t   how far the labels are from the buttons' places, from 0 (there) to
+//         1 (in their places on the bar)
+//   --q   the same, eased at both ends: what travels goes by it
+//   --o, --o-bg, --o-link, --o-home
+//         how much of the buttons, the capsule, the links, and the portrait
+//         with the name and the toggle, is to be seen
 //
 // A button and its link stay exactly on top of each other all the way: they
 // start --dx apart, and --k is the ratio of their type sizes. So one fades
-// into the other without the two labels ever being read side by side.
+// into the other without the two labels ever being read side by side. The
+// capsule starts as the outline of the whole row and closes in with them:
+// --et, --er, --eb and --el are how far the row reaches beyond each edge of
+// the bar.
 .bar-morph #everything-else {
 	position: sticky;
 	top: var(--stick, 0.5rem);
@@ -90,10 +94,10 @@
 
 .bar-morph #everything-else > a {
 	translate: calc(var(--dx, 0px) * var(--q, 0)) 0;
-	scale: calc(1 - (1 - var(--k, 1)) * var(--p, 0));
-	opacity: calc(1 - var(--p, 0) / 0.3);
-	// Not the three above: those belong to the scroll position.
-	transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+	scale: calc(1 - (1 - var(--k, 1)) * var(--t, 0));
+	opacity: var(--o, 1);
+	// Not the three above: those belong to the exchange.
+	transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.5s var(--spring);
 }
 
 // Once the buttons have faded the bar is the one in use, and the row is out
@@ -119,18 +123,22 @@
 }
 
 .bar-morph .site-nav__bg {
-	opacity: calc((var(--p, 1) - 0.25) * 2);
+	top: calc(-1px - var(--et, 0px) * (1 - var(--q, 1)));
+	right: calc(-1px - var(--er, 0px) * (1 - var(--q, 1)));
+	bottom: calc(-1px - var(--eb, 0px) * (1 - var(--q, 1)));
+	left: calc(-1px - var(--el, 0px) * (1 - var(--q, 1)));
+	opacity: var(--o-bg, 1);
 }
 
 .bar-morph .site-nav__links a {
 	translate: calc(var(--dx, 0px) * (var(--q, 1) - 1)) 0;
-	scale: calc(1 + (1 / var(--k, 1) - 1) * (1 - var(--p, 1)));
-	opacity: calc(var(--p, 1) / 0.3);
+	scale: calc(1 + (1 / var(--k, 1) - 1) * (1 - var(--t, 1)));
+	opacity: var(--o-link, 1);
 }
 
 .bar-morph .site-nav__home,
 .bar-morph .site-nav .theme-toggle {
-	opacity: calc((var(--p, 1) - 0.85) / 0.15);
+	opacity: var(--o-home, 1);
 }
 
 .site-nav a {

@@ -1,63 +1,68 @@
+// The end of every page: the ways to reach him that the home page has under
+// his name, on one small bar of glass, and the small print under it. The
+// footer has no ground of its own. The page runs on to its end behind it,
+// and so does the wall where there is one.
 footer {
-	background-color: $footer-bg;
-    color: $footer-text;
-	padding-bottom: 3rem;
-	padding-top: 3rem;
-	margin-top: 2em;
+	margin-top: 4rem;
+	padding-bottom: 2.5rem;
+	row-gap: 1rem;
+	justify-items: center;
 	text-align: center;
-	border-top: 1px solid var(--border);
-
-	// The footer now follows the theme (light chrome in light, the original
-	// #1E1E24 in dark), so the old "inverted island" token overrides are gone:
-	// the ordinary accent works on both footer surfaces. html's background is
-	// $footer-bg too, so the bottom overscroll keeps matching automatically.
-	--text: var(--text-footer);
-	--text-subtle: var(--text-footer-muted);
-	--link-underline: var(--text-footer-muted);
 }
 
-#footer-center {
-    grid-column: text;
-    color: $footer-text;
+footer > * {
+	grid-column: text;
 }
 
-// The same ways to reach him as on the home page, on every page.
+// The bar. Its glass is that of the home page's buttons (_glass.scss).
 .footer-links {
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
+	display: flex;
+	gap: 0.125rem;
+	padding: 0.25rem;
+	border-radius: 999px;
 }
 
 .footer-links a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    color: var(--text-footer-muted);
-    transition: color 0.18s ease, background-color 0.18s ease;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 50%;
+	color: var(--text-muted);
+	transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .footer-links a:hover,
 .footer-links a:focus-visible {
-    color: var(--text-footer);
-    background-color: var(--glass-tint-strong);
-    text-decoration: none;
+	color: var(--text-strong);
+	background-color: var(--glass-tint-strong);
+	text-decoration: none;
 }
 
 .footer-links .icon {
-    font-size: 1.1rem;
+	font-size: 1.1rem;
+}
+
+.footer-note {
+	margin: 0;
+	font-size: var(--fs-300);
+	color: var(--text-subtle);
+}
+
+// Its two sentences. Where they do not fit on one line, the line breaks
+// between them.
+.footer-note span {
+	display: inline-block;
 }
 
 // The year is part of the sentence, not a date stamp.
-#footer-center time {
-    color: inherit;
+.footer-note time {
+	color: inherit;
 }
 
 @media screen and (max-width: $mobile) {
-    #footer-center {
-        grid-column: page;
-    }
+	footer > * {
+		grid-column: page;
+	}
 }

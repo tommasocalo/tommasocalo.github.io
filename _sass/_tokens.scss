@@ -1,20 +1,19 @@
 // Semantic colour tokens. Named by role, never by colour, so a token can be
-// re-pointed per theme or re-declared in a scope (see the footer island).
+// re-pointed per theme or re-declared in a scope.
 //
-// The dark theme is not an inversion. It starts from #1E1E24 — the footer
-// colour this site already used — which becomes the raised/card surface, with
-// the page sitting below it at #15151A. Elevation therefore inverts direction:
-// light raises by getting darker, dark raises by getting lighter.
+// The dark theme is not an inversion. Its raised surface, a card's, is
+// #1E1E24, and the page sits below it at #15151A. Elevation therefore inverts
+// direction: light raises by getting darker, dark raises by getting lighter.
 
 @mixin theme-light {
   --surface: #FFFFFF;              --surface-raised: #F7F7F9;
   --surface-raised-hover: #F0F0F4; --surface-pill: #FFFFFF;
-  --surface-overlay: #FFFFFF;      --surface-footer: #F0F0F4;
+  --surface-overlay: #FFFFFF;
   --surface-media: #FFFFFF;        --accent-soft: #E4F2FF;  --award-soft: #FFF3D6;
 
   --text: #3E3E45;                 --text-strong: #2B2B31;  --text-display: #16161B;
   --text-muted: #55555D;           --text-subtle: #6E6E78;  --text-faint: #A6A6B0;
-  --text-on-accent: #FFFFFF;       --text-footer: #55555D;  --text-footer-muted: #6E6E78;
+  --text-on-accent: #FFFFFF;
 
   --border: #E1E1E6;               --border-strong: #C9C9D2; --border-subtle: #EDEDF1;
   --timeline-spine: #DCDCE3;       --timeline-dot-border: #C9C9D2;
@@ -35,16 +34,18 @@
   // brightest thing about it is the hairline specular on the top rim; blur is
   // minimal so the backdrop passes through and bends at the edge.
   --glass-tint: rgba(20,24,32,.03);      --glass-tint-strong: rgba(20,24,32,.06);
-  // The veil: page colour laid under the cards only, so a paragraph reads
-  // over the sketch. Pills stay clear — they carry a word, not a paragraph.
-  --glass-veil: rgba(255,255,255,.60);   --glass-veil-strong: rgba(255,255,255,.68);
-  // The pills get a thinner layer of the same veil: enough that a sketch line
-  // passing behind a label stays behind it.
+  // The veil: a thin layer of page colour under every piece of glass, enough
+  // that a sketch line passing behind a label stays behind it. The second is
+  // the one a piece has under a pointer.
   --glass-pill: rgba(255,255,255,.46);   --glass-pill-strong: rgba(246,247,250,.62);
   --glass-hi: rgba(255,255,255,.85);     --glass-lo: rgba(20,24,30,.10);
   --glass-edge: rgba(22,26,34,.12);
   --glass-drop: 0 1px 2px rgba(20,24,30,.07), 0 10px 24px -14px rgba(20,24,30,.35);
-  --glass-sheen: rgba(255,255,255,.34);
+  // A glass button. The rim: the colour of its shaded side, and how bright
+  // its lit side is. The slab's thickness: light inside the top of the rim,
+  // shade inside the bottom, and a second, fainter line within the first.
+  --glass-rim: rgba(22,26,34,.17);       --glass-glint: 1;
+  --glass-bezel: inset 0 1px 1px rgba(255,255,255,.8), inset 0 -3px 5px -3px rgba(20,24,30,.14), inset 0 0 0 1px rgba(255,255,255,.2);
   // Touch pressed-state wash: accent into violet, glass under the finger.
   --press-a: rgba(37,105,201,.16);       --press-b: rgba(124,92,255,.18);
 
@@ -62,12 +63,12 @@
 @mixin theme-dark {
   --surface: #15151A;              --surface-raised: #1E1E24;
   --surface-raised-hover: #26262F; --surface-pill: #2C2C36;
-  --surface-overlay: #232329;      --surface-footer: #1E1E24;
+  --surface-overlay: #232329;
   --surface-media: #FFFFFF;        --accent-soft: #16283C;  --award-soft: #2E2517;
 
   --text: #DEDEE4;                 --text-strong: #F2F2F6;  --text-display: #FAFAFD;
   --text-muted: #ADADB8;           --text-subtle: #9595A1;  --text-faint: #5E5E6A;
-  --text-on-accent: #10151C;       --text-footer: #DEDEE4;  --text-footer-muted: #9595A1;
+  --text-on-accent: #10151C;
 
   --border: #2E2E37;               --border-strong: #3E3E4A; --border-subtle: #26262E;
   --timeline-spine: #2E2E37;       --timeline-dot-border: #45454F;
@@ -84,12 +85,12 @@
 
   // Dark glass is the inverse: a faint lift above the page, not a slab.
   --glass-tint: rgba(215,225,245,.04);   --glass-tint-strong: rgba(215,225,245,.07);
-  --glass-veil: rgba(21,21,26,.62);      --glass-veil-strong: rgba(21,21,26,.70);
   --glass-pill: rgba(21,21,26,.46);      --glass-pill-strong: rgba(34,34,42,.62);
   --glass-hi: rgba(255,255,255,.30);     --glass-lo: rgba(0,0,0,.45);
   --glass-edge: rgba(255,255,255,.14);
   --glass-drop: 0 1px 2px rgba(0,0,0,.4), 0 12px 28px -14px rgba(0,0,0,.65);
-  --glass-sheen: rgba(255,255,255,.15);
+  --glass-rim: rgba(255,255,255,.07);    --glass-glint: .5;
+  --glass-bezel: inset 0 1px 1px rgba(255,255,255,.10), inset 0 -3px 5px -3px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.035);
   --press-a: rgba(127,179,242,.22);      --press-b: rgba(167,139,250,.22);
 
   --art-minor: rgba(210,225,245,.14); --art-major: rgba(210,225,245,.26);

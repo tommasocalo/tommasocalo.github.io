@@ -4,6 +4,9 @@
   Parameters
     limit    integer   how many entries to render          (default: all)
     variant  string    "full" | "home"                     (default: "full")
+                       "home" is the deck of the home page: one entry at a
+                       time on a pile of panes (_sass/_news.scss, "Homepage
+                       variant"; assets/js/news-carousel.js)
     years    boolean   group into year chapters + index    (default: true when variant=full)
     body     string    "summary" | "full"                  (default: "summary")
     motion   string    "off" | "snap" | "friction"         (default: site.news_motion, else "off")
@@ -70,12 +73,14 @@
 
   <div class="news-snap-edge" aria-hidden="true"></div>
 
-  {% if news_variant == "home" %}<div class="news-carousel" data-window="{{ include.window | default: 3 }}">{% endif %}
+  {% if news_variant == "home" %}<div class="news-carousel">{% endif %}
   <div class="news-timeline-wrapper{% if news_variant == 'home' %} news-timeline-wrapper--home{% endif %}">
+    {% unless news_variant == "home" %}
     <div class="news-spine" aria-hidden="true">
       <div class="news-spine__prog"></div>
       <div class="news-spine__pull"></div>
     </div>
+    {% endunless %}
 
     {% if use_years %}
       {% for y in byYear %}
@@ -105,10 +110,8 @@
 
   {% if news_variant == "home" %}
   {% comment %}
-    Touch pager. On a coarse pointer there is no wheel to lean on and no hover
-    to discover an affordance with, so the window is paged with a visible
-    control instead — a screenful at a time, not one entry. Hidden until the
-    script decides this is a touch device.
+    The deck's arrows and its place ("3 of 12"). Hidden until the script has
+    made the deck: without it the home page shows the latest entry alone.
   {% endcomment %}
   <div class="news-foot">
     <div class="news-pager" hidden>
@@ -116,10 +119,10 @@
       {% comment %} CSS-drawn chevrons, not SVG: iOS Safari's repaint bug kept
          eating the inline SVG after taps no matter how it was layered. Two
          borders and a rotation cannot fail to paint. {% endcomment %}
-      <button type="button" class="news-pager__btn" data-dir="-1" aria-label="Show newer entries" disabled>
+      <button type="button" class="news-pager__btn" data-dir="-1" aria-label="Newer entry" disabled>
         <span class="news-pager__chev news-pager__chev--up" aria-hidden="true"></span>
       </button>
-      <button type="button" class="news-pager__btn" data-dir="1" aria-label="Show older entries">
+      <button type="button" class="news-pager__btn" data-dir="1" aria-label="Older entry">
         <span class="news-pager__chev news-pager__chev--down" aria-hidden="true"></span>
       </button>
     </div>
@@ -129,5 +132,5 @@
   {% endif %}
 </div>
 
-<script src="{{ site.baseurl }}/assets/js/news-motion.js" defer></script>
-{% if news_variant == "home" %}<script src="{{ site.baseurl }}/assets/js/news-carousel.js" defer></script>{% endif %}
+<script src="{{ site.baseurl }}/assets/js/news-motion.js?v={{ site.time | date: '%s' }}" defer></script>
+{% if news_variant == "home" %}<script src="{{ site.baseurl }}/assets/js/news-carousel.js?v={{ site.time | date: '%s' }}" defer></script>{% endif %}

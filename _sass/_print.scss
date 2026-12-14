@@ -25,17 +25,13 @@
     break-inside: avoid;
   }
 
-  html, footer {
+  html {
     background: none;
   }
 
   // The space kept clear for the navigation bar is not needed on paper.
   body:not(.is-home) main {
     padding-top: 0;
-  }
-
-  footer {
-    border-top: 0;
   }
 
 }

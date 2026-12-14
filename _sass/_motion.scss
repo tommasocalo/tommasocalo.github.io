@@ -1,7 +1,9 @@
 // Motion, apart from the passage between pages (_transitions.scss) and the
 // news list's own (_news.scss). The rules it keeps to:
 //
-//  * one curve and short times: things arrive quickly and settle softly;
+//  * one curve and short times: things arrive quickly and settle softly
+//    (the glass buttons alone come back from a press with a spring, see
+//    _glass.scss);
 //  * only opacity and a few pixels of movement, which a phone draws without
 //    effort, and nothing that travels across the screen;
 //  * a visitor who asked for less motion gets none of it;
@@ -166,7 +168,7 @@
 	}
 
 	.footer-links a:hover {
-		color: var(--text-footer-muted);
+		color: var(--text-muted);
 		background-color: transparent;
 	}
 

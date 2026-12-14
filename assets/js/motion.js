@@ -23,6 +23,8 @@
       if (el.classList.contains('is-shown')) return;
       if (delay) el.style.setProperty('--d', delay + 'ms');
       el.classList.add('is-shown');
+      /* The background draws under a card, and comes in with it. */
+      if (el.matches('.cover')) window.setTimeout(function () { if (window.__bgPoke) window.__bgPoke(340); }, delay || 0);
       window.setTimeout(function () { el.classList.add('is-settled'); el.style.removeProperty('--d'); }, 340 + (delay || 0));
     }
 

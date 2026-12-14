@@ -1,9 +1,9 @@
 // Ambient background canvas. See assets/js/bg-isobars.js for what it draws.
 //
-// z-index 0 rather than -1: the site paints its page colour on `body` (which
-// also carries the overscroll fix), and a canvas at -1 would be buried under
-// it. Sitting at 0 inside body puts it above body's background and below the
-// content, which is promoted to z-index 1.
+// z-index 0 rather than -1: the site paints its page colour on `body`, and a
+// canvas at -1 would be buried under it. Sitting at 0 inside body puts it
+// above body's background and below the content, which is promoted to
+// z-index 1.
 #bg {
 	position: fixed;
 	inset: 0;
@@ -18,6 +18,15 @@
 
 @keyframes bg-in {
 	to { opacity: 1; }
+}
+
+// A page that a view transition brings in (see _includes/head.html) has the
+// wall from its first frame. The page before it had it too, with the same
+// sketch on it (bg.js keeps it from one page to the next), so between the two
+// the wall stays where it is while the page changes over it.
+.via-transition #bg {
+	opacity: 1;
+	animation: none;
 }
 
 header, main, footer { position: relative; z-index: 1; }

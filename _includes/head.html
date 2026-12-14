@@ -44,10 +44,16 @@
   <meta name="twitter:site" content="@TommasoCalo1">
   <meta name="twitter:creator" content="@TommasoCalo1">
 
-  {% if page.layout == "paper" %}
-  <!-- What Google Scholar reads to index a paper page -->
+  {% comment %}
+    What Google Scholar reads to index a paper page. It takes the authors it
+    is given as all of them: a paper whose `authors` are only the first of a
+    longer list (et-al) gives the whole list in `all-authors`, or has no tags.
+  {% endcomment %}
+  {% assign cited_authors = page.all-authors | default: page.authors %}
+  {% if page.et-al and page.all-authors == nil %}{% assign cited_authors = nil %}{% endif %}
+  {% if page.layout == "paper" and cited_authors %}
   <meta name="citation_title" content="{{ page.title | escape }}">
-  {% for person in page.authors %}
+  {% for person in cited_authors %}
   <meta name="citation_author" content="{{ person | escape }}">
   {% endfor %}
   <meta name="citation_publication_date" content="{{ page.year }}">
@@ -96,22 +102,32 @@
     })();
   </script>
 
-  <!-- CSS -->
-  <link rel="stylesheet" href="{{ site.baseurl }}/styles.css">
+  <!-- CSS. The stylesheet and every script of the site are asked for under
+       the stamp of the build (?v=), so that a page gets the files of its own
+       build and never a copy the browser kept from an earlier one: the rules
+       and the scripts are written for each other. -->
+  <link rel="stylesheet" href="{{ site.baseurl }}/styles.css?v={{ site.time | date: '%s' }}">
 
   <!-- Motion (see _sass/_motion.scss). A page that no view transition
        brought in gets .enter, before its first frame, and its first blocks
-       come up into place; a transition is an arrival already. The rest is in
-       motion.js. -->
+       come up into place. A transition is an arrival already: that page gets
+       .via-transition, and keeps the background the page before it had (see
+       _sass/_bg.scss). The rest is in motion.js. -->
   <script>
     (function () {
       var root = document.documentElement;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (!('onpagereveal' in window)) { root.classList.add('enter'); return; }
-      window.addEventListener('pagereveal', function (e) { if (!e.viewTransition) root.classList.add('enter'); }, { once: true });
+      window.addEventListener('pagereveal', function (e) {
+        root.classList.add(e.viewTransition ? 'via-transition' : 'enter');
+        // For a script that starts after this: the transition under way.
+        window.__arrival = e.viewTransition || null;
+      }, { once: true });
     })();
   </script>
-  <script src="{{ site.baseurl }}/assets/js/motion.js" defer></script>
+  <script src="{{ site.baseurl }}/assets/js/motion.js?v={{ site.time | date: '%s' }}" defer></script>
+  <!-- The glass of the buttons: its lens, its light and its touch (see _sass/_glass.scss). -->
+  <script src="{{ site.baseurl }}/assets/js/glass.js?v={{ site.time | date: '%s' }}" defer></script>
 
   <!-- Icons -->
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=xQdLjRyXLj">
