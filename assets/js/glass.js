@@ -217,13 +217,18 @@
      browser would put it on its picture of them, and bend their labels. */
   var arriving = null;
 
-  /* A pane has a lens only over the wall. On a page without one, and on a
-     phone, where the wall is not drawn, there is nothing behind it to bend. */
+  /* A piece has a lens only over the wall. On a page without one, and on a
+     phone, where the wall is not drawn, it stands on the bare page and there
+     is nothing behind it to bend. */
   var wall = document.getElementById('bg');
   function walled() { return !!wall && getComputedStyle(wall).display !== 'none'; }
 
+  /* The toggle floats over the page, which passes behind it: it has a lens
+     wherever it is. */
+  function afloat(el) { return getComputedStyle(el).position === 'fixed'; }
+
   function fit(el, w, h) {
-    var lensed = w && h && !arriving && !opaque.matches && (buttons.indexOf(el) >= 0 || walled());
+    var lensed = w && h && !arriving && !opaque.matches && (walled() || afloat(el));
     var r = lensed ? Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2) : 0;
     if (r < RIM_MIN) el.style.removeProperty('--lens');
     else el.style.setProperty('--lens', 'url(#' + filterFor(w, h, r) + ')');
@@ -375,7 +380,11 @@
     var button = buttons.indexOf(el) >= 0;
     el.addEventListener('pointerdown', function (e) {
       if (button) press(el, e.clientX, e.clientY);
-      if (!still.matches) aim(el, e.clientX, e.clientY);
+      /* A pane's rim follows a mouse. Under a finger only a button answers:
+         a finger put down on a card or on the news is nearly always the
+         start of a scroll, and lighting the rim then draws the whole pane
+         again at every frame while the page is moving under the finger. */
+      if (!still.matches && (button || e.pointerType === 'mouse')) aim(el, e.clientX, e.clientY);
     }, { passive: true });
     el.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'mouse' && !still.matches) aim(el, e.clientX, e.clientY);

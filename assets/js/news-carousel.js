@@ -264,6 +264,9 @@
   // lean against, and for a visitor who has not asked for less motion, it is
   // wound with the wheel too.
   function enable(wheel) {
+    // Asked again with nothing to change (a phone's toolbars coming and
+    // going resize the window all the time): the deck is left alone.
+    if (bound && wheel === wheelBound) return;
     frame.classList.add('is-live');
     frame.setAttribute('tabindex', '0');
     frame.setAttribute('role', 'group');
