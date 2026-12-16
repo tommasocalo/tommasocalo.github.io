@@ -55,6 +55,16 @@
 	view-transition-name: nav-current;
 }
 
+// Arriving on the home page, the hero's buttons and the portrait do not
+// travel: they come in with the page, and the bar of the page before leaves
+// with that page. Going the other way they still turn into the bar. The
+// script in _includes/head.html sets .arriving for as long as the transition
+// that brings a page in lasts.
+.arriving .site-nav.is-away ~ main #intro-image,
+.arriving .site-nav.is-away ~ main #everything-else > a {
+	view-transition-name: none;
+}
+
 // From 1101px the floating toggle is on every page. Below that it is the one
 // in the bar, or the floating one while the bar is away.
 @media screen and (min-width: $homepage-pre-mobile + 1) {

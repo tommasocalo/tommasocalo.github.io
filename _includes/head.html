@@ -123,6 +123,16 @@
         // For a script that starts after this: the transition under way.
         window.__arrival = e.viewTransition || null;
       }, { once: true });
+      // While a transition is bringing the page in, .arriving: what the home
+      // page then keeps out of it is in _sass/_transitions.scss. Every time,
+      // a page kept by the browser and shown again included.
+      window.addEventListener('pagereveal', function (e) {
+        var t = e.viewTransition;
+        if (!t || !t.finished) return;
+        root.classList.add('arriving');
+        var over = function () { root.classList.remove('arriving'); };
+        t.finished.then(over, over);
+      });
     })();
   </script>
   <script src="{{ site.baseurl }}/assets/js/motion.js?v={{ site.time | date: '%s' }}" defer></script>
