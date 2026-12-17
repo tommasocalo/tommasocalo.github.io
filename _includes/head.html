@@ -133,6 +133,17 @@
         var over = function () { root.classList.remove('arriving'); };
         t.finished.then(over, over);
       });
+      // Leaving for the home page with a transition, .to-home: the bar goes
+      // out with this page (_sass/_transitions.scss). A page shown again
+      // from the browser's cache has it no more.
+      var home = '{{ site.baseurl }}/';
+      window.addEventListener('pageswap', function (e) {
+        var to = e.viewTransition && e.activation && e.activation.entry && e.activation.entry.url;
+        if (!to) return;
+        var path = new URL(to).pathname;
+        if (path === home || path === home + 'index.html') root.classList.add('to-home');
+      });
+      window.addEventListener('pageshow', function () { root.classList.remove('to-home'); });
     })();
   </script>
   <script src="{{ site.baseurl }}/assets/js/motion.js?v={{ site.time | date: '%s' }}" defer></script>

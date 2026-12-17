@@ -55,11 +55,23 @@
 	view-transition-name: nav-current;
 }
 
-// Arriving on the home page, the hero's buttons and the portrait do not
-// travel: they come in with the page, and the bar of the page before leaves
-// with that page. Going the other way they still turn into the bar. The
-// script in _includes/head.html sets .arriving for as long as the transition
-// that brings a page in lasts.
+// Going to the home page nothing travels between the two pages: the bar
+// leaves with the page being left, and the hero's buttons and the portrait
+// come in with the home page. Going the other way they still turn into the
+// bar. The script in _includes/head.html sets .to-home on the page being
+// left, and .arriving for as long as the transition that brings a page in
+// lasts.
+//
+// Drawn as pictures of their own, the bar's parts stay over the home page
+// until the transition is over, and Safari keeps a frosted band where the
+// bar was. In the page's own picture they fade with it. The rules that name
+// them are more specific than these, hence !important.
+.to-home .site-nav,
+.to-home .site-nav *,
+.to-home .site-nav *::before {
+	view-transition-name: none !important;
+}
+
 .arriving .site-nav.is-away ~ main #intro-image,
 .arriving .site-nav.is-away ~ main #everything-else > a {
 	view-transition-name: none;
