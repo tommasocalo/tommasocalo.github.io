@@ -1,0 +1,82 @@
+// The pager: a place ("3 of 12") and two arrows. It stands under the home
+// page's deck of news, where it winds the pile (assets/js/news-carousel.js),
+// and, on a phone, under the row of featured papers, where it does what a
+// swipe does (assets/js/cover-row.js).
+//
+// It is on the page as it arrives, at its first place, wherever scripts run
+// (.js on <html>, from the script in _includes/head.html): were it to come
+// only when its script does, it would be seen coming, a moment after the
+// page. Without scripts there is nothing for it to do, and it is not shown;
+// nor is it on paper. A script may still put it away ([hidden]).
+.pager {
+	display: none;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+@media screen {
+	.js .pager:not([hidden]) {
+		display: flex;
+	}
+}
+
+.pager__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	// Typography, not chrome: the arrows wear the same clothes as the link
+	// beside them, quiet ink with no disc and no border. The hit area is 44px.
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: var(--text-subtle);
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+	transition: color 0.15s ease;
+}
+
+// Chevrons drawn in CSS. The inline SVGs kept vanishing on iOS (a repaint
+// bug that survived translateZ layering); two borders and a rotation are
+// painted by the same code path as everything else and cannot fail.
+.pager__chev {
+	display: block;
+	width: 11px;
+	height: 11px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	border-radius: 1px;
+	transition: transform 0.12s ease;
+}
+
+// The corner of the two borders is the chevron's point: it is turned the way
+// it points, and the glyph is then brought back onto the middle of its box.
+.pager__chev--down  { transform: rotate(45deg) translate(-2px, -2px); }
+.pager__chev--up    { transform: rotate(-135deg) translate(-2px, -2px); }
+.pager__chev--right { transform: rotate(-45deg) translate(-2px, -2px); }
+.pager__chev--left  { transform: rotate(135deg) translate(-2px, -2px); }
+
+.pager__btn:active { color: var(--accent); }
+.pager__btn:active .pager__chev--down  { transform: rotate(45deg) translate(-2px, -2px) scale(0.85); }
+.pager__btn:active .pager__chev--up    { transform: rotate(-135deg) translate(-2px, -2px) scale(0.85); }
+.pager__btn:active .pager__chev--right { transform: rotate(-45deg) translate(-2px, -2px) scale(0.85); }
+.pager__btn:active .pager__chev--left  { transform: rotate(135deg) translate(-2px, -2px) scale(0.85); }
+
+// Disabled must read as "nothing further", never as "the arrow vanished":
+// same glyph, quieter ink, full presence.
+.pager__btn:disabled {
+	color: var(--text-faint);
+	cursor: default;
+	opacity: 0.85;
+	transform: none;
+}
+
+.pager__pos {
+	font-size: var(--fs-200);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-subtle);
+	white-space: nowrap;
+}

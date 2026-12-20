@@ -43,6 +43,15 @@
 	// way (turn), its pace in px per ms and when it was last heard. up is
 	// where the page started back up, and how far along the exchange was.
 	var dir = 1, turn = 0, pace = 0, heard = 0, lastY = 0, up = null;
+	// A page loaded again is put back where it was left, by the browser and
+	// in its own time, sometimes more than once. Until the visitor does
+	// something, or the page has finished loading, a scroll is that
+	// (landing): the bar is drawn for the place and no exchange is played.
+	// A browser may also not say at once where a page just put back is (the
+	// phone's Safari says so a frame or two later): for the first frames of
+	// a landing the place the page was left at, if that is known (hint, see
+	// _includes/head.html), is taken for it.
+	var landing = true, hint = window.__left ? window.__left() : 0, looks = 0;
 	// Left to itself an exchange takes FULL ms; pressed by the page it takes
 	// `quick` ms at least, which is less where the labels have less far to
 	// go. A bar that only fades takes FADE ms. A change of direction counts
@@ -124,9 +133,41 @@
 		requestAnimationFrame(step);
 	}
 
+	function where() {
+		var y = window.pageYOffset;
+		return landing && hint && y < 1 ? hint : y;
+	}
+
+	// The bar for the place the page is at, with nothing to watch.
+	function land() {
+		var y = where();
+		dir = 1; turn = lastY = y; pace = 0; up = null; rush = false;
+		if (p !== (y > from ? 1 : 0)) show(y > from ? 1 : 0);
+	}
+
+	// The landing is over. Should the bar not be the one for the place the
+	// page is at (the page was not put back after all), it becomes that.
+	function landed() {
+		if (!landing) return;
+		landing = false;
+		turn = lastY = window.pageYOffset;
+		wake();
+	}
+
+	// While the page is landing its place is looked at before every frame:
+	// a browser puts a page back while laying it out, and says so with a
+	// scroll event only at the frame after.
+	function watch() {
+		if (!landing) return;
+		if (++looks > 12) hint = 0;
+		land();
+		requestAnimationFrame(watch);
+	}
+
 	// Each scroll: its pace and its direction.
 	function hear() {
 		var y = window.pageYOffset, now = performance.now(), gap = now - heard;
+		if (landing) { heard = now; land(); return; }
 		pace = heard && gap > 0 && gap < PAUSE ? (pace + Math.abs(y - lastY) / gap) / 2 : 0;
 		if (dir > 0) {
 			if (y > turn) turn = y;
@@ -182,6 +223,9 @@
 	// the bar simply shows once the buttons are gone.
 	function plain() {
 		if (!pills || !('IntersectionObserver' in window)) { nav.classList.remove('is-away'); return; }
+		// At once for the page as it arrives: an observer reports a frame
+		// late. (The place may be the one the page is about to be put at.)
+		nav.classList.toggle('is-away', pills.getBoundingClientRect().bottom + window.pageYOffset - where() > 0);
 		new IntersectionObserver(function (entries) {
 			var e = entries[entries.length - 1];
 			nav.classList.toggle('is-away', e.isIntersecting || e.boundingClientRect.top > 0);
@@ -240,10 +284,10 @@
 		// The further the labels go, the longer the quickest exchange.
 		quick = Math.max(80, Math.min(300, far * 1.5));
 		root.classList.remove('bar-measuring');
-		if (p < 0) {
+		if (p < 0 || landing) {
 			// The page as it arrives: no exchange to watch. Above the place
 			// where the row sticks it is the buttons, below it the bar.
-			turn = lastY = window.pageYOffset;
+			turn = lastY = where();
 			show(turn > from ? 1 : 0);
 		} else {
 			show(p);
@@ -251,8 +295,14 @@
 		}
 	}
 
-	function start() {
+	// early: asked before the page has been read to its end (below), when
+	// the row of buttons may not be there yet.
+	var started = false;
+	function start(early) {
+		if (started) return;
 		pills = document.getElementById('everything-else');
+		if (!pills && early === true) return;
+		started = true;
 		var can = pills && window.CSS && CSS.supports && CSS.supports('translate', '1px') && CSS.supports('position', 'sticky') &&
 			!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		if (can) {
@@ -265,6 +315,14 @@
 		root.classList.add('bar-morph');
 		measure();
 		window.addEventListener('scroll', hear, { passive: true });
+		// The visitor's own doing ends the landing, and so does the end of
+		// the load, a moment after it: a browser may place the page then.
+		['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) {
+			window.addEventListener(type, landed, { passive: true, once: true });
+		});
+		if (document.readyState === 'complete') window.setTimeout(landed, 300);
+		else window.addEventListener('load', function () { window.setTimeout(landed, 300); });
+		requestAnimationFrame(watch);
 		// Only a change of width moves things; a phone's toolbars coming and
 		// going change the height all the time.
 		window.addEventListener('resize', function () { if (window.innerWidth !== width) measure(); });
@@ -272,7 +330,19 @@
 		window.addEventListener('pageshow', measure);
 		if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 	}
-	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+	// The bar has to be right in the page's first frame: a page loaded again
+	// half way down would otherwise be seen without its bar, until every
+	// script of the page had come. So this starts before the first frame
+	// that finds the row of buttons read, and at the latest when the page
+	// has been read to its end.
+	function soon() {
+		start(true);
+		if (!started) requestAnimationFrame(soon);
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', start);
+		requestAnimationFrame(soon);
+	} else start();
 })();
 </script>
 {% endif %}

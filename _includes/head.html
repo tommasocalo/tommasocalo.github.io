@@ -85,15 +85,20 @@
   <!-- Theme. This must run before the stylesheet is linked, or the page paints
        once in the wrong theme first. colorScheme is set inline for the same
        reason: the stylesheet hasn't parsed yet, so the scrollbar would flash.
-       Wrapped in try/catch because Lockdown Mode throws on localStorage. -->
+       Wrapped in try/catch because Lockdown Mode throws on localStorage.
+
+       .js says that scripts run here. What a script will work (the home
+       page's deck of news, the row of papers on a phone) is laid out for it
+       from the first frame, and nothing moves when the script arrives. -->
   <meta name="theme-color" id="meta-theme-color" content="#ffffff">
   <script>
     (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
       try {
         var stored = localStorage.getItem('theme');
         var wantsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         var theme = (stored === 'light' || stored === 'dark') ? stored : (wantsDark ? 'dark' : 'light');
-        var root = document.documentElement;
         root.setAttribute('data-theme', theme);
         root.style.colorScheme = theme;
         var m = document.getElementById('meta-theme-color');
@@ -112,14 +117,45 @@
        brought in gets .enter, before its first frame, and its first blocks
        come up into place. A transition is an arrival already: that page gets
        .via-transition, and keeps the background the page before it had (see
-       _sass/_bg.scss). The rest is in motion.js. -->
+       _sass/_bg.scss). A page loaded again, or gone back to, gets .again: it
+       is where it was left, often half way down, so nothing arrives on it,
+       nothing on it waits to be scrolled to (motion.js) and its background
+       is there at once. The rest is in motion.js.
+
+       Where a page is, is kept for the visit: under the key the browser
+       gives its place in the history or, in a browser that gives none, under
+       its address, which is enough to tell where a page loaded again was.
+       The end of each layout puts such a page back there before its first
+       frame (_includes/landing.html). -->
   <script>
     (function () {
       var root = document.documentElement;
+      var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var kind = nav ? nav.type : '';
+      var again = kind === 'reload' || kind === 'back_forward';
+      if (again) root.classList.add('again');
+
+      // The page's place is written down when it stops scrolling and when
+      // the page is left. Gone back to, a page is known by its place in the
+      // history alone: its address may be in the history more than once.
+      var slot = null;
+      try { slot = window.navigation && navigation.currentEntry && navigation.currentEntry.key; } catch (e) {}
+      var at = 'at:' + (slot || location.pathname + location.search), keeping = 0;
+      var known = kind === 'reload' || (kind === 'back_forward' && !!slot);
+      window.__left = function () {
+        try { return known ? parseInt(sessionStorage.getItem(at), 10) || 0 : 0; } catch (e) { return 0; }
+      };
+      function keep() {
+        try { sessionStorage.setItem(at, String(Math.round(window.pageYOffset))); } catch (e) {}
+      }
+      window.addEventListener('scroll', function () { clearTimeout(keeping); keeping = setTimeout(keep, 300); }, { passive: true });
+      window.addEventListener('pagehide', keep);
+
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (!('onpagereveal' in window)) { root.classList.add('enter'); return; }
+      if (!('onpagereveal' in window)) { if (!again) root.classList.add('enter'); return; }
       window.addEventListener('pagereveal', function (e) {
-        root.classList.add(e.viewTransition ? 'via-transition' : 'enter');
+        if (e.viewTransition) root.classList.add('via-transition');
+        else if (!again) root.classList.add('enter');
         // For a script that starts after this: the transition under way.
         window.__arrival = e.viewTransition || null;
       }, { once: true });

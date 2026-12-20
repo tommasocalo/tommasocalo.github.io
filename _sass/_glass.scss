@@ -53,7 +53,7 @@
 // has a backdrop, and the others are a lip of fill and rim under it. On a
 // phone, where no wall is drawn and the deck stands on the bare page, none of
 // its panes has one: a backdrop there would show nothing.
-.news-carousel.is-live .news-timeline__item.is-offstage {
+.news-carousel .news-timeline__item.is-offstage {
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
 }

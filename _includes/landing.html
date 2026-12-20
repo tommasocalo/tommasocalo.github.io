@@ -1,0 +1,14 @@
+{% comment %}
+  The last thing in the body of every layout. A page loaded again or gone
+  back to is put back where it was left, here: all of it has been read, and
+  none of it has been shown yet. A browser does this itself, but some only
+  after the first frame, and the page is then seen at its top for a moment
+  before it jumps. Where the page was is kept by the script in
+  _includes/head.html.
+{% endcomment %}
+<script>
+(function () {
+  var y = window.__left ? window.__left() : 0;
+  if (y > 0 && Math.abs(window.pageYOffset - y) > 1) window.scrollTo(0, y);
+})();
+</script>

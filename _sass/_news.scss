@@ -429,7 +429,9 @@
 // next two show under it. The script (assets/js/news-carousel.js) says where
 // each entry is: --pile on an entry is its place from the top of the pile
 // (0, 1, 2 and so on), .is-offstage marks every entry but the top one and
-// .is-past those that have left the pile.
+// .is-past those that have left the pile. Under the pile are its arrows and,
+// beside it on a wide screen, a rail of the entries' dates (both further
+// down: "The deck's controls", "The rail").
 .news--home {
     margin-top: 0.5rem;
 }
@@ -440,13 +442,21 @@
 
 // The frame of the deck. Under the pile it leaves room for the two lips and
 // their shadows.
+//
+// The page arrives with the deck already laid out: .is-deck on the frame and
+// each entry's place in the pile are in the markup (_includes/news-list.html),
+// and .js on <html> says that the script which works the deck will run. So
+// the deck is the same before and after its script: were it to grow when the
+// script arrives, everything under it would jump, and a page loaded again
+// half way down would be seen in the wrong place first. .is-live is set by
+// the script, for what only a working deck has.
 .news-carousel {
     position: relative;
     margin-bottom: 1.2rem;
     border-radius: 18px;
 }
 
-.news-carousel.is-live {
+.js .news-carousel.is-deck {
     margin-bottom: 3rem;
 }
 
@@ -480,23 +490,23 @@
     transition: opacity 0.25s ease;
 }
 
-// Without the script the deck is its top entry.
+// Without scripts the deck is its top entry.
 .news--home .news-timeline__item:nth-child(n + 2) { display: none; }
-.news-carousel.is-live .news-timeline__item:nth-child(n) { display: block; }
+.js .news-carousel.is-deck .news-timeline__item:nth-child(n) { display: block; }
 
 // Glass is seen through, so of an entry under the top one only the lip that
 // sticks out is drawn, and none of its text.
-.news-carousel.is-live .news-timeline__item.is-offstage {
+.js .news-carousel.is-deck .news-timeline__item.is-offstage {
     pointer-events: none;
     clip-path: inset(calc(100% - 30px) -24px -40px -24px);
 }
 
-.news-carousel.is-live .news-timeline__item.is-offstage > * {
+.js .news-carousel.is-deck .news-timeline__item.is-offstage > * {
     opacity: 0;
 }
 
 // An entry that has left the pile goes up a little and fades.
-.news-carousel.is-live .news-timeline__item.is-past {
+.js .news-carousel.is-deck .news-timeline__item.is-past {
     transform: translateY(-26px);
     opacity: 0;
     clip-path: inset(-40px -24px -40px -24px);
@@ -553,8 +563,8 @@
         clip-path: none;
     }
 
-    .news-carousel.is-live .news-timeline__item.is-offstage,
-    .news-foot .news-pager {
+    .js .news-carousel.is-deck .news-timeline__item.is-offstage,
+    .news-foot .pager {
         display: none;
     }
 }
@@ -784,8 +794,10 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
 
 // The deck's controls ------------------------------------------------------------
 // One row under the pile, on the right: the entry's place ("3 of 12"), the
-// two arrows, and the way out to all the news. On a wide screen it ends
-// where the text column does, and below that where the pane's text does.
+// two arrows (the pager, _pager.scss), and the way out to all the news. On a
+// wide screen it ends where the text column does, and below that where the
+// pane's text does. On a wide screen there is also the rail beside the pile
+// (below), and the place is not written out in this row.
 .news-foot {
     display: flex;
     align-items: center;
@@ -798,70 +810,9 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
     .news-foot { padding: 0 10rem 0 0; }
 }
 
-.news-pager {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-}
-
-.news-pager[hidden] { display: none; }
-
-.news-pager__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    // Typography, not chrome: the arrows wear the same clothes as "All news"
-    // beside them, quiet ink with no disc and no border. The hit area is 44px.
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--text-subtle);
-    cursor: pointer;
-    -webkit-appearance: none;
-    appearance: none;
-}
-
-.news-pager__btn {
-    transition: color 0.15s ease;
-}
-
-// Chevrons drawn in CSS. The inline SVGs kept vanishing on iOS (a repaint
-// bug that survived translateZ layering); two borders and a rotation are
-// painted by the same code path as everything else and cannot fail.
-.news-pager__chev {
-    display: block;
-    width: 11px;
-    height: 11px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    border-radius: 1px;
-    transition: transform 0.12s ease;
-}
-
-.news-pager__chev--down { transform: rotate(45deg) translate(-2px, -2px); }
-.news-pager__chev--up   { transform: rotate(-135deg) translate(-2px, -2px); }
-
-.news-pager__btn:active { color: var(--accent); }
-.news-pager__btn:active .news-pager__chev--down { transform: rotate(45deg) translate(-2px, -2px) scale(0.85); }
-.news-pager__btn:active .news-pager__chev--up   { transform: rotate(-135deg) translate(-2px, -2px) scale(0.85); }
-
-// Disabled must read as "nothing further", never as "the arrow vanished":
-// same glyph, quieter ink, full presence.
-.news-pager__btn:disabled {
-    color: var(--text-faint);
-    cursor: default;
-    opacity: 0.85;
-    transform: none;
-}
-
-.news-pager__pos {
-    font-size: var(--fs-200);
-    font-variant-numeric: tabular-nums;
-    color: var(--text-subtle);
-    white-space: nowrap;
+// The row is as tall as its arrows, with or without them.
+.js .news-carousel.is-deck ~ .news-foot {
+    min-height: 44px;
 }
 
 // On a phone the row has the width it needs: nothing in it breaks onto a
@@ -874,3 +825,185 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
 // "All news" closes the row, a little apart from the arrows.
 .news-foot .news-more { margin-left: 0.65rem; white-space: nowrap; }
 
+// The rail -----------------------------------------------------------------------
+// On a wide screen a timeline stands in the gutter beside the pile, in the
+// news page's own look: a spine, a dot for each entry of the deck with its
+// date beside it in small capitals, the year where it changes, an award's
+// dot in gold. The entry being read has the mark, which goes along the spine
+// as the deck is wound. A date brings its entry to the top; the two arrows
+// stay under the pile.
+//
+// Like the pile and the pager it is on the page as it arrives
+// (_includes/news-list.html), drawn wherever scripts run, with the mark on
+// the first entry. The script (assets/js/news-carousel.js) says only which
+// entry the mark is on: --at, on the mark, counted from 0. --n, on the rail,
+// is how many entries there are. Below 984px there is no gutter for it, and
+// the deck has its place and its arrows alone.
+.news-rail {
+    display: none;
+}
+
+@media screen and (min-width: 984px) {
+    .js .news-carousel.is-deck .news-rail {
+        // --in: the room over the first row and under the last. With it the
+        // first date is level with the pane's own line of date and kind.
+        --in: 19px;
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 100%;
+        // Over the pile and its shadows, with the pile at rest or leaning.
+        z-index: 21;
+        box-sizing: border-box;
+        width: 8.4rem;
+        padding: var(--in) 0;
+    }
+
+    // The spine, from the first dot to the last: half a row in from each end.
+    .news-rail::before {
+        content: "";
+        position: absolute;
+        top: calc(var(--in) + (100% - var(--in) * 2) / var(--n) / 2);
+        bottom: calc(var(--in) + (100% - var(--in) * 2) / var(--n) / 2);
+        right: 13.5px;
+        width: 1px;
+        background: var(--timeline-spine);
+    }
+
+    // A row: the year (where it changes), the day, the dot. The rows share
+    // the height of the pile, so the whole of a row answers a click.
+    .news-rail__row {
+        all: unset;
+        -webkit-tap-highlight-color: transparent;
+        box-sizing: border-box;
+        flex: 1 1 0%;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr auto 28px;
+        column-gap: 0.55rem;
+        align-items: center;
+        font-size: var(--fs-100);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        white-space: nowrap;
+        color: var(--text-subtle);
+        cursor: pointer;
+    }
+
+    .news-rail__year {
+        text-align: right;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--text-strong);
+    }
+
+    .news-rail__day {
+        text-align: right;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: color 0.18s ease;
+    }
+
+    .news-rail__tick {
+        position: relative;
+        z-index: 1;
+        justify-self: center;
+        box-sizing: border-box;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1.5px solid var(--timeline-dot-border);
+        transition: border-color 0.18s ease, transform 0.18s var(--news-ease);
+    }
+
+    .news-rail__row[data-kind="award"] .news-rail__tick {
+        border-color: var(--award);
+    }
+
+    .news-rail__row[aria-current] .news-rail__day,
+    .news-rail__row:focus-visible .news-rail__day {
+        color: var(--text-strong);
+    }
+
+    .news-rail__row:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -1px;
+        border-radius: 6px;
+    }
+
+    // The mark: the news page's lit dot, on the row of the entry being read.
+    // Its box is as tall as the rows together, with the dot at its top: it
+    // goes down by as many rows as --at says, and half a row more.
+    .news-rail__mark {
+        position: absolute;
+        top: var(--in);
+        bottom: var(--in);
+        right: 9.5px;
+        z-index: 2;
+        width: 9px;
+        pointer-events: none;
+        transform: translateY(calc(100% * var(--at, 0) / var(--n) + 50% / var(--n)));
+        transition: transform 0.38s var(--news-ease);
+    }
+
+    .news-rail__mark::before {
+        content: "";
+        position: absolute;
+        top: -4.5px;
+        left: 0;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 4px var(--accent-halo);
+    }
+
+    // The rail says where the deck is. The place in figures is kept for a
+    // screen reader, which is told of each change through it.
+    .js .news-carousel.is-deck ~ .news-foot .pager__pos {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+// Under a pointer a date lights up, and its dot comes forward.
+@media screen and (min-width: 984px) and (hover: hover) {
+    .news-rail__row:hover .news-rail__day {
+        color: var(--text-strong);
+    }
+
+    .news-rail__row:hover .news-rail__tick {
+        border-color: var(--accent);
+        transform: scale(1.3);
+    }
+}
+
+// For a visitor who asked for less motion the mark is on its entry at once.
+@media (prefers-reduced-motion: reduce) {
+    .news-rail__mark,
+    .news-rail__day,
+    .news-rail__tick {
+        transition: none;
+    }
+}
+
+// Where the system's colours are forced on the page (a contrast theme), a
+// background is not drawn in the colour written here, and the mark would be
+// a hole in the spine: it takes the system's colour for what is selected.
+@media (forced-colors: active) {
+    .news-rail__mark::before {
+        background: Highlight;
+    }
+}

@@ -12,9 +12,16 @@
   /* 1. COMING INTO VIEW
    * What is below the fold when the page arrives fades in the first time it
    * is scrolled to. What is already on screen has arrived with the page and
-   * is marked as shown at once, before anything is hidden. */
+   * is marked as shown at once, before anything is hidden.
+   *
+   * Not on a page that is loaded again or gone back to (.again, from the
+   * script in _includes/head.html). The browser puts such a page back where
+   * it was left, and often only after this has run: what is on screen then
+   * would have been hidden as below the fold, and would be seen coming in
+   * piece by piece. All of that page is there. */
   (function reveal() {
     if (still || !('IntersectionObserver' in window)) return;
+    if (root.classList.contains('again')) return;
     var SEL = '.cover, .pub, .paper-section, .feature-title, .feature-text';
     var targets = [].slice.call(document.querySelectorAll(SEL));
     if (!targets.length) return;

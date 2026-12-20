@@ -245,6 +245,12 @@ $cover-width: 8.5px;
   .cover--more:nth-child(2n + 1) { @include cover-more-bar; }
 }
 
+// The row's arrows (the pager, _pager.scss). They are for the phone's row,
+// further down, and are not there at any other width.
+.cover-pager {
+  display: none;
+}
+
 // On a phone the cards sit side by side in one row that is swiped, each a
 // little narrower than the screen so the next one shows at the edge. The row
 // runs to the screen edges; its padding brings the first card back onto the
@@ -280,5 +286,23 @@ $cover-width: 8.5px;
     justify-content: center;
     padding: 1.25rem;
     scroll-snap-align: end;
+  }
+
+  // Under the row, on the right: which paper the row is at, and the two
+  // arrows that do what a swipe does (assets/js/cover-row.js). Only where
+  // scripts run: without them the row is swiped and nothing else. It ends
+  // where the news' own row of arrows does.
+  .js .cover-pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 44px;
+    padding: 0 calc(1rem + 1px) 0 0;
+  }
+
+  // The last arrow's box runs past its glyph: it is the glyph that stands on
+  // the margin, like the arrow of "All news" further up.
+  .cover-pager .pager__btn:last-child {
+    margin-right: -14px;
   }
 }

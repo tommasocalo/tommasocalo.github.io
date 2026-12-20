@@ -981,6 +981,10 @@ var ART = (document.getElementById('bg') || {}).dataset
   };
 
   resize();
+  /* A page loaded again has its wall at once (_sass/_bg.scss). Should this
+     script have come after the page was first shown, the wall would be seen
+     arriving all at once: it comes in softly instead. */
+  try { if (performance.getEntriesByType('paint').length) canvas.classList.add('is-late'); } catch (e) {}
   scanGlass();
   window.addEventListener('resize', function () { setTimeout(scanGlass, 200); });
   armAuto();

@@ -5,7 +5,8 @@
  * it. Winding the wheel over the deck does not scroll the page: it brings the
  * next entry to the top. The arrows under the deck and the arrow keys do the
  * same. At either end the gesture is handed back to the page, so the deck is
- * never a trap.
+ * never a trap. On a wide screen a rail beside the deck has the date of every
+ * entry and a mark on the one on top: a date brings its entry up.
  *
  * This is deliberately NOT the same thing as hijacking a long list. The deck
  * is small and bounded, "All news" is a page of its own, and the cost of the
@@ -16,8 +17,16 @@
  * every entry but the top one and .is-past on those that have left. What
  * that looks like is the stylesheet's (_sass/_news.scss, "Homepage variant").
  *
+ * The page arrives with the pile already laid out, the latest entry on top,
+ * and with the arrows and the rail at that entry (_includes/news-list.html):
+ * this script takes them over as it finds them, so nothing on the page moves
+ * when it starts.
+ *
  * Progressive enhancement: with this file absent, blocked or erroring, the
- * home page shows the latest entry and the link to all the news.
+ * home page shows the latest entry on its pile and the link to all the news
+ * (the arrows and the rail are drawn all the same, since the page cannot
+ * know that this file will fail, and do nothing); without scripts at all,
+ * the latest entry alone.
  */
 (function () {
   'use strict';
@@ -118,24 +127,52 @@
     animating = true;
     landed = index === 0 || index >= last();
     render(true);
-    paintPager();
+    paint();
     window.setTimeout(function () { animating = false; }, DUR);
     lastCommit = performance.now();
     return true;
   }
 
   // --- the arrows ---------------------------------------------------------
-  var pager = root.querySelector('.news-pager');
-  var pagerBtns = pager ? Array.prototype.slice.call(pager.querySelectorAll('.news-pager__btn')) : [];
-  var pagerPos = pager ? pager.querySelector('.news-pager__pos') : null;
+  var pager = root.querySelector('.pager');
+  var pagerBtns = pager ? Array.prototype.slice.call(pager.querySelectorAll('.pager__btn')) : [];
+  var pagerPos = pager ? pager.querySelector('.pager__pos') : null;
 
   function paintPager() {
-    if (!pager || pager.hidden) return;
+    if (!pager) return;
     pagerBtns.forEach(function (b) {
       var dir = parseInt(b.getAttribute('data-dir'), 10);
       b.disabled = dir > 0 ? index >= last() : index <= 0;
     });
     if (pagerPos) pagerPos.textContent = (index + 1) + ' of ' + items.length;
+  }
+
+  // --- the rail -----------------------------------------------------------
+  // The timeline beside the deck on a wide screen (_sass/_news.scss, "The
+  // rail"): a row for each entry, in the deck's order, and the mark. Where
+  // the mark stands is the stylesheet's, from --at on it.
+  var rail = root.querySelector('.news-rail');
+  var railRows = rail ? Array.prototype.slice.call(rail.querySelectorAll('.news-rail__row')) : [];
+  var railMark = rail ? rail.querySelector('.news-rail__mark') : null;
+  if (railRows.length !== items.length) railRows = [];   // not this deck's rail
+  var railAt = 0;           // the row the page arrived with as the current one
+
+  function paintRail() {
+    if (!railRows.length || railAt === index) return;
+    railAt = index;
+    railRows.forEach(function (row, i) {
+      if (i === index) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+      // One stop for the Tab key: the row of the entry on top.
+      row.tabIndex = i === index ? 0 : -1;
+    });
+    if (railMark) railMark.style.setProperty('--at', index);
+  }
+
+  // Where the deck is, said wherever it is shown.
+  function paint() {
+    paintPager();
+    paintRail();
   }
 
   // Walking away from the frame forgives the boundary count.
@@ -249,6 +286,22 @@
   // Straight to an entry: a step of as many places as it is away.
   function to(i) { step(i - index); }
 
+  // A date on the rail brings its entry to the top. From the row that has
+  // the focus, the arrow keys go along the rail, and the focus with them.
+  railRows.forEach(function (row, i) {
+    row.addEventListener('click', function () { to(i); });
+  });
+  if (railRows.length) {
+    rail.addEventListener('keydown', function (e) {
+      var i = e.key === 'ArrowDown' ? index + 1 : e.key === 'ArrowUp' ? index - 1
+        : e.key === 'Home' ? 0 : e.key === 'End' ? last() : -1;
+      if (i < 0 || i > last()) return;
+      e.preventDefault();
+      to(i);
+      railRows[i].focus();
+    });
+  }
+
   function onKey(e) {
     if (e.target !== frame) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') { if (step(1)) e.preventDefault(); }
@@ -271,7 +324,6 @@
     frame.setAttribute('tabindex', '0');
     frame.setAttribute('role', 'group');
     frame.setAttribute('aria-label', 'Latest news, ' + items.length + ' entries.');
-    if (pager) pager.hidden = false;
     if (wheel && !wheelBound) {
       frame.addEventListener('wheel', onWheel, { passive: false });
       wheelBound = true;
@@ -280,7 +332,7 @@
       wheelBound = false;
     }
     render(false);
-    paintPager();
+    paint();
     // Once: sync() runs on every resize, and a handler added on each run
     // would answer a key once for each.
     if (bound) return;

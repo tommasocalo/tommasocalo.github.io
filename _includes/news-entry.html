@@ -1,45 +1,21 @@
 {% comment %}
   One timeline entry. Called only from news-list.html.
   Params: news, newest_id, news_body, date_format
+          pile  in the home page's deck, the entry's place from the top of
+                the pile as the page arrives (0 is the one on top)
 {% endcomment %}
 
 {% assign n = include.news %}
 
-{% comment %} ---- kind, inferred so no existing post needs a `kind:` key ---- {% endcomment %}
-{% assign kind = n.kind %}
-{% if kind == nil or kind == "" %}
-  {% comment %} headline first: once a post has one, the title is often just a
-     bare project name and carries none of the signal. {% endcomment %}
-  {% assign hay = n.headline | append: " " | append: n.title | append: " " | append: n.summary | downcase %}
-  {% if hay contains "award" or hay contains "🏆" or hay contains "best paper" %}
-    {% assign kind = "award" %}
-  {% elsif hay contains "defended" or hay contains "dissertation" or hay contains "joined" or hay contains "started as" or hay contains "visit" %}
-    {% assign kind = "milestone" %}
-  {% elsif hay contains "accepted" or hay contains "published" or hay contains "paper" or hay contains "journal" %}
-    {% assign kind = "paper" %}
-  {% elsif hay contains "talk" or hay contains "lecture" or hay contains "presented" or hay contains "keynote" or hay contains "poster" or hay contains "workshop" %}
-    {% assign kind = "talk" %}
-  {% elsif hay contains "released" or hay contains "open-source" or hay contains "dataset" or hay contains "code" %}
-    {% assign kind = "release" %}
-  {% else %}
-    {% assign kind = "update" %}
-  {% endif %}
-{% endif %}
-{% case kind %}
-  {% when "paper" %}{% assign kind_label = "Paper" %}
-  {% when "award" %}{% assign kind_label = "Award" %}
-  {% when "talk" %}{% assign kind_label = "Talk" %}
-  {% when "milestone" %}{% assign kind_label = "Milestone" %}
-  {% when "release" %}{% assign kind_label = "Release" %}
-  {% else %}{% assign kind_label = "Update" %}
-{% endcase %}
+{% comment %} ---- kind and kind_label (news-kind.html leaves them here) ---- {% endcomment %}
+{% include news-kind.html news=n %}
 
 {% assign headline = n.headline | default: n.title %}
 {% assign target = n.link | default: n.url %}
 
-<li class="news-timeline__item{% if n.id == include.newest_id %} is-newest{% endif %}"
+<li class="news-timeline__item{% if n.id == include.newest_id %} is-newest{% endif %}{% if include.pile and include.pile > 0 %} is-offstage{% endif %}"
     id="news-e-{{ n.slug }}"
-    data-kind="{{ kind }}">
+    data-kind="{{ kind }}"{% if include.pile %} style="--pile: {{ include.pile }}"{% endif %}>
 
   <div class="news-timeline__meta">
     <time class="news-timeline__date" datetime="{{ n.date | date_to_xmlschema }}">{{ n.date | date: include.date_format }}</time>

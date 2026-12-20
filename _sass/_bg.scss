@@ -23,10 +23,25 @@
 // A page that a view transition brings in (see _includes/head.html) has the
 // wall from its first frame. The page before it had it too, with the same
 // sketch on it (bg.js keeps it from one page to the next), so between the two
-// the wall stays where it is while the page changes over it.
-.via-transition #bg {
+// the wall stays where it is while the page changes over it. The same for a
+// page that is loaded again or gone back to (.again): its wall is the one it
+// had, and fading it in would take it away first.
+.via-transition #bg,
+.again #bg {
 	opacity: 1;
 	animation: none;
+}
+
+// Unless its script came after such a page was first shown (bg.js says so):
+// then the wall would be seen arriving all at once, and it comes in softly.
+@keyframes bg-late {
+	from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.again #bg.is-late {
+		animation: bg-late 0.3s ease;
+	}
 }
 
 header, main, footer { position: relative; z-index: 1; }

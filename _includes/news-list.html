@@ -6,7 +6,10 @@
     variant  string    "full" | "home"                     (default: "full")
                        "home" is the deck of the home page: one entry at a
                        time on a pile of panes (_sass/_news.scss, "Homepage
-                       variant"; assets/js/news-carousel.js)
+                       variant"; assets/js/news-carousel.js), with a rail of
+                       their dates beside it on a wide screen. The rail has
+                       a row for each entry in the height of the pile: with
+                       many more than a dozen its dates would touch
     years    boolean   group into year chapters + index    (default: true when variant=full)
     body     string    "summary" | "full"                  (default: "summary")
     motion   string    "off" | "snap" | "friction"         (default: site.news_motion, else "off")
@@ -54,6 +57,7 @@
 {% assign sortedNews = site.categories.news | sort: 'date' | reverse %}
 {% assign newest_id = sortedNews.first.id %}
 {% assign shown = sortedNews | slice: 0, news_limit %}
+{% assign shown_count = shown | size %}
 
 <div class="news{% if news_variant == 'home' %} news--home{% endif %} l-page"
      data-motion="{{ news_motion }}"
@@ -73,7 +77,14 @@
 
   <div class="news-snap-edge" aria-hidden="true"></div>
 
-  {% if news_variant == "home" %}<div class="news-carousel">{% endif %}
+  {% comment %}
+    The deck is laid out as a deck from the first frame, before its script
+    has run: .is-deck on the frame, and on each entry its place in the pile
+    (_includes/news-entry.html). The script takes it over as it finds it, so
+    nothing moves when it arrives. Without scripts (no .js on <html>) the
+    stylesheet shows the latest entry alone.
+  {% endcomment %}
+  {% if news_variant == "home" %}<div class="news-carousel{% unless news_carousel == 'off' %} is-deck{% endunless %}">{% endif %}
   <div class="news-timeline-wrapper{% if news_variant == 'home' %} news-timeline-wrapper--home{% endif %}">
     {% unless news_variant == "home" %}
     <div class="news-spine" aria-hidden="true">
@@ -99,33 +110,70 @@
     {% else %}
       <ol class="news-timeline">
         {% for news in shown limit: news_limit %}
-          {% include news-entry.html news=news newest_id=newest_id news_body=news_body date_format="%b %-d, %Y" %}
+          {% if news_variant == "home" and news_carousel != "off" %}{% assign pile = forloop.index0 %}{% else %}{% assign pile = nil %}{% endif %}
+          {% include news-entry.html news=news newest_id=newest_id news_body=news_body date_format="%b %-d, %Y" pile=pile %}
         {% endfor %}
       </ol>
     {% endif %}
   </div>
+  {% if news_variant == "home" and news_carousel != "off" and shown_count > 1 %}
+  {% comment %}
+    The rail: on a wide screen, a timeline down the gutter beside the pile,
+    with the date of every entry of the deck and a mark on the one being read
+    (_sass/_news.scss, "The rail"). A date brings its entry to the top
+    (assets/js/news-carousel.js). It is written out here as the deck is when
+    the page arrives, on its first entry, so that it is there from the first
+    frame: --n is how many entries there are, and the stylesheet puts the
+    mark on the first one until the script says otherwise.
+
+    One stop for the Tab key: the row of the entry being read. The arrow
+    keys go along the rail from there.
+  {% endcomment %}
+  <div class="news-rail" role="group" aria-label="Latest news, by date" style="--n: {{ shown_count }}">
+    {% assign rail_year = "" %}
+    {% for news in shown limit: news_limit %}
+    {% include news-kind.html news=news %}
+    {% assign rail_y = news.date | date: "%Y" %}
+    {% assign rail_title = news.headline | default: news.title | strip_html | strip_newlines | strip | escape_once %}
+    <button type="button" class="news-rail__row" data-kind="{{ kind }}"
+            aria-label="{{ news.date | date: '%b %-d, %Y' }}, {{ kind_label }}: {{ rail_title }}"
+            title="{{ rail_title }}"{% if forloop.first %} aria-current="true"{% else %} tabindex="-1"{% endif %}>
+      <span class="news-rail__year" aria-hidden="true">{% if rail_y != rail_year %}{{ rail_y }}{% endif %}</span>
+      <span class="news-rail__day" aria-hidden="true">{{ news.date | date: "%b %-d" }}</span>
+      <span class="news-rail__tick" aria-hidden="true"></span>
+    </button>
+    {% assign rail_year = rail_y %}
+    {% endfor %}
+    <span class="news-rail__mark" aria-hidden="true"></span>
+  </div>
+  {% endif %}
   {% if news_variant == "home" %}</div>{% endif %}
 
   <div class="news-snap-edge" aria-hidden="true"></div>
 
   {% if news_variant == "home" %}
   {% comment %}
-    The deck's arrows and its place ("3 of 12"). Hidden until the script has
-    made the deck: without it the home page shows the latest entry alone.
+    The deck's arrows and its place ("3 of 12"), as the deck is when the page
+    arrives: on its first entry. The stylesheet shows them only where scripts
+    run (_sass/_pager.scss); without them the home page shows the latest
+    entry alone. On a wide screen the rail says where the deck is, and the
+    place is left for a screen reader to be told of each change.
   {% endcomment %}
   <div class="news-foot">
-    <div class="news-pager" hidden>
-      <span class="news-pager__pos" aria-live="polite"></span>
+    {% if news_carousel != "off" and shown_count > 1 %}
+    <div class="pager">
+      <span class="pager__pos" aria-live="polite">1 of {{ shown_count }}</span>
       {% comment %} CSS-drawn chevrons, not SVG: iOS Safari's repaint bug kept
          eating the inline SVG after taps no matter how it was layered. Two
-         borders and a rotation cannot fail to paint. {% endcomment %}
-      <button type="button" class="news-pager__btn" data-dir="-1" aria-label="Newer entry" disabled>
-        <span class="news-pager__chev news-pager__chev--up" aria-hidden="true"></span>
+         borders and a rotation cannot fail to paint (_sass/_pager.scss). {% endcomment %}
+      <button type="button" class="pager__btn" data-dir="-1" aria-label="Newer entry" disabled>
+        <span class="pager__chev pager__chev--up" aria-hidden="true"></span>
       </button>
-      <button type="button" class="news-pager__btn" data-dir="1" aria-label="Older entry">
-        <span class="news-pager__chev news-pager__chev--down" aria-hidden="true"></span>
+      <button type="button" class="pager__btn" data-dir="1" aria-label="Older entry">
+        <span class="pager__chev pager__chev--down" aria-hidden="true"></span>
       </button>
     </div>
+    {% endif %}
 
     <a class="news-more" href="{{ site.baseurl }}/news">All news <span aria-hidden="true">&rarr;</span></a>
   </div>

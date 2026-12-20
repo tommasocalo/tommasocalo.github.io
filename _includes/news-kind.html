@@ -1,0 +1,39 @@
+{% comment %}
+  The kind of a news post, for whoever draws it: an entry of the timeline
+  (news-entry.html) or a row of the deck's rail (news-list.html).
+  Param:  news
+  Leaves: kind        paper|award|talk|milestone|release|update
+          kind_label  the same, as it is written on the page
+
+  An include's assigns are the page's own, so the two are there to be read
+  after the include.
+
+  The kind is inferred, so that no existing post needs a `kind:` key. The
+  headline is read first: once a post has one, the title is often a bare
+  project name and has none of the signal.
+{% endcomment %}
+{% assign kind = include.news.kind %}
+{% if kind == nil or kind == "" %}
+  {% assign hay = include.news.headline | append: " " | append: include.news.title | append: " " | append: include.news.summary | downcase %}
+  {% if hay contains "award" or hay contains "🏆" or hay contains "best paper" %}
+    {% assign kind = "award" %}
+  {% elsif hay contains "defended" or hay contains "dissertation" or hay contains "joined" or hay contains "started as" or hay contains "visit" %}
+    {% assign kind = "milestone" %}
+  {% elsif hay contains "accepted" or hay contains "published" or hay contains "paper" or hay contains "journal" %}
+    {% assign kind = "paper" %}
+  {% elsif hay contains "talk" or hay contains "lecture" or hay contains "presented" or hay contains "keynote" or hay contains "poster" or hay contains "workshop" %}
+    {% assign kind = "talk" %}
+  {% elsif hay contains "released" or hay contains "open-source" or hay contains "dataset" or hay contains "code" %}
+    {% assign kind = "release" %}
+  {% else %}
+    {% assign kind = "update" %}
+  {% endif %}
+{% endif %}
+{% case kind %}
+  {% when "paper" %}{% assign kind_label = "Paper" %}
+  {% when "award" %}{% assign kind_label = "Award" %}
+  {% when "talk" %}{% assign kind_label = "Talk" %}
+  {% when "milestone" %}{% assign kind_label = "Milestone" %}
+  {% when "release" %}{% assign kind_label = "Release" %}
+  {% else %}{% assign kind_label = "Update" %}
+{% endcase %}
