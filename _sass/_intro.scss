@@ -1,79 +1,70 @@
-.intro-bio {
-	font-size: var(--fs-500);
-	// The column is this wide on a desktop already; the cap is for tablets,
-	// where the home runs to the page edge.
-	max-width: 41rem;
-}
+// The top of the home page: who, small, beside the portrait; what the work is
+// about, as the headline; the three ways on (#everything-else); the bio. Then
+// the titles of the page's sections.
 
 #intro-wrapper {
-	margin-top: 3rem;
+	margin-top: 2.5rem;
 }
 
 #intro-title-wrapper {
 	display: flex;
-	flex-direction: row;
-	margin-bottom: 1rem;
+	align-items: center;
+	margin-bottom: 2rem;
 }
 
 #intro-image-wrapper {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	width: 8rem;
-	height: 8rem;
-	flex: 0 0 auto;
+	flex: none;
+	width: 3.5rem;
+	height: 3.5rem;
 	overflow: hidden;
 	border-radius: 50%;
 }
 
 #intro-image {
-	border-radius: 50%;
+	display: block;
 	width: 100%;
 	height: 100%;
+	border-radius: 50%;
 	object-fit: cover;
-	display: block;
 	aspect-ratio: 1 / 1;
 }
 
 #intro-title-text-wrapper {
-	display: flex;
-	flex-direction: column;
-	margin-left: 1rem;
-	justify-content: center;
 	flex: 1;
-	// Lets the subtitle wrap on a narrow phone instead of pushing the page wide.
+	// Lets the subtitle wrap on a narrow window instead of pushing the page wide.
 	min-width: 0;
+	margin-left: 0.9rem;
+	line-height: 1.35;
 }
 
 #intro-title {
+	margin: 0;
 	color: $near-black;
+	font-size: var(--fs-500);
 	font-weight: 600;
-	margin-bottom: 0rem;
-	margin-top: 0rem;
-	font-size: var(--fs-900);
-	letter-spacing: -0.015em;
+	line-height: inherit;
+	letter-spacing: -0.005em;
 }
 
 #intro-subtitle {
-	font-size: var(--fs-700);
-	line-height: 1.3;
+	font-size: var(--fs-350);
 	color: $silver;
 }
 
 #intro-title-socials {
-	margin-top: 0.25rem;
 	display: flex;
-	grid-gap: 0.5rem;
+	gap: 0.35rem;
+	margin-left: 1rem;
 }
 
 .social-link {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 2.5rem;
-	height: 2.5rem;
+	width: 2.25rem;
+	height: 2.25rem;
 	background-color: $black-025;
-	border-radius: 2.5rem;
+	border-radius: 2.25rem;
 	transition: all .2s ease-in-out;
 	color: $text-color;
 }
@@ -87,33 +78,119 @@
 	background: $black-05;
 }
 
-.intro-logo {
-	display: inline;
-	width: 21px;
-	vertical-align: middle;
-}
-
-.home-hr {
-	margin: 2.5rem 0;
-}
-
-.feature-title {
-	margin-top: 0rem;
-	margin-bottom: 0rem;
-	font-size: var(--fs-800);
+// The headline: two lines, and three on a phone. Between a phone and a small
+// tablet its size follows the window.
+#intro-statement {
+	margin: 0 0 2rem;
+	color: var(--text-display);
+	font-size: 3.5rem;
 	font-weight: 600;
+	line-height: 1.05;
+	letter-spacing: -0.032em;
+	text-wrap: balance;
+}
+
+// It runs past the column of text, to the edge the cards below have: two of
+// the page's columns and the gaps before them. (Below 984px the columns
+// shrink, as in _pubs.scss; below 769px the text is as wide as the page.)
+@media screen and (min-width: 984px) {
+	#intro-statement {
+		margin-right: -10rem;
+	}
+}
+
+@media screen and (min-width: 769px) and (max-width: 983px) {
+	#intro-statement {
+		margin-right: calc((19.5rem - 100vw) / 6 - 3rem);
+	}
+}
+
+@media screen and (max-width: 622px) {
+	#intro-statement {
+		font-size: 9vw;
+	}
+}
+
+@media screen and (max-width: 440px) {
+	#intro-statement {
+		max-width: 9.6em;
+	}
+}
+
+@media screen and (max-width: 377px) {
+	#intro-statement {
+		font-size: 2.125rem;
+	}
+}
+
+.intro-bio {
+	margin: 0.5rem 0 1rem;
+	// The column is this wide on a desktop already; the cap is for tablets,
+	// where the home runs to the page edge.
+	max-width: 41rem;
+	font-size: 1.0625rem;
+	line-height: 1.65;
+	color: var(--text-muted);
+}
+
+// The places and the people stand out of the text by their ink, and the line
+// under them says that they are links.
+.intro-bio a {
+	color: var(--text-strong);
+	text-decoration: underline;
+	text-decoration-color: var(--border-strong);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.intro-bio a:hover {
+	color: var(--accent);
+	text-decoration-color: var(--accent);
+}
+
+// The title of a section is the way to its page, and its arrow says so.
+.feature-title {
+	margin: calc(3.2rem + 1px) 0 0;
+	font-size: 1.625rem;
+	font-weight: 600;
+	letter-spacing: -0.018em;
 	color: var(--text-display);
 }
 
 .feature-title > a {
-	font-weight: 600;
+	color: inherit;
+}
+
+.feature-title > a:hover {
+	text-decoration: none;
+}
+
+// The last word and the arrow stay on one line.
+.feature-title__end {
+	white-space: nowrap;
+}
+
+.feature-title__arrow {
+	display: inline-block;
+	margin-left: 0.35em;
+	font-size: 0.82em;
+	font-weight: 500;
+	color: var(--accent);
+	transition: transform 0.18s var(--ease);
+}
+
+.feature-title > a:hover .feature-title__arrow {
+	transform: translateX(4px);
 }
 
 .feature-text {
 	grid-column: text;
-	padding-bottom: 1rem;
-	font-size: var(--fs-500);
 	max-width: 41rem;
+	margin-top: 0.3rem;
+	padding-bottom: 0.5rem;
+	font-size: var(--fs-400);
+	color: var(--text-subtle);
 }
 
 #everything-else {
@@ -144,20 +221,6 @@
 }
 
 @media screen and (max-width: $mobile) {
-	#intro-image-wrapper {
-		width: 5rem;
-		height: 5rem;
-	}
-
-	#intro-image {
-		width: 100%;
-		height: 100%;
-	}
-
-	#intro-subtitle {
-		font-size: var(--fs-500);
-	}
-
 	// The three pills fill the row, icon and label as on a desktop. They
 	// start from equal shares; Publications, the longest label, takes what it
 	// needs and the other two split the rest evenly.
@@ -188,63 +251,10 @@
 	}
 }
 
-// The smallest phones: the portrait, the title and the five social buttons
-// each give up a little so the row still fits beside the portrait.
-@media screen and (max-width: 380px) {
-	#intro-image-wrapper {
-		width: 4.5rem;
-		height: 4.5rem;
-	}
-
-	#intro-title {
-		font-size: 1.75rem;
-	}
-
+// A narrow window has no room for the contacts beside the name. The bar at the
+// foot of the page has them all.
+@media screen and (max-width: 540px) {
 	#intro-title-socials {
-		grid-gap: 0.35rem;
+		display: none;
 	}
-
-	.social-link {
-		height: 2.25rem;
-		width: 2.25rem;
-	}
-}
-
-@media screen and (max-width: 340px) {
-	#intro-image-wrapper {
-		width: 4rem;
-		height: 4rem;
-	}
-
-	#intro-title {
-		font-size: 1.5rem;
-	}
-}
-
-// Institution logos in dark mode.
-// polito.svg is a single dark path on transparent (invisible), itu.png is an
-// opaque black field (a hole punched in the paragraph) and gatech.svg loses its
-// navy shield leaving the gold letters floating. They get a mat — and a mat is
-// not a surface, it stays light in both themes. Deliberately NOT filter:
-// invert(): these are trademarks and, elsewhere, scientific figures.
-:root[data-theme="dark"] .intro-logo {
-	background: var(--surface-media);
-	border-radius: 3px;
-	padding: 1px;
-	box-sizing: content-box;
-}
-
-// A one-colour mark needs no mat: the Apple logo is published in white for
-// dark backgrounds, so it is drawn light here and sits in the line like a
-// glyph. The no-invert rule above is about multi-colour marks.
-.intro-logo--mono {
-	position: relative;
-	top: -2px;
-}
-
-:root[data-theme="dark"] .intro-logo--mono {
-	background: none;
-	padding: 0;
-	border-radius: 0;
-	filter: invert(.88);
 }

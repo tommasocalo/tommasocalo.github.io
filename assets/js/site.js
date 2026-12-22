@@ -219,7 +219,7 @@ layout: script
     try { from = new URL(document.referrer); } catch (e) { return; }
     var name = { '/': 'Home', '/cv/': 'CV', '/publications/': 'Publications', '/news/': 'News' }[from.pathname.slice('{{ site.baseurl }}'.length)];
     if (from.origin !== location.origin || !name) return;
-    a.setAttribute('href', from.pathname);
+    a.setAttribute('href', from.pathname + from.search);
     a.lastChild.nodeValue = ' ' + name;
 
     /* Going back through the history, not to a fresh copy of that page, is

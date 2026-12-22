@@ -100,6 +100,7 @@
   <script src="{{ site.baseurl }}/assets/js/site.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
   {% if page.layout == "home" %}<script src="{{ site.baseurl }}/assets/js/home.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
   {% elsif page.url == "/news/" %}<script src="{{ site.baseurl }}/assets/js/news-page.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
+  {% elsif page.url == "/publications/" %}<script src="{{ site.baseurl }}/assets/js/pubs-page.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
   {% endif %}{% if wall %}<script src="{{ site.baseurl }}/assets/js/bg.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
   {% endif %}<script src="{{ site.baseurl }}/assets/js/glass.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
   {% capture start_js %}{% include js/start.js %}{% endcapture %}

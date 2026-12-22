@@ -10,7 +10,23 @@ redirect_from:
 
 Research publications for fans of Machine Learning and Human-Computer Interaction.
 
-{% assign pubsByYear = site.categories.papers | sort: 'path' | reverse | group_by: 'year' %}
+{% assign papers = site.categories.papers | sort: 'path' | reverse %}
+{% assign pubsByYear = papers | group_by: 'year' %}
+{% comment %}
+  Which papers are shown: those of one kind, those with the site's author as
+  their first, or both (assets/js/pubs-page.js). Without scripts the whole
+  list is there and these are not.
+{% endcomment %}
+{% assign firsts = 0 %}{% for pub in papers %}{% if pub.authors.first == "Tommaso Calò" %}{% assign firsts = firsts | plus: 1 %}{% endif %}{% endfor %}
+{% assign kinds = "journal:Journal,conference:Conference,extended-abstract:Extended abstract,workshop:Workshop" | split: "," %}
+<div class="pub-filters l-page" role="group" aria-label="Show">
+	<button type="button" class="pub-filters__chip" data-kind="" aria-pressed="true">All <span>{{ papers | size }}</span></button>
+	{% for entry in kinds %}{% assign kind = entry | split: ":" %}{% assign of_kind = papers | where: "type", kind[0] %}{% if of_kind.size > 0 %}
+	<button type="button" class="pub-filters__chip" data-kind="{{ kind[0] }}" aria-pressed="false">{{ kind[1] }} <span>{{ of_kind | size }}</span></button>
+	{% endif %}{% endfor %}
+	<button type="button" class="pub-filters__chip pub-filters__chip--own" data-own aria-pressed="false">First author <span>{{ firsts }}</span></button>
+	<span class="visually-hidden" role="status"></span>
+</div>
 {% assign row = 0 %}
 <div class="pubs l-page">
 {% for y in pubsByYear %}
@@ -28,19 +44,19 @@ Research publications for fans of Machine Learning and Human-Computer Interactio
 <section class="pub-year" aria-labelledby="pubs-theses">
 	<h2 class="pub-year__head" id="pubs-theses">Theses</h2>
 	<ol class="pub-list">
-		<li class="pub">
+		<li class="pub" data-kind="thesis" data-own>
 			<div class="pub__thumb" aria-hidden="true"></div>
 			<div class="pub__body">
-				<p class="pub__meta">Ph.D. dissertation <span aria-hidden="true">&middot;</span> 2025</p>
+				<p class="pub__meta"><span class="pub__where">Ph.D. dissertation</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">2025</span></p>
 				<h3 class="pub__title"><a href="{{ site.baseurl }}/phd-thesis.pdf">From Human Representations to AI Realization: Algorithms and Tools for Creating and Refining Interactive Systems</a></h3>
 				<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
 				<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/phd-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
 			</div>
 		</li>
-		<li class="pub">
+		<li class="pub" data-kind="thesis" data-own>
 			<div class="pub__thumb" aria-hidden="true"></div>
 			<div class="pub__body">
-				<p class="pub__meta">Master thesis <span aria-hidden="true">&middot;</span> 2021</p>
+				<p class="pub__meta"><span class="pub__where">Master thesis</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">2021</span></p>
 				<h3 class="pub__title"><a href="{{ site.baseurl }}/projects/finsum/">Financial Time Series Summarization</a></h3>
 				<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
 				<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/papers/tommaso-calo-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>

@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var row = document.querySelector('.cover-wrapper-3-col');
+  var row = document.querySelector('.cover-grid');
   var pager = document.querySelector('.cover-pager .pager');
   if (!row || !pager) return;
 

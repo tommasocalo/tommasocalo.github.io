@@ -1,80 +1,22 @@
-.cover-wrapper {
+// The featured papers of the home page. The latest is across the page with its
+// figure large; the others are four to a row, a figure and a title each. On a
+// phone all of them are cards of one kind, in a row that is swiped. (A card's
+// surface, its border and its corners are the glass's, in _glass.scss.)
+.cover-grid {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.cover-wrapper-3-col {
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
 .cover {
-  height: 405px;
-  text-align: left;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  // Its surface, its border and its corners are the glass's (_glass.scss).
+  min-width: 0;
+  text-align: left;
 }
 
 .cover:hover {
   text-decoration: none;
-}
-
-.cover-inner {
-  padding: 0.5rem 1rem 1rem 1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex-grow: 1;
-}
-
-.cover-title {
-  font-size: var(--fs-600);
-  font-weight: 600;
-  color: $title-color;
-  line-height: 1.3;
-}
-
-.cover-title a {
-  color: $title-color;
-}
-
-.cover-top a:hover{
-  text-decoration: none !important;
-}
-
-.cover-subtitle {
-  font-size: var(--fs-300);
-  color: $black-60;
-  padding-top: 0.35rem;
-  padding-bottom: 0.35rem;
-  line-height: 1.35;
-  font-weight: 400;
-}
-
-.cover-footer-wrapper {
-  display: flex;
-  justify-content: space-between; 
-}
-
-.cover-venue, .cover-links {
-  font-size: var(--fs-200);
-}
-
-.cover-award {
-  color: $gold;
-  font-size: var(--fs-200);
-  font-weight: 600;
-  padding-bottom: 0.5rem;
-}
-
-.cover-venue {
-  padding-bottom: 0.5rem;
-}
-
-.cover-venue {
-  font-weight: 500;
-  color: $black-60;
 }
 
 .cover-image {
@@ -95,11 +37,153 @@
   display: block;
   // A mat, not a surface: paper figures need light behind them in both themes.
   background-color: var(--surface-media);
-  // Every thumbnail is cut to 2:1. Reserving that box before the lazy image
+  // Every picture is cut to 2:1. Reserving that box before the lazy image
   // arrives keeps a phone page from growing by one image height per card
   // while it is being read.
   aspect-ratio: 2 / 1;
   object-fit: cover;
+}
+
+.cover-inner {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.cover-title {
+  font-weight: 600;
+  color: $title-color;
+  text-wrap: pretty;
+}
+
+.cover-title a {
+  color: $title-color;
+}
+
+.cover-top a:hover {
+  text-decoration: none !important;
+}
+
+.cover-subtitle {
+  font-weight: 400;
+  color: $black-60;
+}
+
+.cover-venue, .cover-links {
+  font-size: var(--fs-200);
+}
+
+.cover-venue {
+  font-weight: 500;
+  color: $black-60;
+}
+
+.cover-award {
+  color: $gold;
+  font-size: var(--fs-200);
+  font-weight: 600;
+}
+
+// From a tablet up: a small card has its figure, its title and where it came
+// out. What it says of itself and its links are on the paper's page.
+@media screen and (min-width: 600px) {
+  .cover-inner {
+    padding: 0.25rem 0.85rem 0.8rem;
+  }
+
+  .cover-title {
+    font-size: var(--fs-350);
+    line-height: 1.35;
+  }
+
+  .cover-venue, .cover-award {
+    padding-top: 0.35rem;
+  }
+
+  .cover:not(.cover--lead) .cover-subtitle,
+  .cover:not(.cover--lead) .cover-footer-wrapper {
+    display: none;
+  }
+
+  // The latest: where it came out over the title, then what it is about and
+  // its links.
+  .cover--lead {
+    grid-column-start: 1;
+    grid-column-end: -1;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .cover--lead .cover-image {
+    flex: 0 0 57%;
+    padding: 0.75rem;
+  }
+
+  .cover--lead .cover-image > a {
+    border-radius: 9px;
+  }
+
+  .cover--lead .cover-inner {
+    padding: 1.4rem 1.75rem 1.4rem 1rem;
+  }
+
+  .cover--lead .cover-top {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cover--lead .cover-venue {
+    order: -1;
+    padding: 0 0 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  .cover--lead .cover-title {
+    font-size: 1.75rem;
+    line-height: 1.18;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+
+  .cover--lead .cover-subtitle {
+    padding-top: 0.7rem;
+    font-size: var(--fs-400);
+    line-height: 1.5;
+  }
+
+  .cover--lead .cover-footer-wrapper {
+    padding-top: 1.1rem;
+  }
+}
+
+@media screen and (min-width: 600px) and (max-width: 999px) {
+  .cover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cover--lead .cover-title {
+    font-size: var(--fs-600);
+  }
+}
+
+// Beside the figure there is no room for a title under this width: it goes
+// under it.
+@media screen and (min-width: 600px) and (max-width: 767px) {
+  .cover--lead {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cover--lead .cover-image {
+    flex: none;
+  }
+
+  .cover--lead .cover-inner {
+    padding: 0.5rem 1.25rem 1.25rem;
+  }
 }
 
 .cover-links > .pub-misc {
@@ -133,13 +217,16 @@
   white-space: nowrap;
 }
 
-// The last cell of the grid leads to the full list. It takes whatever room
-// the cards left in the final row: one cell, the rest of the row, or a bar
-// of its own when the cards filled the row.
+// After the papers, the way to the full list: a bar across the page.
 .cover--more {
-  justify-content: center;
+  grid-column-start: 1;
+  grid-column-end: -1;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.35rem;
-  padding: 1.25rem;
+  min-height: 4rem;
+  padding: 0.9rem 1.25rem;
   color: var(--text);
 }
 
@@ -173,48 +260,6 @@
   transform: translateX(4px);
 }
 
-@mixin cover-more-bar {
-  grid-column-start: 1;
-  grid-column-end: -1;
-  height: auto;
-  min-height: 4.5rem;
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.25rem;
-}
-
-@media screen and (min-width: 1000px) {
-  .cover--more:nth-child(3n + 1) { @include cover-more-bar; }
-  .cover--more:nth-child(3n + 2) { grid-column: span 2; }
-}
-
-@media screen and (max-width: $homepage-pre-mobile) {
-  .cover-wrapper {
-    grid-column: page;
-    justify-content: left;
-  }
-
-  .cover {
-    margin-left: 0rem;
-    width: auto;
-  }
-}
-
-// Three columns need about 300px each to hold a title; below that the grid
-// drops to two, and to one on a phone.
-@media screen and (max-width: 999px) {
-  .cover-wrapper-3-col {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .cover {
-    height: auto;
-  }
-
-  .cover--more:nth-child(2n + 1) { @include cover-more-bar; }
-}
-
 // The row's arrows (the pager, _pager.scss). They are for the phone's row,
 // further down, and are not there at any other width.
 .cover-pager {
@@ -226,7 +271,7 @@
 // runs to the screen edges; its padding brings the first card back onto the
 // page margin and leaves room for the shadows.
 @media screen and (max-width: 599px) {
-  .cover-wrapper-3-col {
+  .cover-grid {
     display: flex;
     gap: 0.75rem;
     margin: 0 -1rem;
@@ -239,17 +284,37 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .cover-wrapper-3-col::-webkit-scrollbar {
+  .cover-grid::-webkit-scrollbar {
     display: none;
   }
 
-  .cover-wrapper-3-col > .cover {
+  .cover-grid > .cover {
     flex: 0 0 84%;
     scroll-snap-align: start;
   }
 
+  .cover-inner {
+    justify-content: space-between;
+    padding: 0.5rem 1rem 1rem;
+  }
+
+  .cover-title {
+    font-size: var(--fs-600);
+    line-height: 1.3;
+  }
+
+  .cover-subtitle {
+    padding: 0.35rem 0;
+    font-size: var(--fs-300);
+    line-height: 1.35;
+  }
+
+  .cover-venue, .cover-award {
+    padding-bottom: 0.5rem;
+  }
+
   // The last stop of the row: the way to the full list, as tall as the cards.
-  .cover-wrapper-3-col > .cover--more {
+  .cover-grid > .cover--more {
     flex-basis: 62%;
     flex-direction: column;
     align-items: flex-start;

@@ -1,6 +1,95 @@
-// Publications list. The thumbnail sits in the left gutter, so every title
-// starts on the same edge as the page title. The news page keeps its dates in
-// that gutter the same way.
+// The list of publications. Every title starts on the same edge as the page's
+// own, and what stands beside it is in the left gutter, as the dates are on
+// the News page. On a wide window that is the year, and a paper is two lines
+// ("The wide list", at the end); on a narrower one it is the paper's figure.
+// Over the list, the chips that say which of the papers are shown
+// (assets/js/pubs-page.js).
+
+// --- the chips -----------------------------------------------------------------
+// As the News page's years, a step larger: these are pressed.
+.pub-filters {
+	display: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem;
+	margin-top: 0.75rem;
+	// The first chip's word stands on the edge the titles have.
+	padding-left: calc(10rem - 0.75rem - 1px);
+}
+
+.js .pub-filters {
+	display: flex;
+}
+
+.pub-filters__chip {
+	padding: 0.32rem 0.75rem;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	background: transparent;
+	font: inherit;
+	font-size: var(--fs-300);
+	font-weight: 600;
+	color: var(--text-subtle);
+	white-space: nowrap;
+	cursor: pointer;
+	transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.pub-filters__chip span {
+	margin-left: 0.2rem;
+	font-size: var(--fs-200);
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-subtle);
+}
+
+.pub-filters__chip:hover {
+	color: var(--text-strong);
+	border-color: var(--border);
+}
+
+.pub-filters__chip[aria-pressed="true"] {
+	color: var(--text-strong);
+	background: var(--surface-raised-hover);
+	border-color: var(--border);
+}
+
+.pub-filters__chip[aria-pressed="true"] span {
+	color: var(--text-muted);
+}
+
+// Not one of the kinds: it goes with any of them.
+.pub-filters__chip--own {
+	margin-left: 0.6rem;
+	border: 1px dashed var(--border-strong);
+}
+
+.pub-filters__chip--own[aria-pressed="true"] {
+	color: var(--accent-soft-text);
+	background: var(--accent-soft);
+	border: 1px solid transparent;
+}
+
+.pub-filters__chip--own[aria-pressed="true"] span {
+	color: inherit;
+}
+
+.pub[hidden],
+.pub-year[hidden] {
+	display: none;
+}
+
+@media (hover: none) {
+	.pub-filters__chip:hover:not([aria-pressed="true"]) {
+		color: var(--text-subtle);
+	}
+
+	.pub-filters__chip:not(.pub-filters__chip--own):not([aria-pressed="true"]):hover {
+		border-color: transparent;
+	}
+}
+
+// --- the list ------------------------------------------------------------------
 .pubs {
 	// Two grid columns and the gap between them: the width of the gutter.
 	--pub-thumb: 8.5rem;
@@ -127,6 +216,17 @@
 	.pubs {
 		--pub-thumb: calc((100vw - 19.5rem) / 6 + 1.5rem);
 	}
+
+	.pub-filters {
+		padding-left: calc((100vw - 19.5rem) / 6 + 3rem - 0.75rem - 1px);
+	}
+}
+
+// Where it may come to stand on a line of its own.
+@media screen and (max-width: 983px) {
+	.pub-filters__chip--own {
+		margin-left: 0;
+	}
 }
 
 // On a phone a thumbnail small enough to fit beside the text would show
@@ -144,9 +244,174 @@
 		padding-left: 0;
 	}
 
+	.pub-filters {
+		padding-left: 0;
+		margin-left: -0.6rem;
+	}
+
 	.pub__award {
 		display: block;
 		margin: 0.1rem 0 0;
 		white-space: normal;
 	}
+}
+
+// --- the wide list -------------------------------------------------------------
+// Two lines a paper between two rules: its title and its authors, then where it
+// came out and its links in columns of their own. The year is in the gutter
+// and stays in view while its papers are read. A paper's figure shows there
+// too, beside the paper under the pointer.
+@media screen and (min-width: 984px) {
+	.pub-year {
+		display: grid;
+		grid-template-columns: var(--pub-thumb) minmax(0, 1fr);
+		column-gap: var(--pub-gap);
+		margin-top: 0;
+		padding-top: 1.6rem;
+	}
+
+	.pub-year__head {
+		display: block;
+		position: sticky;
+		top: 4.6rem;
+		align-self: start;
+		margin: 0;
+		padding: 0.72rem 0 0;
+		text-align: right;
+	}
+
+	.pub-year__n {
+		display: block;
+		margin-top: 0.1rem;
+	}
+
+	.pub-list {
+		border-bottom: 1px solid var(--border);
+	}
+
+	.pub {
+		display: block;
+		position: relative;
+		padding: 0;
+		border-top: 1px solid var(--border);
+	}
+
+	.pub__body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 8.5rem 7.8rem;
+		// What is tall beside them (an award, a third link) makes room under the
+		// authors, not between them and the title.
+		grid-template-rows: auto 1fr;
+		column-gap: 1rem;
+		align-items: baseline;
+		padding: 0.72rem 0 0.78rem;
+	}
+
+	.pub__title {
+		grid-column: 1;
+		grid-row: 1;
+		line-height: 1.35;
+	}
+
+	.pub__authors {
+		grid-column: 1;
+		grid-row: 2;
+		align-self: start;
+		margin-top: 0.12rem;
+	}
+
+	.pub__meta {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		align-self: start;
+		margin: 0;
+		padding-top: 0.24rem;
+		line-height: 1.5;
+	}
+
+	.pub__where,
+	.pub__kind {
+		display: block;
+	}
+
+	.pub__kind {
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	.pub__dot {
+		display: none;
+	}
+
+	.pub__award {
+		display: block;
+		margin: 0.1rem 0 0;
+		font-size: var(--fs-100);
+		white-space: normal;
+	}
+
+	// The venue in full is on the paper's page. A thesis has none, and no
+	// authors either: where it was written stands in their place.
+	.pub__venue {
+		display: none;
+	}
+
+	.pub[data-kind="thesis"] .pub__venue {
+		display: block;
+		grid-column: 1;
+		grid-row: 2;
+		align-self: start;
+		margin-top: 0.12rem;
+		font-style: normal;
+		color: var(--text-muted);
+	}
+
+	.pub .cover-links {
+		grid-column: 3;
+		grid-row: 1 / span 2;
+		align-self: start;
+		margin: 0.05rem 0 0;
+	}
+
+	.pub .cover-links > .pub-misc {
+		justify-content: flex-end;
+	}
+
+	.pub__thumb {
+		position: absolute;
+		top: 0.5rem;
+		right: calc(100% + var(--pub-gap));
+		z-index: 2;
+		width: var(--pub-thumb);
+		margin: 0;
+		opacity: 0;
+		transform: translateX(6px);
+		pointer-events: none;
+		transition: opacity 0.18s ease, transform 0.22s var(--ease);
+	}
+
+	.pub:hover a.pub__thumb,
+	.pub:focus-within a.pub__thumb {
+		opacity: 1;
+		transform: none;
+	}
+
+	.pub:hover .pub__thumb img {
+		transform: none;
+	}
+
+	.pub:hover .pub__title a {
+		color: var(--accent);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pub__thumb {
+		transition: none;
+	}
+}
+
+@media print {
+	.js .pub-filters { display: none; }
 }
