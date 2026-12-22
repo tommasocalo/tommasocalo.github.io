@@ -13,6 +13,11 @@
 	display: none;
 	align-items: center;
 	gap: 0.35rem;
+	// Between its buttons too, nothing is selected by a finger that stays, nor
+	// marked by the browser as tapped (_base.scss has the same for a button).
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
 }
 
 @media screen {
@@ -60,7 +65,9 @@
 .pager__chev--right { transform: rotate(-45deg) translate(-2px, -2px); }
 .pager__chev--left  { transform: rotate(135deg) translate(-2px, -2px); }
 
-.pager__btn:active { color: var(--accent); }
+// Pressed, an arrow gives a little and its ink is stronger. No colour: blue is
+// a link's, and what a press does is seen in what it winds.
+.pager__btn:active { color: var(--text-strong); }
 .pager__btn:active .pager__chev--down  { transform: rotate(45deg) translate(-2px, -2px) scale(0.85); }
 .pager__btn:active .pager__chev--up    { transform: rotate(-135deg) translate(-2px, -2px) scale(0.85); }
 .pager__btn:active .pager__chev--right { transform: rotate(-45deg) translate(-2px, -2px) scale(0.85); }

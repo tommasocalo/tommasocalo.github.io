@@ -7,13 +7,16 @@
 //    white on white cannot be seen.
 //  * It is nearly clear. A 1px pencil stroke does not survive frosting, and
 //    glass that cannot be seen through is a panel.
-//  * Its rim catches the light. ::before is a ring over the border, bright
-//    where the rim faces the light and shaded where it faces away. --lit-tl,
-//    --lit-tr, --lit-bl and --lit-br are how much of the light reaches the
-//    rim from each corner. The light is above and to the left, and a little
-//    of it comes out through the glass on the far side; under a pointer it
-//    is where the pointer is (assets/js/glass.js, which works out the same
-//    four numbers for a piece at rest).
+//  * Its rim catches the light. The border is the shaded rim, and ::before is
+//    a second border over it, white, as bright on each side as the light that
+//    its two corners catch. --lit-tl, --lit-tr, --lit-bl and --lit-br are how
+//    much of the light reaches the rim from each corner. The light is above
+//    and to the left, and a little of it comes out through the glass on the
+//    far side; under a pointer it is where the pointer is
+//    (assets/js/glass.js, which works out the same four numbers for a piece
+//    at rest). It is not a gradient cut down to a ring by a mask: were a
+//    browser to paint that without the mask, the whole piece would be under
+//    a grey veil.
 //  * What is behind it bends at the rim. --lens is that bending: glass.js
 //    sets it where the browser can draw it, and elsewhere it is a trace of
 //    blur.
@@ -33,7 +36,7 @@
 	--lit-tr: 0.26;
 	--lit-bl: 0.08;
 	--lit-br: 0.29;
-	border: 1px solid transparent;
+	border: 1px solid var(--glass-rim);
 	box-shadow: var(--glass-bezel), var(--glass-drop);
 }
 
@@ -99,22 +102,14 @@
 	right: -1px;
 	bottom: -1px;
 	left: -1px;
-	padding: 1px;
+	border: 1px solid;
+	// Each side has the light of the corners at its two ends.
+	border-top-color: rgba(255, 255, 255, calc((var(--lit-tl) + var(--lit-tr)) * 0.5 * var(--glass-glint)));
+	border-right-color: rgba(255, 255, 255, calc((var(--lit-tr) + var(--lit-br)) * 0.5 * var(--glass-glint)));
+	border-bottom-color: rgba(255, 255, 255, calc((var(--lit-bl) + var(--lit-br)) * 0.5 * var(--glass-glint)));
+	border-left-color: rgba(255, 255, 255, calc((var(--lit-tl) + var(--lit-bl)) * 0.5 * var(--glass-glint)));
 	border-radius: inherit;
 	pointer-events: none;
-	// A corner's light fades along the two sides that leave it, and is gone
-	// at the corners next to it.
-	background:
-		linear-gradient(to bottom right, rgba(255, 255, 255, calc(var(--lit-tl) * var(--glass-glint))), rgba(255, 255, 255, 0) 50%),
-		linear-gradient(to bottom left, rgba(255, 255, 255, calc(var(--lit-tr) * var(--glass-glint))), rgba(255, 255, 255, 0) 50%),
-		linear-gradient(to top right, rgba(255, 255, 255, calc(var(--lit-bl) * var(--glass-glint))), rgba(255, 255, 255, 0) 50%),
-		linear-gradient(to top left, rgba(255, 255, 255, calc(var(--lit-br) * var(--glass-glint))), rgba(255, 255, 255, 0) 50%),
-		var(--glass-rim);
-	// Only the ring: the box less what is inside its padding.
-	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-	-webkit-mask-composite: xor;
-	mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-	mask-composite: exclude;
 }
 
 .cover::before,
@@ -147,7 +142,7 @@
 		--lit-bl: 0.08;
 		--lit-br: 0.29;
 		position: relative;
-		border: 1px solid transparent;
+		border: 1px solid var(--glass-rim);
 		background-color: var(--glass-pill);
 		box-shadow: var(--glass-bezel), var(--glass-drop);
 	}

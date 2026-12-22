@@ -43,6 +43,14 @@ main {
 // glitch. Keyboard focus stays fully visible below.
 a, button { -webkit-tap-highlight-color: transparent; }
 
+// What a button says is not text to be selected. A finger that stays on one a
+// moment longer, or presses it several times, had iOS select the button and
+// what is around it, in blue, and the press was lost.
+button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 // Visible keyboard focus. Pointer users never see it; keyboard users need it.
 // No border-radius here: the outline already follows the element's own radius,
 // and setting one squares off anything round (the theme toggle, avatars).

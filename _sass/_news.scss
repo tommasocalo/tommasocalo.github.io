@@ -533,6 +533,13 @@
 @media screen and (max-width: 599px) {
     .news-carousel {
         touch-action: pan-y pinch-zoom;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    // A headline that the finger happens to be on is not being pressed.
+    .news-carousel.is-held .news-timeline__title a:active {
+        background-image: none;
+        box-shadow: none;
     }
 
     .js .news--home .news-timeline__item {
