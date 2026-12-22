@@ -3,12 +3,24 @@
   back to is put back where it was left, here: all of it has been read, and
   none of it has been shown yet. A browser does this itself, but some only
   after the first frame, and the page is then seen at its top for a moment
-  before it jumps. Where the page was is kept by the script in
-  _includes/head.html.
+  before it jumps.
+
+  The pictures that were on screen there have been asked for by the first
+  script (_includes/js/start.js, which also keeps where the page was). They
+  take the place of those of the page that are not there yet: Safari has
+  these ready a frame late, or later still if they are loading="lazy", and
+  would show the page without them first.
 {% endcomment %}
 <script>
 (function () {
-  var y = window.__left ? window.__left() : 0;
-  if (y > 0 && Math.abs(window.pageYOffset - y) > 1) window.scrollTo(0, y);
+  var left = window.__left, images = document.images;
+  if (!left) return;
+  if (left.y > 0 && Math.abs(window.pageYOffset - left.y) > 1) window.scrollTo(0, left.y);
+  left.pictures.forEach(function (seen) {
+    var img = images[seen.at], ready = seen.img;
+    if (!img || img.complete || !(ready.complete || img.loading === 'lazy') || img.getAttribute('src') !== ready.getAttribute('src')) return;
+    [].forEach.call(img.attributes, function (a) { if (a.name !== 'src' && a.name !== 'loading') ready.setAttribute(a.name, a.value); });
+    img.parentNode.replaceChild(ready, img);
+  });
 })();
 </script>

@@ -1,18 +1,17 @@
 {% comment %}
-  News timeline — v2.
+  The list of news.
 
   Parameters
     limit    integer   how many entries to render          (default: all)
     variant  string    "full" | "home"                     (default: "full")
                        "home" is the deck of the home page: one entry at a
                        time on a pile of panes (_sass/_news.scss, "Homepage
-                       variant"; assets/js/news-carousel.js), with a rail of
+                       variant"; _includes/js/news-carousel.js), with a rail of
                        their dates beside it on a wide screen. The rail has
                        a row for each entry in the height of the pile: with
                        many more than a dozen its dates would touch
     years    boolean   group into year chapters + index    (default: true when variant=full)
     body     string    "summary" | "full"                  (default: "summary")
-    motion   string    "off" | "snap" | "friction"         (default: site.news_motion, else "off")
 
   Front matter it reads, all optional, all with a sane fallback so that not one
   existing post in _posts/news/ needs editing:
@@ -25,57 +24,40 @@
     image:     thumbnail in the entry   -> omitted if absent
     image_width: / image_height:        -> its pixel size, so the entry keeps
                                            its height while the image loads
-    project: / projects: / pdf: / pdfs: -> unchanged from v1
-    links:     [{label,url,icon}]       -> new, for anything else
+    project: / projects: / pdf: / pdfs: -> links to the paper's page and PDF
+    links:     [{label,url,icon}]       -> for anything else
+
+  The scripts that work the two variants are asked for in _includes/head.html.
 {% endcomment %}
 
 {% assign news_limit   = include.limit   | default: 999 %}
 {% assign news_variant = include.variant | default: "full" %}
 {% assign news_body    = include.body    | default: "summary" %}
-{% comment %}
-  Motion is a homepage affordance only. On /news/ every entry is already
-  present and there are year chapters to jump with, so nothing is intercepted
-  there — the script still runs, but only to reveal entries and drive the year
-  scrollspy.
-{% endcomment %}
-{% comment %}
-  Two scripts read this markup and they must not both claim the wheel:
-  news-motion.js owns `data-motion` (page-level scroll behaviour, /news/ only),
-  news-carousel.js owns `data-carousel` (the homepage window). On the homepage
-  data-motion is therefore always "off", so news-motion.js does nothing but
-  reveal entries.
-{% endcomment %}
-{% assign news_motion = "off" %}
-{% if news_variant == "home" %}
-  {% assign news_carousel = include.motion | default: site.news_motion | default: "off" %}
-{% else %}
-  {% assign news_carousel = "off" %}
-{% endif %}
 {% if news_variant == "home" %}{% assign use_years = false %}{% else %}{% assign use_years = true %}{% endif %}
 {% if include.years == false %}{% assign use_years = false %}{% endif %}
 
-{% assign sortedNews = site.categories.news | sort: 'date' | reverse %}
+{% comment %}
+  Newest first, which is the order Jekyll keeps a category in: by date, and
+  posts of the same day by file name. Sorted again here by date alone, those
+  came out in one order on this machine and in another on the site's host.
+{% endcomment %}
+{% assign sortedNews = site.categories.news %}
 {% assign newest_id = sortedNews.first.id %}
 {% assign shown = sortedNews | slice: 0, news_limit %}
 {% assign shown_count = shown | size %}
 
-<div class="news{% if news_variant == 'home' %} news--home{% endif %} l-page"
-     data-motion="{{ news_motion }}"
-     data-carousel="{{ news_carousel }}"
-     data-count="{{ shown | size }}">
+<div class="news{% if news_variant == 'home' %} news--home{% endif %} l-page">
 
   {% if use_years %}
     {% assign byYear = shown | group_by_exp: "n", "n.date | date: '%Y'" %}
     {% if byYear.size > 1 %}
     <nav class="news-years" aria-label="Jump to year">
       {% for y in byYear %}
-      <a class="news-years__chip" href="#news-{{ y.name }}" aria-current="false">{{ y.name }}<span class="news-years__n">{{ y.items | size }}</span></a>
+      <a class="news-years__chip" href="#news-{{ y.name }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}">{{ y.name }}<span class="news-years__n">{{ y.items | size }}</span></a>
       {% endfor %}
     </nav>
     {% endif %}
   {% endif %}
-
-  <div class="news-snap-edge" aria-hidden="true"></div>
 
   {% comment %}
     The deck is laid out as a deck from the first frame, before its script
@@ -84,12 +66,11 @@
     nothing moves when it arrives. Without scripts (no .js on <html>) the
     stylesheet shows the latest entry alone.
   {% endcomment %}
-  {% if news_variant == "home" %}<div class="news-carousel{% unless news_carousel == 'off' %} is-deck{% endunless %}">{% endif %}
+  {% if news_variant == "home" %}<div class="news-carousel is-deck">{% endif %}
   <div class="news-timeline-wrapper{% if news_variant == 'home' %} news-timeline-wrapper--home{% endif %}">
     {% unless news_variant == "home" %}
     <div class="news-spine" aria-hidden="true">
       <div class="news-spine__prog"></div>
-      <div class="news-spine__pull"></div>
     </div>
     {% endunless %}
 
@@ -109,19 +90,19 @@
       {% endfor %}
     {% else %}
       <ol class="news-timeline">
-        {% for news in shown limit: news_limit %}
-          {% if news_variant == "home" and news_carousel != "off" %}{% assign pile = forloop.index0 %}{% else %}{% assign pile = nil %}{% endif %}
+        {% for news in shown %}
+          {% if news_variant == "home" %}{% assign pile = forloop.index0 %}{% else %}{% assign pile = nil %}{% endif %}
           {% include news-entry.html news=news newest_id=newest_id news_body=news_body date_format="%b %-d, %Y" pile=pile %}
         {% endfor %}
       </ol>
     {% endif %}
   </div>
-  {% if news_variant == "home" and news_carousel != "off" and shown_count > 1 %}
+  {% if news_variant == "home" and shown_count > 1 %}
   {% comment %}
     The rail: on a wide screen, a timeline down the gutter beside the pile,
     with the date of every entry of the deck and a mark on the one being read
     (_sass/_news.scss, "The rail"). A date brings its entry to the top
-    (assets/js/news-carousel.js). It is written out here as the deck is when
+    (_includes/js/news-carousel.js). It is written out here as the deck is when
     the page arrives, on its first entry, so that it is there from the first
     frame: --n is how many entries there are, and the stylesheet puts the
     mark on the first one until the script says otherwise.
@@ -131,7 +112,7 @@
   {% endcomment %}
   <div class="news-rail" role="group" aria-label="Latest news, by date" style="--n: {{ shown_count }}">
     {% assign rail_year = "" %}
-    {% for news in shown limit: news_limit %}
+    {% for news in shown %}
     {% include news-kind.html news=news %}
     {% assign rail_y = news.date | date: "%Y" %}
     {% assign rail_title = news.headline | default: news.title | strip_html | strip_newlines | strip | escape_once %}
@@ -149,8 +130,6 @@
   {% endif %}
   {% if news_variant == "home" %}</div>{% endif %}
 
-  <div class="news-snap-edge" aria-hidden="true"></div>
-
   {% if news_variant == "home" %}
   {% comment %}
     The deck's arrows and its place ("3 of 12"), as the deck is when the page
@@ -160,7 +139,7 @@
     place is left for a screen reader to be told of each change.
   {% endcomment %}
   <div class="news-foot">
-    {% if news_carousel != "off" and shown_count > 1 %}
+    {% if shown_count > 1 %}
     <div class="pager">
       <span class="pager__pos" aria-live="polite">1 of {{ shown_count }}</span>
       {% comment %} CSS-drawn chevrons, not SVG: iOS Safari's repaint bug kept
@@ -179,6 +158,3 @@
   </div>
   {% endif %}
 </div>
-
-<script src="{{ site.baseurl }}/assets/js/news-motion.js?v={{ site.time | date: '%s' }}" defer></script>
-{% if news_variant == "home" %}<script src="{{ site.baseurl }}/assets/js/news-carousel.js?v={{ site.time | date: '%s' }}" defer></script>{% endif %}

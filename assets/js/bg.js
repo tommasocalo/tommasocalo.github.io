@@ -1,34 +1,25 @@
-/* Ambient background. One piece ships: SKETCH — pencil wireframes that
- * resolve into UI where the pointer passes, with the fluid-glass optics for
- * the cards layered in. The exploration alternatives (isobars, marginalia,
- * streamlines) were removed once the choice settled; they live in git
- * history, reachable with `git log -- assets/js/bg.js`.
+---
+layout: script
+---
+/* The wall: what is behind the page.
+ *
+ * A wall of pencil wireframes is pinned across the window and drifts a little
+ * as the page scrolls. Now and then one of them resolves: its wobbly pencil
+ * boxes ease into crisp components (a bar, inputs with a caret, a chart,
+ * toggles, buttons), each part arriving in reading order, stays a while and
+ * relaxes back into a sketch. Behind the column of text the wall is fainter,
+ * except under a pane of glass, whose own veil is what protects the text.
+ * Under a pointer a pane is also a lens: what is behind it moves as if the
+ * glass were liquid (FLOWMAP, further down).
+ *
+ * What it costs. The pencil's wobble is seeded, not animated, so the wall at
+ * rest is a still picture. A picture is drawn only when something in it has
+ * changed. The mockups go on resolving for as long as there is somebody
+ * there: LIFE seconds after the last sign of the visitor (a move of the
+ * pointer, a scroll, a key) no more of them start, those under way finish,
+ * and nothing runs until the next sign.
  */
-var ART = (document.getElementById('bg') || {}).dataset
-        ? (document.getElementById('bg').dataset.art || 'sketch') : 'sketch';
-
-/* =====================================================================
- * 4 — SKETCH.  Language: the owner's own research.
- *
- * A wall of pencil wireframes is pinned across the viewport. Where the
- * pointer passes, the nearest mockups RESOLVE — wobbly pencil boxes ease
- * into crisp components: a nav bar, inputs with a blinking caret, a bar
- * chart, toggles, buttons — each part arriving in reading order. Walk
- * away and they relax back into sketch.
- *
- * This is sketch-to-UI, which is literally what he researches. No caption
- * needed. It is local and slightly organic (every mockup has its own seed
- * and cascade), but it REVEALS no ink: the sketches are already there at
- * full extent, only their state changes — and the static column mask still
- * keeps the reading measure quiet.
- *
- * Cost model: the pencil jitter is seeded, not animated, so a settled
- * frame is a still image. The loop runs only while some mockup is easing
- * (or a caret is blinking just after a move) and then STOPS — parked
- * cursor means genuinely zero CPU, not "cheap".
- * ===================================================================== */
 (function () {
-  if (ART !== 'sketch') return;
   var canvas = document.getElementById('bg');
   if (!canvas) return;
   /* Without a fine pointer nothing follows the hand, but the wall still
@@ -44,17 +35,15 @@ var ART = (document.getElementById('bg') || {}).dataset
   var W = 0, H = 0, DPR = 1;
   var frames = [];
   var ptr = { x: -1e4, y: -1e4, on: false };
-  var rafId = 0, lastMove = 0, blinking = false, lastT = 0;
+  var rafId = 0, restTimer = 0, lastMove = 0, blinking = false, lastT = 0;
   /* The wall is a vertically tiling pattern (period P) drawn at a parallax
      fraction of the page scroll — pinned-to-glass read as a sticker, and the
      mockups you resolved scrolled away for good. Wrapping brings them back. */
   var SCROLL_FAC = 0.35, P = 0, STRIDE = 0;
-  /* Spontaneous life: every few seconds one mockup part-resolves on its own
-     and relaxes again, so the wall is generative even with the mouse parked.
-     Woken by a timer, so between events the loop still stops completely. */
+  /* The mockups that are resolving now, and the timer that starts the next. */
   var autos = [], autoTimer = 0;
+  var LIFE = 20, sign = performance.now();
   var INK = [25, 28, 32], ACC = [53, 126, 221];
-  var RADIUS = 300;
 
   var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var mqSlow = window.matchMedia('(update: slow), (update: none)');
@@ -75,7 +64,6 @@ var ART = (document.getElementById('bg') || {}).dataset
   }
   function ink(al) { return 'rgba(' + INK[0] + ',' + INK[1] + ',' + INK[2] + ',' + al + ')'; }
   function acc(al) { return 'rgba(' + ACC[0] + ',' + ACC[1] + ',' + ACC[2] + ',' + al + ')'; }
-  function acc2() { return 'rgb(' + ACC[0] + ',' + ACC[1] + ',' + ACC[2] + ')'; }
 
   /* ---- the mockup templates: each is a small screen with real parts --- */
   var TEMPLATES = [
@@ -116,7 +104,11 @@ var ART = (document.getElementById('bg') || {}).dataset
     }
   ];
 
+  /* The same window gives the same wall. Laid out again at a size that needs
+     no other mockups (a tablet's toolbars coming and going change the height
+     of the window), it keeps what was resolved on it. */
   function buildLayout() {
+    var before = frames;
     frames = [];
     var rnd = mul32(20260731);
     var fw = W < 620 ? 200 : 268;
@@ -139,40 +131,59 @@ var ART = (document.getElementById('bg') || {}).dataset
         id++;
       }
     }
+    if (before.length === frames.length && before[0].x === frames[0].x) {
+      frames.forEach(function (f, i) { f.r = before[i].r; f.t = before[i].t; });
+    } else autos = [];
   }
 
-  /* ---- pencil: rough.js-style strokes, jitter seeded not animated ----- */
-  function pLine(x1, y1, x2, y2, s, jit, over) {
+  /* ---- pencil: strokes like a hand's, their wobble seeded and still -------
+     Each of these adds its lines to a path (pen): the canvas's own, or one
+     that is kept (atRest, below). */
+  function pLine(pen, x1, y1, x2, y2, s, jit, over) {
     var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
     var o1 = over * (0.4 + h1(s) * 0.8), o2 = over * (0.4 + h1(s + 7) * 0.8);
     var sx = x1 - ux * o1, sy = y1 - uy * o1, ex = x2 + ux * o2, ey = y2 + uy * o2;
     var nx = -uy, ny = ux;
     var m1 = h2(s + 1) * jit, m2 = h2(s + 2) * jit;
-    ctx.moveTo(sx + nx * h2(s + 3) * jit * .4, sy + ny * h2(s + 3) * jit * .4);
-    ctx.bezierCurveTo(sx + dx * .33 + nx * m1, sy + dy * .33 + ny * m1,
+    pen.moveTo(sx + nx * h2(s + 3) * jit * .4, sy + ny * h2(s + 3) * jit * .4);
+    pen.bezierCurveTo(sx + dx * .33 + nx * m1, sy + dy * .33 + ny * m1,
       sx + dx * .66 + nx * m2, sy + dy * .66 + ny * m2, ex, ey);
   }
-  function pRect(x, y, w, h, s, jit, over, passes) {
-    ctx.beginPath();
+  function pRect(pen, x, y, w, h, s, jit, over, passes) {
     for (var p = 0; p < passes; p++) {
       var q = s + p * 13.7;
-      pLine(x, y, x + w, y, q, jit, over);
-      pLine(x + w, y, x + w, y + h, q + 1.1, jit, over);
-      pLine(x + w, y + h, x, y + h, q + 2.2, jit, over);
-      pLine(x, y + h, x, y, q + 3.3, jit, over);
+      pLine(pen, x, y, x + w, y, q, jit, over);
+      pLine(pen, x + w, y, x + w, y + h, q + 1.1, jit, over);
+      pLine(pen, x + w, y + h, x, y + h, q + 2.2, jit, over);
+      pLine(pen, x, y + h, x, y, q + 3.3, jit, over);
     }
-    ctx.stroke();
   }
-  function pHatch(x, y, w, h, s, jit, step) {
-    ctx.beginPath();
+  function pHatch(pen, x, y, w, h, s, jit, step) {
     for (var d = -h; d < w; d += step) {
       var x1 = x + d, y1 = y + h, x2 = x + d + h, y2 = y;
       var cx1 = Math.max(x, x1), cx2 = Math.min(x + w, x2);
       if (cx2 <= cx1) continue;
       var t1 = (cx1 - x1) / (x2 - x1), t2 = (cx2 - x1) / (x2 - x1);
-      pLine(cx1, y1 + (y2 - y1) * t1, cx2, y1 + (y2 - y1) * t2, s + d, jit * .6, 1.5);
+      pLine(pen, cx1, y1 + (y2 - y1) * t1, cx2, y1 + (y2 - y1) * t2, s + d, jit * .6, 1.5);
     }
-    ctx.stroke();
+  }
+
+  /* The pencil of one part of a mockup whose corner is at (x0, y0), as much
+     of it as is left when the part has resolved by r: its lines, or its
+     hatching if it is a picture or a chart. */
+  function hatched(p) { return p.k === 'img' || p.k === 'chart'; }
+  function pencil(pen, f, p, x0, y0, r, hatching) {
+    var x = x0 + p.x * f.w, y = y0 + p.y * f.h, w = p.w * f.w, h = p.h * f.h;
+    var s = f.seed + p.x * 31.7 + p.y * 57.3;
+    var jit = (1 - r) * 2.6 + 0.15, over = (1 - r) * 5.0;
+    if (hatching) { pHatch(pen, x + 2, y + 2, w - 4, h - 4, s + 3, jit, 11); return; }
+    if (p.k !== 'text') { pRect(pen, x, y, w, h, s, jit, over, r < 0.5 ? 2 : 1); return; }
+    var n = p.n || 3;
+    for (var i = 0; i < n; i++) {
+      var ly = y + (n === 1 ? h / 2 : h * (i + .5) / n);
+      var lw = w * (i === n - 1 ? 0.55 : (0.82 + h1(s + i) * 0.18));
+      pLine(pen, x, ly, x + lw, ly, s + i * 5.1, jit * .8, over * .5);
+    }
   }
 
   function smoothstep(e0, e1, x) { var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
@@ -181,26 +192,14 @@ var ART = (document.getElementById('bg') || {}).dataset
   function drawPart(f, p, r) {
     var x = f.x + p.x * f.w, y = f.sy + p.y * f.h, w = p.w * f.w, h = p.h * f.h;
     var s = f.seed + p.x * 31.7 + p.y * 57.3;
-    var jit = (1 - r) * 2.6 + 0.15, over = (1 - r) * 5.0;
 
     if (r < 0.985) {
-      ctx.strokeStyle = ink((1 - r) * 0.21);
       ctx.lineWidth = 1;
-      if (p.k === 'text') {
-        var n = p.n || 3;
-        ctx.beginPath();
-        for (var i = 0; i < n; i++) {
-          var ly = y + (n === 1 ? h / 2 : h * (i + .5) / n);
-          var lw = w * (i === n - 1 ? 0.55 : (0.82 + h1(s + i) * 0.18));
-          pLine(x, ly, x + lw, ly, s + i * 5.1, jit * .8, over * .5);
-        }
-        ctx.stroke();
-      } else {
-        pRect(x, y, w, h, s, jit, over, r < 0.5 ? 2 : 1);
-        if (p.k === 'img' || p.k === 'chart') {
-          ctx.strokeStyle = ink((1 - r) * 0.11);
-          pHatch(x + 2, y + 2, w - 4, h - 4, s + 3, jit, 11);
-        }
+      ctx.strokeStyle = ink((1 - r) * 0.21);
+      ctx.beginPath(); pencil(ctx, f, p, f.x, f.sy, r); ctx.stroke();
+      if (hatched(p)) {
+        ctx.strokeStyle = ink((1 - r) * 0.11);
+        ctx.beginPath(); pencil(ctx, f, p, f.x, f.sy, r, true); ctx.stroke();
       }
     }
 
@@ -275,11 +274,31 @@ var ART = (document.getElementById('bg') || {}).dataset
     }
   }
 
+  /* Most mockups are at rest at any time, and at rest a mockup is always the
+     same few hundred strokes: they are worked out once, kept as three paths
+     (its outline, its lines, its hatching) and drawn where the mockup is. */
+  function atRest(f) {
+    if (!f.rest) {
+      var outline = new Path2D(), lines = new Path2D(), hatch = new Path2D();
+      pRect(outline, 0, 0, f.w, f.h, f.seed, 3.2, 7, 1);
+      f.parts.forEach(function (p) {
+        pencil(lines, f, p, 0, 0, 0);
+        if (hatched(p)) pencil(hatch, f, p, 0, 0, 0, true);
+      });
+      f.rest = [[outline, 0.14], [lines, 0.21], [hatch, 0.11]];
+    }
+    ctx.lineWidth = 1;
+    ctx.translate(f.x, f.sy);
+    f.rest.forEach(function (path) { ctx.strokeStyle = ink(path[1]); ctx.stroke(path[0]); });
+    ctx.translate(-f.x, -f.sy);
+  }
+
   function drawFrame(f) {
     var r = f.r;
+    if (r < 0.002) { atRest(f); return; }
     if (r < 0.985) {
       ctx.strokeStyle = ink((1 - r) * 0.14); ctx.lineWidth = 1;
-      pRect(f.x, f.sy, f.w, f.h, f.seed, (1 - r) * 3.0 + 0.2, (1 - r) * 7, 1);
+      ctx.beginPath(); pRect(ctx, f.x, f.sy, f.w, f.h, f.seed, (1 - r) * 3.0 + 0.2, (1 - r) * 7, 1); ctx.stroke();
     }
     if (r > 0.015) {
       ctx.strokeStyle = ink(0.16 * r); ctx.lineWidth = 1;
@@ -301,7 +320,7 @@ var ART = (document.getElementById('bg') || {}).dataset
     try {
       sessionStorage.setItem(KEEP, JSON.stringify({
         w: W, h: H,
-        off: Math.round((wallBase + (window.scrollY || 0) * SCROLL_FAC) % P),
+        off: Math.round((wallBase + (window.scrollY || 0) * SCROLL_FAC) % P * 100) / 100,
         r: frames.map(function (f) { return Math.round(f.r * 100) / 100; }),
         a: autos.map(function (ev) { return [ev.i, Math.round(now - ev.t0), Math.round(ev.dur)]; })
       }));
@@ -327,15 +346,10 @@ var ART = (document.getElementById('bg') || {}).dataset
     }
   }
 
-  /* The wireframes no longer answer the pointer. Each one resolves on its
-     own, on its own schedule — see armAuto(). Hover-driven resolution made
-     the wall feel like a cursor toy; cycling on its own makes it a place
-     where interfaces are being drawn while you happen to be looking. */
-
-  /* Column attenuation, painted into the pixels. Mirrors the retired CSS
-     mask (full ink beyond 560px from centre, 30% across the reading column)
-     but lives IN the scene: the fluid displaces attenuated content instead
-     of sliding underneath a frozen screen-space alpha ramp. */
+  /* The column of text is kept quiet: the wall has all its ink from 560px off
+     the middle of the window outwards, and 30% of it across the column. This
+     is painted into the picture and not laid over it (a mask would stand
+     still on the screen while the lens under a pointer moves the wall). */
   var colGrad = null;
   function buildColGrad() {
     var c = W / 2, inn = 430, out = 560, erase = 1 - 0.30;
@@ -345,11 +359,14 @@ var ART = (document.getElementById('bg') || {}).dataset
   }
 
   function render() {
+    if (!W) return;                     /* a phone turned wide: not laid out yet */
     var began = performance.now();
     layoutPositions();
-    /* Where each pane is, and how much of it is there. */
-    var sig = '', gi, gr, ga;
-    for (gi = 0; gi < glassEls.length; gi++) {
+    /* Where each pane is, and how much of it is there. For a visitor who
+       asked for less motion the wall is one still picture, which the page
+       scrolls over: no pane has a place on it. */
+    var sig = '', gi, gr, ga, panes = reduced() ? 0 : glassEls.length;
+    for (gi = 0; gi < panes; gi++) {
       gr = glassBox[gi] = glassEls[gi].getBoundingClientRect();
       glassOn[gi] = 0;
       if (!gr.width || gr.bottom < 0 || gr.top > H || gr.right < 0 || gr.left > W) continue;
@@ -368,7 +385,7 @@ var ART = (document.getElementById('bg') || {}).dataset
        strength: the pane's own tint is what protects the text there, and
        attenuating underneath as well left the lens with almost nothing to
        bend (measured: alpha 0.61/255 under a card). */
-    snapFresh = flowEnergy > 0.012 && lensWanted() && lensSource();
+    snapFresh = flowEnergy > THRESH && lensWanted() && lensSource();
 
     if (!colGrad) buildColGrad();
     ctx.save();
@@ -379,7 +396,7 @@ var ART = (document.getElementById('bg') || {}).dataset
     ctx.beginPath();
     ctx.rect(0, 0, W, H);
     var partial = [];
-    for (gi = 0; gi < glassEls.length; gi++) {
+    for (gi = 0; gi < panes; gi++) {
       ga = glassOn[gi];
       if (!ga) continue;
       gr = glassBox[gi];
@@ -396,7 +413,7 @@ var ART = (document.getElementById('bg') || {}).dataset
     /* THE GLASS IS A LENS under the pointer: the scene behind the pane the
        pointer is in is drawn again through the field the pointer has left
        (see FLOWMAP). */
-    var lensed = drawGlassLenses();
+    drawGlassLenses();
 
     /* A pane part of the way in or out has that part of the full strength
        under it: the column's quieting is laid over the rest. */
@@ -419,7 +436,6 @@ var ART = (document.getElementById('bg') || {}).dataset
     glassSig = sig;
     drawnAt = performance.now();
     cost += (drawnAt - began - cost) * 0.2;
-    return lensed;
   }
 
   var GLASS_SEL = '.cover, .news--home .news-timeline__item, .footer-links, #everything-else > a, .social-link, .theme-toggle--float';
@@ -490,7 +506,8 @@ var ART = (document.getElementById('bg') || {}).dataset
      Radius is its own constant, independent of the brush. */
   var LENS_R = 220;                   /* px: how wide the dome is             */
   var LENS_MAG = 0.16;                /* peak magnification, 0.16 = +16%      */
-  var fw = 0, fh = 0, fInf = null, fVx = null, fVy = null, fTmp = null, flowEnergy = 0;
+  var THRESH = 0.012;                 /* influence too weak to be seen        */
+  var fw = 0, fh = 0, fInf = null, fVx = null, fVy = null, fTmp = null, fWas = null, flowEnergy = 0;
   /* The lens belongs to the pane the cursor is IN. The field itself is
      global — it is painted wherever the pointer travels, and it has to be,
      because that memory of the gesture is what makes the wake — but a pane
@@ -524,12 +541,16 @@ var ART = (document.getElementById('bg') || {}).dataset
     fVx = new Float32Array(fw * fh);
     fVy = new Float32Array(fw * fh);
     fTmp = new Float32Array(fw * fh);
+    fWas = new Float32Array(fw * fh);
     flowEnergy = 0;
     mSm.x = -1;
   }
 
+  /* One step of the field. Says whether it is still changing: under a pointer
+     that rests it comes to rest too, and without one it dies away. */
   function flowStep() {
-    if (!fInf) return;
+    if (!fInf || (!ptr.on && !flowEnergy)) return false;
+    var was = flowEnergy, most = 0;
     if (mSm.x < 0 && ptr.on) { mSm.x = ptr.x; mSm.y = ptr.y; }
     if (ptr.on) {
       /* Tighter than DeepSeek's 0.10: their field fills the whole viewport,
@@ -556,6 +577,7 @@ var ART = (document.getElementById('bg') || {}).dataset
     var ci = Math.round(mSm.x / FLOW_CELL), cj = Math.round(mSm.y / FLOW_CELL);
     var peak = 0;
 
+    fWas.set(fInf);
     for (var j = 0; j < fh; j++) {
       var rowNear = ptr.on && Math.abs(j - cj) <= reach;
       for (var i = 0; i < fw; i++) {
@@ -580,8 +602,16 @@ var ART = (document.getElementById('bg') || {}).dataset
 
     for (var d = 0; d < DIFFUSE; d++) { relax(fInf); relax(fVx); relax(fVy); }
 
-    for (var m2 = 0; m2 < fInf.length; m2++) if (fInf[m2] > peak) peak = fInf[m2];
+    for (var m2 = 0; m2 < fInf.length; m2++) {
+      if (fInf[m2] > peak) peak = fInf[m2];
+      var step = Math.abs(fInf[m2] - fWas[m2]);
+      if (step > most) most = step;
+    }
     flowEnergy = peak;
+    /* Too weak to bend anything any more: gone, and one more picture is drawn
+       without it. */
+    if (!ptr.on && peak < THRESH) { fInf.fill(0); fVx.fill(0); fVy.fill(0); flowEnergy = 0; return was > 0; }
+    return most > 0.0005 || speed > 0.05;
   }
 
   /* Relaxation. A disturbance in water does not stay where it was put: it
@@ -685,13 +715,16 @@ var ART = (document.getElementById('bg') || {}).dataset
     return true;
   }
 
+  /* Whether a pane is still taking hold of the pointer or letting go of it. */
+  var engaging = false;
+
   function drawGlassLenses() {
-    if (!snapFresh || !lens || flowEnergy < 0.012) return false;
+    engaging = false;
+    if (!snapFresh || !lens || flowEnergy < THRESH) return;
     var gl = lens.gl;
 
     /* The disturbed region. Outside it displacement is zero, so the flat
        scene already IS the right answer. */
-    var THRESH = 0.012;
     var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
     for (var j = 0; j < fh; j++) {
       for (var i = 0; i < fw; i++) {
@@ -702,11 +735,10 @@ var ART = (document.getElementById('bg') || {}).dataset
         }
       }
     }
-    if (maxX < minX) return false;
+    if (maxX < minX) return;
     minX -= FLOW_CELL; minY -= FLOW_CELL; maxX += FLOW_CELL * 2; maxY += FLOW_CELL * 2;
 
     var LAT = 8;                       /* the net's spacing, px              */
-    var any = false;
 
     for (var g = 0; g < glassEls.length; g++) {
       var el = glassEls[g];
@@ -718,6 +750,7 @@ var ART = (document.getElementById('bg') || {}).dataset
                    ptr.x >= rc.left && ptr.x <= rc.right &&
                    ptr.y >= rc.top && ptr.y <= rc.bottom;
       var eng = engage.get(el) || 0;
+      if (Math.abs((inside ? 1 : 0) - eng) > 0.004) engaging = true;
       eng += ((inside ? 1 : 0) - eng) * (inside ? ENGAGE_IN : ENGAGE_OUT);
       if (eng < 0.004) eng = 0;
       engage.set(el, eng);
@@ -826,9 +859,7 @@ var ART = (document.getElementById('bg') || {}).dataset
       ctx.clearRect(ax, ay, bw, bh);
       ctx.drawImage(lens.c, 0, 0, dw, dh, ax, ay, bw, bh);
       ctx.restore();
-      any = true;
     }
-    return any;
   }
 
   /* The wall's own life is drawn thirty times a second: its mockups resolve
@@ -837,76 +868,92 @@ var ART = (document.getElementById('bg') || {}).dataset
      with them: then a picture is drawn with every frame the screen shows, as
      long as drawing one is quick here (cost, the time the last ones took). */
   var lastFrameAt = 0, FRAME_MS = 1000 / 30;
-  var keepUntil = 0, scrolledAt = 0, flowedAt = 0, cost = 0, QUICK = 4;
+  var keepUntil = 0, scrolledAt = 0, flowedAt = 0, flowing = false, cost = 0, QUICK = 4;
+
+  /* A mockup that resolves goes up over the first RISE of its time, stays
+     resolved to HOLD, long enough to read the interface that has just
+     assembled, and comes down over the rest. */
+  var RISE = 0.20, HOLD = 0.62;
+  function resolved(part) {
+    var e = part < RISE ? part / RISE : part < HOLD ? 1 : 1 - (part - HOLD) / (1 - HOLD);
+    return e * e * (3 - 2 * e);
+  }
+
   function tick(now) {
     rafId = 0;
-    var following = (performance.now() - scrolledAt < 120 || now < keepUntil) && cost < QUICK;
-    if (!following && now - lastFrameAt < FRAME_MS) { schedule(); return; }
+    var clock = performance.now();
+    var scrolling = clock - scrolledAt < 120, kept = now < keepUntil;
+    if (!((scrolling || kept) && cost < QUICK) && now - lastFrameAt < FRAME_MS) { schedule(); return; }
     lastFrameAt = now;
-    blinking = (performance.now() - lastMove) < 2500;
+    blinking = clock - lastMove < 2500;
     var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016; lastT = now;
-    layoutPositions();
     /* The field keeps its own time, thirty steps a second, whatever the pace
        of the pictures. */
-    if (now - flowedAt > FRAME_MS - 2) { flowedAt = now; flowStep(); }
+    if (now - flowedAt > FRAME_MS - 2) { flowedAt = now; flowing = flowStep(); }
 
-    /* Autonomous events: a bell of resolution, up and back down. */
-    var autoT = {};
+    /* Whether this picture differs from the last one: only then is it drawn. */
+    var fresh = scrolling || kept || flowing || engaging || glassMoved;
+
+    var target = {}, next = Infinity;
     for (var a = autos.length - 1; a >= 0; a--) {
-      var ev = autos[a], pr = (now - ev.t0) / ev.dur;
-      if (pr >= 1) { autos.splice(a, 1); continue; }
-      /* Trapezoid, not a sine: rise, HOLD fully resolved, fall. The hold is
-         what lets you actually read the interface that just assembled. */
-      var env = pr < 0.20 ? pr / 0.20
-              : pr < 0.62 ? 1
-              : 1 - (pr - 0.62) / 0.38;
-      autoT[ev.i] = Math.max(autoT[ev.i] || 0, env * env * (3 - 2 * env));
+      var ev = autos[a], part = (now - ev.t0) / ev.dur;
+      if (part >= 1) { autos.splice(a, 1); continue; }
+      target[ev.i] = Math.max(target[ev.i] || 0, resolved(part));
+      if (part >= RISE && part < HOLD) next = Math.min(next, ev.t0 + ev.dur * HOLD - now); else next = 0;
     }
-
-    var busy = autos.length > 0 || flowEnergy > 0.012;
     for (var i = 0; i < frames.length; i++) {
-      var f = frames[i], tg = autoT[i] || 0;
-      f.r += (tg - f.r) * Math.min(1, dt * 9);
-      if (Math.abs(tg - f.r) > 0.0025) busy = true;
-      else f.r = tg;
-      if (f.r > 0.985 && blinking) { f.t += dt; busy = true; }
+      var f = frames[i], to = target[i] || 0;
+      if (Math.abs(to - f.r) > 0.0025) { f.r += (to - f.r) * Math.min(1, dt * 9); fresh = true; }
+      else if (f.r !== to) { f.r = to; fresh = true; }
+      if (f.r > 0.985 && blinking) { f.t += dt; fresh = true; }
     }
     /* Drawn a moment ago for a pane that moved (see __bgPoke): not again in
        the same frame. */
-    if (performance.now() - drawnAt < 5 || render()) busy = true;
-    if (glassMoved || now < keepUntil) busy = true;
-    if (busy && !reduced()) schedule();
-    else lastT = 0;                                     /* settled: 0% CPU */
+    if (fresh && performance.now() - drawnAt >= 5) render();
+
+    if (fresh || engaging || glassMoved) schedule();
+    else {
+      /* A still picture. The next one is due when a mockup starts to come
+         down, or never, until something stirs. */
+      lastT = 0;
+      if (autos.length && next > 0) { clearTimeout(restTimer); restTimer = setTimeout(schedule, next); }
+      else if (autos.length) schedule();
+    }
   }
 
+  /* Starts a mockup, and sets the timer for the next one: a few are always
+     under way, for as long as there is somebody there. */
   function armAuto() {
     clearTimeout(autoTimer);
+    autoTimer = 0;
+    if (reduced() || document.hidden || hidden() || performance.now() - sign > LIFE * 1000) return;
     autoTimer = setTimeout(function () {
-      if (!reduced() && !document.hidden && !hidden() && frames.length) {
-        layoutPositions();
-        var vis = [];
-        for (var i = 0; i < frames.length; i++) {
-          if (frames[i].sy > -40 && frames[i].sy + frames[i].h < H + 40) vis.push(i);
-        }
-        /* Never re-trigger one that is already mid-cycle, and keep a few
-           running at once so the wall is always quietly working. */
-        var busyIdx = {};
-        for (var q = 0; q < autos.length; q++) busyIdx[autos[q].i] = 1;
-        var free = vis.filter(function (n) { return !busyIdx[n]; });
-        if (free.length && autos.length < (TOUCH_ONLY ? 2 : 5)) {
-          autos.push({ i: free[Math.floor(Math.random() * free.length)],
-                       t0: performance.now(), dur: 3200 + Math.random() * 2600 });
-          schedule();
-        }
+      layoutPositions();
+      var under = {};
+      autos.forEach(function (ev) { under[ev.i] = true; });
+      var free = [];
+      frames.forEach(function (f, i) { if (f.sy > -40 && f.sy + f.h < H + 40 && !under[i]) free.push(i); });
+      if (free.length && autos.length < (TOUCH_ONLY ? 2 : 5)) {
+        autos.push({ i: free[Math.floor(Math.random() * free.length)], t0: performance.now(), dur: 3200 + Math.random() * 2600 });
+        schedule();
       }
       armAuto();
     }, (600 + Math.random() * 1500) * (TOUCH_ONLY ? 2.5 : 1));
   }
-  function schedule() { if (!rafId && !document.hidden && !hidden()) rafId = requestAnimationFrame(tick); }
 
-  /* Reduced motion: a fixed, deliberate composition — top-left resolved,
-     the rest still pencil. Not a blank canvas, not a stopped animation. */
+  /* A sign of the visitor: the wall lives on, or takes up again. */
+  function stir() {
+    sign = performance.now();
+    if (!autoTimer) armAuto();
+  }
+
+  function schedule() { if (!rafId && !document.hidden && !reduced() && !hidden()) rafId = requestAnimationFrame(tick); }
+
+  /* For a visitor who asked for less motion, one fixed composition: the top
+     left resolved, the rest still pencil. What was under way stops. */
   function renderStatic() {
+    cancelAnimationFrame(rafId); clearTimeout(restTimer); clearTimeout(autoTimer);
+    rafId = 0; autoTimer = 0; autos = [];
     layoutPositions();
     for (var i = 0; i < frames.length; i++) {
       var f = frames[i];
@@ -928,13 +975,15 @@ var ART = (document.getElementById('bg') || {}).dataset
     readTokens(); buildLayout(); flowResize();
     if (!recalled) { recalled = true; recallWall(); }
     colGrad = null;                       /* width changed: rebuild the ramp */
-    if (reduced()) renderStatic(); else { render(); schedule(); }
+    if (reduced()) renderStatic(); else { render(); stir(); schedule(); }
   }
 
   window.addEventListener('pointermove', function (e) {
     if (reduced()) return;
-    ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; lastMove = performance.now(); schedule();
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; lastMove = performance.now();
+    stir(); schedule();
   }, { passive: true });
+  ['pointerdown', 'keydown', 'focus'].forEach(function (type) { window.addEventListener(type, stir, { passive: true }); });
   document.addEventListener('pointerleave', function () { ptr.on = false; schedule(); });
   window.addEventListener('blur', function () { ptr.on = false; schedule(); });
   /* A finger that has lifted, or that the page took for a scroll, is no
@@ -947,26 +996,40 @@ var ART = (document.getElementById('bg') || {}).dataset
   window.addEventListener('scroll', function () {
     if (reduced()) return;
     scrolledAt = performance.now();
-    schedule();
+    stir(); schedule();
   }, { passive: true });
 
   var rt;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { scanGlass(); resize(); }, 150);
+  });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
-    else if (!reduced()) { lastT = 0; schedule(); }
+    else if (!W || hidden()) return;
+    else if (reduced()) renderStatic();
+    else { lastT = 0; render(); stir(); schedule(); }
   });
-  mqReduce.addEventListener('change', resize);
+  if (mqReduce.addEventListener) mqReduce.addEventListener('change', resize);
+  /* The wall is written down when the page is left, and as soon as it is known
+     that it will be: the next page may already be reading it. */
+  window.addEventListener('pageswap', keepWall);
   window.addEventListener('pagehide', keepWall);
-  /* Back to a page the browser had kept: it takes the wall up from the page
+  /* A page that is shown long after it was drawn (the browser had kept it, or
+     had made it ready before it was opened) takes the wall up from the page
      just left, like any other. */
-  window.addEventListener('pageshow', function (e) {
-    if (!e.persisted || hidden() || reduced()) return;
-    recallWall(); render(); schedule();
-  });
+  function takeUp() {
+    if (hidden() || reduced()) return;
+    if (W !== window.innerWidth || H !== window.innerHeight) resize();
+    recallWall(); render(); stir(); schedule();
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) takeUp(); });
+  if (document.prerendering) document.addEventListener('prerenderingchange', takeUp, { once: true });
 
-  /* The site's theme toggle rewrites data-theme; the ink must follow. */
+  /* The site's theme toggle rewrites data-theme; the ink must follow. (Where
+     the wall is not drawn, it is read when the wall first is.) */
   new MutationObserver(function () {
+    if (!W || hidden()) return;
     readTokens();
     if (reduced()) renderStatic(); else { render(); schedule(); }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -980,12 +1043,30 @@ var ART = (document.getElementById('bg') || {}).dataset
     schedule();
   };
 
-  resize();
-  /* A page loaded again has its wall at once (_sass/_bg.scss). Should this
-     script have come after the page was first shown, the wall would be seen
-     arriving all at once: it comes in softly instead. */
-  try { if (performance.getEntriesByType('paint').length) canvas.classList.add('is-late'); } catch (e) {}
-  scanGlass();
-  window.addEventListener('resize', function () { setTimeout(scanGlass, 200); });
-  armAuto();
+  /* The blocks of a page that has just come up into place (.enter, in
+     _sass/_motion.scss) and take their panes with them. They set off with the
+     first frame, which may be long in coming: until then nothing moves, and
+     the wall would take the panes for gone. */
+  document.addEventListener('animationstart', function (e) {
+    if (e.animationName !== 'enter') return;
+    keepUntil = Math.max(keepUntil, performance.now() + 420);
+    schedule();
+  });
+  var enters = document.documentElement.classList.contains('enter');
+  if (enters) keepUntil = performance.now() + 620;          /* already on their way */
+
+  /* Where a page is shown before this has run, the wall would be seen
+     arriving all at once: it comes in softly instead (.is-late, in
+     _sass/_bg.scss). So on a page loaded again, and on an iPad, where such a
+     page has no wall in its first frame. A page that has just come up into
+     place fades its wall in anyway, slowly enough for a moment not to show. */
+  function start(late) {
+    if (late) canvas.classList.add('is-late');
+    scanGlass();
+    resize();
+  }
+  if (hidden()) window.addEventListener('drawn', function () { if (!hidden()) start(true); }, { once: true });
+  var shown = 0;
+  try { shown = performance.getEntriesByType('paint')[0].startTime; } catch (e) {}
+  start(shown > 0 && performance.now() - shown > (enters ? 300 : 0));
 })();

@@ -57,7 +57,7 @@
 	transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.2s ease, visibility 0s 0.3s;
 }
 
-// On the home page, where the script in _includes/site-nav.html can run it,
+// On the home page, where _includes/js/home-bar.js can run it,
 // the bar does not slide in: it is made out of the hero's three buttons. The
 // row of buttons stays at the top of the screen once the hero has scrolled
 // past. Going down, that sets the exchange off and it runs to its end in its

@@ -2,7 +2,7 @@
 <html lang="{{ site.lang | default: "en-US" }}">
   {% include head.html %}
   <body>
-    {% if page.bg or layout.bg %}{% include bg.html %}{% endif %}
+    {% if wall %}{% include bg.html %}{% endif %}
     {% include site-nav.html %}
     {% include theme-toggle.html %}
     <main>
@@ -11,11 +11,4 @@
     {% include footer.html %}
     {% include landing.html %}
   </body>
-  {% if page.jsarr %}
-    {% for js in page.jsarr %}
-      <script>
-        {% include {{ js }} %}
-      </script>
-    {% endfor %}
-  {% endif %}
 </html>

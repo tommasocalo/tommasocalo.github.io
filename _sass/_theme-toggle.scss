@@ -35,8 +35,8 @@
 // The icon shows what you'll get, not what you're in: a moon while the page is
 // light reads as an action rather than a status readout.
 .theme-toggle svg { display: none; }
-.theme-toggle[data-theme="light"] .theme-toggle__dark,
-.theme-toggle[data-theme="dark"]  .theme-toggle__light { display: block; }
+:root[data-theme="light"] .theme-toggle__dark,
+:root[data-theme="dark"]  .theme-toggle__light { display: block; }
 
 // No JS, no preference to express: the control would be a dead button.
 html:not([data-theme]) .theme-toggle { display: none; }
@@ -58,6 +58,10 @@ html:not([data-theme]) .theme-toggle { display: none; }
 // floating one is not.
 .site-nav .theme-toggle {
   display: none;
+  // Safari paints what stands in a fixed box a frame late when the box has
+  // just come out of hiding, as the home page's bar has on a page loaded
+  // again half way down. What has a position of its own is there at once.
+  position: relative;
   width: 2.25rem;
   height: 2.25rem;
   background: transparent;
@@ -107,7 +111,7 @@ html:not([data-theme]) .theme-toggle { display: none; }
   border: 0;
 }
 
-// Icons: glyphs from assets/icons.svg, filled with the colour of the text they
+// Icons: glyphs from _data/icons.yaml, filled with the colour of the text they
 // sit in. Each is 1em tall and as wide as its glyph (the element's own width
 // and height, set by _includes/icon.html), so an icon is resized with
 // font-size, never with width or height.

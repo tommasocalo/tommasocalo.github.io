@@ -1,4 +1,6 @@
 {% assign bib = pub.bibtex | strip %}
+{% comment %} A selected paper is on the page twice, and so is its BibTeX, which site.js opens and closes. {% endcomment %}
+{% assign bib_id = pub.slug | prepend: "bibtex-" %}{% if selectedBoolForBibtex %}{% assign bib_id = bib_id | append: "-selected" %}{% endif %}
 {% if selectedBoolForBibtex != true %}
 <div class="cv-left-date">
 	{% case pub.type %}{% when "journal" %}J{% when "conference" %}C{% when "extended-abstract" %}EA{% when "preprint" %}P{% when "workshop" %}W{% when "poster" %}P{% when "demo" %}D{% when "misc" %}M{% when "tech-report" %}TR{% endcase %}{{ forloop.rindex }}
@@ -98,23 +100,10 @@
 	  </a>
 	{% endif %}
 
-	{% if feature.slides %}
-	  <a href="{{ feature.slides }}">
-	    {% include icon.html name="slides" %} Slides
-	  </a>
-	{% endif %}
-
 	{% if bib != "" %}
-		{% if selectedBoolForBibtex == true %}
-			<a href="#_{{ pub.id }}_selected" role="button" aria-expanded="false" aria-controls="_{{ pub.id }}_selected" onclick="toggleBibtex('_{{ pub.id }}_selected', this); return false;">
-				{% include icon.html name="book" %} BibTeX
-			</a>
-		{% endif %}
-		{% if selectedBoolForBibtex == false %}
-			<a href="#_{{ pub.id }}" role="button" aria-expanded="false" aria-controls="_{{ pub.id }}" onclick="toggleBibtex('_{{ pub.id }}', this); return false;">
-				{% include icon.html name="book" %} BibTeX
-			</a>
-		{% endif %}
+		<a href="#{{ bib_id }}" role="button" aria-expanded="false" aria-controls="{{ bib_id }}">
+			{% include icon.html name="book" %} BibTeX
+		</a>
 	{% endif %}
 
 	{% if pub.doi %}
@@ -139,20 +128,11 @@
 </div>
 
 {% if bib != "" %}
-{% if selectedBoolForBibtex == true %}
-<div class="highlighter-rouge bibtex bibtex-wrapper" style="display: none;" id="_{{ pub.id }}_selected">
+<div class="highlighter-rouge bibtex bibtex-wrapper" id="{{ bib_id }}" hidden>
 	<div class="highlight">
 		<pre>{{ bib | escape }}</pre>
 	</div>
 </div>
-{% endif %}
-{% if selectedBoolForBibtex == false %}
-<div class="highlighter-rouge bibtex bibtex-wrapper" style="display: none;" id="_{{ pub.id }}">
-	<div class="highlight">
-		<pre>{{ bib | escape }}</pre>
-	</div>
-</div>
-{% endif %}
 {% endif %}
 
 <div class="cv-spacer-large"></div>

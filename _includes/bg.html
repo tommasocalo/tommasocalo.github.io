@@ -1,2 +1,2 @@
-<canvas id="bg" aria-hidden="true" data-art="{{ site.background_art | default: 'sketch' }}"></canvas>
-<script src="{{ site.baseurl }}/assets/js/bg.js?v={{ site.time | date: '%s' }}" defer></script>
+{% comment %} The wall behind the page. assets/js/bg.js draws it, asked for in _includes/head.html. {% endcomment %}
+<canvas id="bg" aria-hidden="true"></canvas>

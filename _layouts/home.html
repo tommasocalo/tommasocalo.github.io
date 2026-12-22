@@ -2,7 +2,7 @@
 <html lang="{{ site.lang | default: "en-US" }}">
   {% include head.html %}
   <body class="is-home">
-    {% include bg.html %}
+    {% if wall %}{% include bg.html %}{% endif %}
     {% include site-nav.html %}
     {% include theme-toggle.html %}
     <main>

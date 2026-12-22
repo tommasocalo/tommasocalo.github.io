@@ -1,18 +1,6 @@
-$cover-size-scalar: 30;
-$cover-height: 13.5px;
-$cover-width: 8.5px;
-
 .cover-wrapper {
   display: grid;
   gap: 1rem;
-}
-
-.cover-wrapper-1-col {
-  grid-template-columns: 1fr;
-}
-
-.cover-wrapper-2-col {
-  grid-template-columns: 1fr 1fr;
 }
 
 .cover-wrapper-3-col {
@@ -20,18 +8,12 @@ $cover-width: 8.5px;
 }
 
 .cover {
-  height: $cover-height*$cover-size-scalar;
-  // width: $cover-width*$cover-size-scalar;
+  height: 405px;
   text-align: left;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  // The card speaks the background's language: the sketch mockups resolve
-  // into crisp 1px-outlined frames, and these are the resolved artboards
-  // sitting on the same wall. Opaque surface (it occludes the sketch behind,
-  // which is what makes the text readable), ink border, drawing-radius.
-  // Surface and border now come from the liquid-glass recipe in _glass.scss.
-  border-radius: 16px;
+  // Its surface, its border and its corners are the glass's (_glass.scss).
 }
 
 .cover:hover {
@@ -75,7 +57,7 @@ $cover-width: 8.5px;
   justify-content: space-between; 
 }
 
-.cover-venue, .cover-year, .cover-links {
+.cover-venue, .cover-links {
   font-size: var(--fs-200);
 }
 
@@ -86,21 +68,13 @@ $cover-width: 8.5px;
   padding-bottom: 0.5rem;
 }
 
-.cover-venue, .cover-year {
+.cover-venue {
   padding-bottom: 0.5rem;
 }
 
 .cover-venue {
-  // font-style: italic;
   font-weight: 500;
   color: $black-60;
-}
-
-.cover-year {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  text-align: right;
 }
 
 .cover-image {
@@ -126,10 +100,6 @@ $cover-width: 8.5px;
   // while it is being read.
   aspect-ratio: 2 / 1;
   object-fit: cover;
-}
-
-.cover-link {
-  text-decoration: none;
 }
 
 .cover-links > .pub-misc {
@@ -289,7 +259,7 @@ $cover-width: 8.5px;
   }
 
   // Under the row, on the right: which paper the row is at, and the two
-  // arrows that do what a swipe does (assets/js/cover-row.js). Only where
+  // arrows that do what a swipe does (_includes/js/cover-row.js). Only where
   // scripts run: without them the row is swiped and nothing else. It ends
   // where the news' own row of arrows does.
   .js .cover-pager {

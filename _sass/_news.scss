@@ -1,39 +1,23 @@
-// News timeline — v2.
+// The news: the list on the News page and the deck on the home page, both
+// from _includes/news-list.html. The --home modifier is the deck: one entry
+// at a time on a pile of panes ("Homepage variant", further down).
 //
-// Shared between the homepage preview and /news/ through `news-list.html`.
-// The `--home` modifier is the home page's deck: one entry at a time on a
-// pile of panes (see "Homepage variant").
-//
-// What changed from v1, and why:
-//
-//  * The entry now has a HEADLINE. v1 rendered the whole post body with bold
-//    fragments doing the job of a title, which reads fine at nine entries and
-//    turns into an undifferentiated wall at fifty. `title` front matter was
-//    being computed and thrown away; now it is the scan target and the link to
-//    the post.
-//  * Entries are grouped into YEAR CHAPTERS whose headers are sticky and are
-//    their own permalink, with an entry count. Plus an inline year index at the
-//    top — pure anchors, works with JS off.
-//  * The date gutter became a METADATA RAIL (date + kind) and it is `sticky`,
-//    so on a tall entry the date tracks with the text instead of sliding out of
-//    view. The dot rides with it, so the two never come apart.
-//  * Only the newest dot carries the accent. In v1 every dot lit on hover and
-//    nothing was ever emphasised at rest, so "what is new" was unanswerable.
-//  * The load-time stagger is gone. A cascade whose length grows with the
-//    archive is the wrong mechanism; this reveals each entry once, on first
-//    entry into the viewport, via IntersectionObserver, and never again.
-//    Nothing is hidden unless the script has actually run — see `.js-news`.
-//
-// Geometry lives in custom properties on `.news` so the motion script can read
-// the same numbers the CSS uses.
+//  * An entry's headline is what the eye scans and the link to the post.
+//  * Entries are grouped in years, whose headers stay at the top of the
+//    window while their year is read (on a phone the navigation bar is there)
+//    and are links to themselves. An index of the years stands at the top:
+//    plain links, which work without scripts.
+//  * The date and the kind stand in the gutter beside the entry and stay in
+//    view with it (sticky). The dot is part of them, so the two never part.
+//  * An entry fades in the first time it is scrolled to (_motion.scss).
 
 .news {
     --news-date-col: 6.5rem;
     --news-gap: 2rem;
     --news-dot: 9px;
     --news-indent: 1.75rem;
-    --news-top: 0px;          // set this if a sticky site header is ever added
-    --news-stick: calc(var(--news-top) + 3.4rem); // where the metadata rail parks
+    --news-top: 0px;          // where the years' headers stay, beside the navigation bar
+    --news-stick: calc(var(--news-top) + 3.4rem); // where the date and the kind stay
     --news-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
     position: relative;
@@ -94,12 +78,6 @@
 .news-timeline-wrapper {
     position: relative;
     margin: 1rem 0 0.5rem;
-    // Only ever driven by the boundary rubber band; 0 the rest of the time.
-    transition: transform 0.3s var(--news-ease);
-}
-
-.news.is-banding .news-timeline-wrapper {
-    transition: none;
 }
 
 .news-spine {
@@ -121,19 +99,6 @@
     opacity: 0.35;
     transform: scaleY(0);
     transform-origin: top center;
-}
-
-// The friction made visible: a short accent segment that grows out of the
-// current dot towards the one you are pulling. Zero height when at rest.
-.news-spine__pull {
-    position: absolute;
-    left: -1px;
-    width: 3px;
-    height: 0;
-    border-radius: 2px;
-    background: var(--accent);
-    opacity: 0;
-    top: 0;
 }
 
 // Year chapters ------------------------------------------------------------
@@ -219,23 +184,6 @@
     padding-bottom: 0.6rem;
 }
 
-// Reveal on first entry, once. The hiding rule is namespaced under `.js-news`,
-// a class the motion script adds to <html> only after it has confirmed that
-// IntersectionObserver exists — so with JS off, or if the file 404s, every
-// entry is simply visible. Never `opacity: 0` unconditionally. The home
-// page's deck has no part in it: where its entries are is the deck's own
-// business.
-.js-news .news:not(.news--home) .news-timeline__item {
-    opacity: 0;
-    transform: translateY(6px);
-}
-
-.js-news .news:not(.news--home) .news-timeline__item.is-seen {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.3s var(--news-ease), transform 0.3s var(--news-ease);
-}
-
 // Metadata rail ------------------------------------------------------------
 // Sticky, so a long entry keeps its date. `position: sticky` inside a grid
 // area is bounded by the row, so it can never escape its own entry — no JS,
@@ -315,12 +263,6 @@
 .news-timeline__item:hover .news-timeline__date,
 .news-timeline__item:focus-within .news-timeline__date {
     color: var(--text-muted);
-}
-
-// The dot you are pulling towards swells with the accumulated effort.
-.news-timeline__item.is-pull .news-timeline__meta::after {
-    border-color: var(--accent);
-    transform: scale(calc(1 + var(--news-tension, 0) * 0.5));
 }
 
 // Content ------------------------------------------------------------------
@@ -426,7 +368,7 @@
 // Homepage variant: the deck -------------------------------------------------
 // The home page shows the latest entries one at a time on a pile of panes of
 // glass (_glass.scss): the top one can be read, and the lower edges of the
-// next two show under it. The script (assets/js/news-carousel.js) says where
+// next two show under it. The script (_includes/js/news-carousel.js) says where
 // each entry is: --pile on an entry is its place from the top of the pile
 // (0, 1, 2 and so on), .is-offstage marks every entry but the top one and
 // .is-past those that have left the pile. Under the pile are its arrows and,
@@ -595,69 +537,18 @@
     transform: translateX(3px);
 }
 
-// Snap mode ----------------------------------------------------------------
-// Two declarations and the platform gives you one-item-per-gesture with no
-// JavaScript in the event path at all. `proximity` rather than `mandatory`:
-// mandatory on the document scroller means the page must always come to rest
-// on a snap target, which drags you back out of the footer.
-//
-// `.news-snap-edge` are zero-height sentinels emitted above and below the
-// list, so that if you *do* switch to mandatory there are legal resting places
-// outside the timeline. They cost nothing when snapping is off.
-.news-snap-edge {
-    scroll-snap-align: start;
-    height: 0;
-}
-
-html.news-snap {
-    scroll-snap-type: y proximity;
-    scroll-padding-top: 4.5rem;
-}
-
-html.news-snap-mandatory {
-    scroll-snap-type: y mandatory;
-}
-
-html.news-snap .news-timeline__item,
-html.news-snap-mandatory .news-timeline__item {
-    scroll-snap-align: start;
-    // The whole point: a fling cannot skate past an entry.
-    scroll-snap-stop: always;
-}
-
-// An entry taller than most of the viewport can trap a mandatory scroller, so
-// the script marks those and they opt out.
-html.news-snap .news-timeline__item.is-tall,
-html.news-snap-mandatory .news-timeline__item.is-tall {
-    scroll-snap-align: none;
-}
-
-// Reduced motion -----------------------------------------------------------
-// A reduced-motion visitor asked for less motion, not for a slower version of
-// the same motion: the friction, the snapping and the reveal all switch off.
+// Less motion --------------------------------------------------------------
 @media (prefers-reduced-motion: reduce) {
-    .js-news .news:not(.news--home) .news-timeline__item {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
-
     // The deck changes entry at once.
     .news--home .news-timeline__item,
     .news--home .news-timeline__item > * {
         transition: none;
     }
 
-    .news-timeline-wrapper,
     .news-timeline__meta::after,
     .news-timeline__links a,
     .news-timeline__title a {
         transition: none;
-    }
-
-    html.news-snap,
-    html.news-snap-mandatory {
-        scroll-snap-type: none;
     }
 }
 
@@ -737,6 +628,17 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
 
     .news-more {
         padding-left: 1.5rem;
+    }
+}
+
+// Where the navigation bar spans the window (_header.scss) it covers the
+// place the years' headers would stay in, so they scroll by with the rest.
+// (Kept there unseen, they were a layer each, which Safari left out of the
+// first frame of a page loaded again.)
+@media screen and (max-width: 560px) {
+    .news-year__head {
+        position: relative;
+        top: auto;
     }
 }
 
@@ -835,7 +737,7 @@ html.news-snap-mandatory .news-timeline__item.is-tall {
 //
 // Like the pile and the pager it is on the page as it arrives
 // (_includes/news-list.html), drawn wherever scripts run, with the mark on
-// the first entry. The script (assets/js/news-carousel.js) says only which
+// the first entry. The script (_includes/js/news-carousel.js) says only which
 // entry the mark is on: --at, on the mark, counted from 0. --n, on the rail,
 // is how many entries there are. Below 984px there is no gutter for it, and
 // the deck has its place and its arrows alone.

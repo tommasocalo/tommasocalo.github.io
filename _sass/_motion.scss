@@ -13,11 +13,22 @@
 	--ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
+// --- the first frame ---------------------------------------------------------
+// Nothing eases into the look it has when the page is first shown. Safari may
+// have given the elements the browser's own style before it had this file, and
+// a link would then be seen going from the browser's blue to its colour. The
+// first script (_includes/js/start.js) sets .drawn once that frame is out.
+.js:not(.drawn) *,
+.js:not(.drawn) *::before,
+.js:not(.drawn) *::after {
+	transition: none !important;
+}
+
 // --- arriving on a page ------------------------------------------------------
 // The blocks of a page come up into place one after the other, once. Only on
 // a page that no view transition brought in: there the transition is the
 // arrival, and two arrivals on top of each other read as a stutter. The
-// script in _includes/head.html sets .enter before the first frame.
+// first script (_includes/js/start.js) sets .enter before the first frame.
 @keyframes enter {
 	from {
 		opacity: 0;
@@ -52,8 +63,8 @@
 
 // --- coming into view --------------------------------------------------------
 // What is below the fold when a page arrives fades in the first time it is
-// scrolled to, like the entries of the news list and with the same numbers.
-// assets/js/motion.js adds .js-reveal, after marking as shown whatever is
+// scrolled to.
+// assets/js/site.js adds .js-reveal, after marking as shown whatever is
 // already on screen: that has arrived with the page. Once an element has
 // faded in (.is-settled) none of this applies to it any more, and its own
 // transitions are back.
@@ -61,7 +72,8 @@
 .js-reveal .pub:not(.is-shown),
 .js-reveal .paper-section:not(.is-shown),
 .js-reveal .feature-title:not(.is-shown),
-.js-reveal .feature-text:not(.is-shown) {
+.js-reveal .feature-text:not(.is-shown),
+.js-reveal .news-year .news-timeline__item:not(.is-shown) {
 	opacity: 0;
 	transform: translateY(6px);
 }
@@ -76,7 +88,8 @@
 	.js-reveal .pub:not(.is-shown),
 	.js-reveal .paper-section:not(.is-shown),
 	.js-reveal .feature-title:not(.is-shown),
-	.js-reveal .feature-text:not(.is-shown) {
+	.js-reveal .feature-text:not(.is-shown),
+	.js-reveal .news-year .news-timeline__item:not(.is-shown) {
 		opacity: 1;
 		transform: none;
 	}
@@ -111,7 +124,7 @@
 // style on until something else is touched. On the bar that put a second
 // highlight on the link just tapped, ahead of the mark of the current section
 // moving to it. So here the tap moves the mark itself, at once
-// (assets/js/motion.js), and nothing else lights up. The mark is not animated
+// (assets/js/site.js), and nothing else lights up. The mark is not animated
 // in: the page change that follows pairs it with the next page's mark, and
 // one caught half way in would be seen arriving twice.
 @media (hover: none) {
@@ -213,8 +226,8 @@
 }
 
 // --- small things ------------------------------------------------------------
-// The theme toggle's new icon turns into place when the theme is switched (the
-// script in _includes/theme-toggle.html sets .is-switching for that moment).
+// The theme toggle's new icon turns into place when the theme is switched
+// (assets/js/site.js sets .is-switching for that moment).
 @keyframes toggle-in {
 	from {
 		opacity: 0;

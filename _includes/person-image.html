@@ -1,10 +1,2 @@
 {% assign data = site.data.people[include.person] %}
-{% if data.picture %}
-    <!-- <a href="{{ data.url }}"> -->
-        <img src="/images/people/{{ data.picture }}" class="author-image" alt="">
-    <!-- </a> -->
-{% else %}
-    <!-- <a href="{{ data.url }}"> -->
-        <img src="/images/people/person.png" class="author-image" alt="">
-    <!-- </a> -->
-{% endif %}
+{% assign picture = data.picture | default: "person.png" | prepend: "/images/people/" %}<img src="{% include web-image.html src=picture %}" class="author-image" alt="" width="28" height="28" decoding="sync">

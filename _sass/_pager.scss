@@ -1,10 +1,10 @@
 // The pager: a place ("3 of 12") and two arrows. It stands under the home
-// page's deck of news, where it winds the pile (assets/js/news-carousel.js),
+// page's deck of news, where it winds the pile (_includes/js/news-carousel.js),
 // and, on a phone, under the row of featured papers, where it does what a
-// swipe does (assets/js/cover-row.js).
+// swipe does (_includes/js/cover-row.js).
 //
 // It is on the page as it arrives, at its first place, wherever scripts run
-// (.js on <html>, from the script in _includes/head.html): were it to come
+// (.js on <html>, from _includes/js/start.js): were it to come
 // only when its script does, it would be seen coming, a moment after the
 // page. Without scripts there is nothing for it to do, and it is not shown;
 // nor is it on paper. A script may still put it away ([hidden]).

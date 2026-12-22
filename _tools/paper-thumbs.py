@@ -11,29 +11,42 @@ With no names, every image gets a thumbnail. With names (file names without
 the extension, e.g. 26-catai-chiea), only those do, so adding a paper leaves
 the other thumbnails as they are.
 """
+import io
 import pathlib
 import sys
-from PIL import Image
+from PIL import Image, ImageCms
 
 SRC = pathlib.Path(__file__).resolve().parent.parent / "images" / "papers"
 OUT = SRC / "thumbs"
 OUT.mkdir(exist_ok=True)
 ONLY = set(sys.argv[1:])
 
+def flat(im):
+    """The picture as a page shows it: its colours in sRGB (a screenshot has
+    those of the screen it was taken on, and a copy that lost its profile
+    would show them duller), and on white, which figures are drawn for."""
+    icc = im.info.get("icc_profile")
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        ground = Image.new("RGB", im.size, (255, 255, 255))
+        ground.paste(im, mask=im.split()[-1])
+        im = ground
+    else:
+        im = im.convert("RGB")
+    if icc:
+        try:
+            im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"))
+        except ImageCms.PyCMSError:
+            pass
+    return im
+
+
 for path in sorted(SRC.iterdir()):
     if path.suffix.lower() not in (".png", ".jpg", ".jpeg"):
         continue
     if ONLY and path.stem not in ONLY:
         continue
-    im = Image.open(path)
-    if im.mode in ("RGBA", "LA", "P"):
-        # Figures are drawn for a white page, and the card gives them a white mat.
-        im = im.convert("RGBA")
-        flat = Image.new("RGB", im.size, (255, 255, 255))
-        flat.paste(im, mask=im.split()[-1])
-        im = flat
-    else:
-        im = im.convert("RGB")
+    im = flat(Image.open(path))
     im = im.resize((800, 400), Image.LANCZOS)
     out = OUT / (path.stem + ".webp")
     im.save(out, "WEBP", quality=82, method=6)

@@ -19,9 +19,9 @@
 		Committee:
 		{% for person in degree.committee %}
 			{% if forloop.last == false %}
-				{% include person.html person=person %}{% for p in pub.equal-contribution %}{% if person == p %}{% endif %}{% endfor %},
+				{% include person.html person=person %},
 			{% elsif forloop.last == true %}
-				{% include person.html person=person %}{% for p in pub.equal-contribution %}{% if person == p %}{% endif %}{% endfor %}
+				{% include person.html person=person %}
 			{% endif %}
 		{% endfor %}
 	</div>

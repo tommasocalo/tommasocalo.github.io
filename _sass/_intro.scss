@@ -1,6 +1,4 @@
-$cv-icon-aspect-ratio: 1.33;
-
-.intro-bio, .intro-text {
+.intro-bio {
 	font-size: var(--fs-500);
 	// The column is this wide on a desktop already; the cap is for tablets,
 	// where the home runs to the page edge.
@@ -87,22 +85,6 @@ $cv-icon-aspect-ratio: 1.33;
 .social-link:hover {
 	text-decoration: none;
 	background: $black-05;
-	// transform: scale(1.03);
-}
-
-.social-link-text-wrapper > a {
-	color: $text-color;
-}
-
-#intro-cv-wrapper {
-	background-color: $intro-blue;
-	border-radius: 0.5rem;
-	padding: 1rem;
-	font-size: 1rem !important;
-}
-
-#intro-cv > a {
-	color: $text-color;
 }
 
 .intro-logo {
@@ -113,7 +95,6 @@ $cv-icon-aspect-ratio: 1.33;
 
 .home-hr {
 	margin: 2.5rem 0;
-	
 }
 
 .feature-title {
@@ -133,18 +114,6 @@ $cv-icon-aspect-ratio: 1.33;
 	padding-bottom: 1rem;
 	font-size: var(--fs-500);
 	max-width: 41rem;
-}
-
-.feature-more {
-	background-color: $black-025;
-	border-radius: 1rem;
-	// display: flex;
-	// flex-direction: column;
-	justify-content: center;
-	width: 6rem;
-	height: 2rem;
-	border-radius: 2rem;
-	text-align: center;
 }
 
 #everything-else {
@@ -251,7 +220,6 @@ $cv-icon-aspect-ratio: 1.33;
 		font-size: 1.5rem;
 	}
 }
-
 
 // Institution logos in dark mode.
 // polito.svg is a single dark path on transparent (invisible), itu.png is an

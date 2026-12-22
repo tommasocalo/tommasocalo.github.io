@@ -7,14 +7,6 @@
     <main id="cv">
       {{ content }}
     </main>
-    {% if page.jsarr %}
-      {% for js in page.jsarr %}
-        <script>
-          {% include {{ js }} %}
-        </script>
-      {% endfor %}
-    {% endif %}
     {% include landing.html %}
   </body>
-
 </html>

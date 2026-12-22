@@ -1,7 +1,6 @@
 <head>
   <meta charset="utf-8">
 
-  <!-- Enable responsiveness on mobile devices -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   {% comment %}
@@ -28,7 +27,6 @@
   <meta name="author" content="{{ full_name | escape }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
 
-  <!-- Share card -->
   <meta property="og:site_name" content="{{ full_name | escape }}">
   <meta property="og:type" content="{% if page.layout == 'paper' or page.layout == 'post' %}article{% else %}website{% endif %}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
@@ -82,109 +80,49 @@
   </script>
   {% endif %}
 
-  <!-- Theme. This must run before the stylesheet is linked, or the page paints
-       once in the wrong theme first. colorScheme is set inline for the same
-       reason: the stylesheet hasn't parsed yet, so the scrollbar would flash.
-       Wrapped in try/catch because Lockdown Mode throws on localStorage.
-
-       .js says that scripts run here. What a script will work (the home
-       page's deck of news, the row of papers on a phone) is laid out for it
-       from the first frame, and nothing moves when the script arrives. -->
   <meta name="theme-color" id="meta-theme-color" content="#ffffff">
+  {% comment %}
+    The stylesheet and every script of the site are asked for under the stamp
+    of the build (?v=), so that a page gets the files of its own build and
+    never a copy the browser kept from an earlier one: the rules and the
+    scripts are written for each other.
+
+    The scripts run in this order once the page has been read to its end, and
+    the page is first shown after that (blocking="render"): what they draw or
+    hide is right in the first frame, and nothing is seen changing a moment
+    later. All of them are small, and come along with the stylesheet. The
+    first script, below them, says for how long the page waits, and when it
+    need not.
+  {% endcomment %}
+  {% assign stamp = site.time | date: '%s' %}
+  {% assign wall = false %}
+  {% if site.background_art != "none" %}{% if page.layout == "home" or page.bg or layout.bg %}{% assign wall = true %}{% endif %}{% endif %}
+  <script src="{{ site.baseurl }}/assets/js/site.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
+  {% if page.layout == "home" %}<script src="{{ site.baseurl }}/assets/js/home.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
+  {% elsif page.url == "/news/" %}<script src="{{ site.baseurl }}/assets/js/news-page.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
+  {% endif %}{% if wall %}<script src="{{ site.baseurl }}/assets/js/bg.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
+  {% endif %}<script src="{{ site.baseurl }}/assets/js/glass.js?v={{ stamp }}" defer blocking="render" fetchpriority="high"></script>
+  {% capture start_js %}{% include js/start.js %}{% endcapture %}
   <script>
-    (function () {
-      var root = document.documentElement;
-      root.classList.add('js');
-      try {
-        var stored = localStorage.getItem('theme');
-        var wantsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = (stored === 'light' || stored === 'dark') ? stored : (wantsDark ? 'dark' : 'light');
-        root.setAttribute('data-theme', theme);
-        root.style.colorScheme = theme;
-        var m = document.getElementById('meta-theme-color');
-        if (m) m.setAttribute('content', theme === 'dark' ? '#15151A' : '#ffffff');
-      } catch (e) {}
-    })();
+{% include strip-js.html code=start_js %}</script>
+  <link rel="stylesheet" href="{{ site.baseurl }}/styles.css?v={{ stamp }}">
+
+  {% comment %}
+    A page of the site that a pointer rests on the link of, or a finger goes
+    down on, is made ready before it is opened. A browser that does not know
+    these rules opens it as usual.
+  {% endcomment %}
+  <script type="speculationrules">
+    {"prerender": [{
+      "where": {"and": [
+        {"href_matches": "{{ site.baseurl }}/*"},
+        {"not": {"href_matches": "{{ site.baseurl }}/*.pdf"}},
+        {"not": {"href_matches": "{{ site.baseurl }}/hello/*"}},
+        {"not": {"selector_matches": "[target=_blank], [download]"}}
+      ]},
+      "eagerness": "moderate"
+    }]}
   </script>
-
-  <!-- CSS. The stylesheet and every script of the site are asked for under
-       the stamp of the build (?v=), so that a page gets the files of its own
-       build and never a copy the browser kept from an earlier one: the rules
-       and the scripts are written for each other. -->
-  <link rel="stylesheet" href="{{ site.baseurl }}/styles.css?v={{ site.time | date: '%s' }}">
-
-  <!-- Motion (see _sass/_motion.scss). A page that no view transition
-       brought in gets .enter, before its first frame, and its first blocks
-       come up into place. A transition is an arrival already: that page gets
-       .via-transition, and keeps the background the page before it had (see
-       _sass/_bg.scss). A page loaded again, or gone back to, gets .again: it
-       is where it was left, often half way down, so nothing arrives on it,
-       nothing on it waits to be scrolled to (motion.js) and its background
-       is there at once. The rest is in motion.js.
-
-       Where a page is, is kept for the visit: under the key the browser
-       gives its place in the history or, in a browser that gives none, under
-       its address, which is enough to tell where a page loaded again was.
-       The end of each layout puts such a page back there before its first
-       frame (_includes/landing.html). -->
-  <script>
-    (function () {
-      var root = document.documentElement;
-      var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-      var kind = nav ? nav.type : '';
-      var again = kind === 'reload' || kind === 'back_forward';
-      if (again) root.classList.add('again');
-
-      // The page's place is written down when it stops scrolling and when
-      // the page is left. Gone back to, a page is known by its place in the
-      // history alone: its address may be in the history more than once.
-      var slot = null;
-      try { slot = window.navigation && navigation.currentEntry && navigation.currentEntry.key; } catch (e) {}
-      var at = 'at:' + (slot || location.pathname + location.search), keeping = 0;
-      var known = kind === 'reload' || (kind === 'back_forward' && !!slot);
-      window.__left = function () {
-        try { return known ? parseInt(sessionStorage.getItem(at), 10) || 0 : 0; } catch (e) { return 0; }
-      };
-      function keep() {
-        try { sessionStorage.setItem(at, String(Math.round(window.pageYOffset))); } catch (e) {}
-      }
-      window.addEventListener('scroll', function () { clearTimeout(keeping); keeping = setTimeout(keep, 300); }, { passive: true });
-      window.addEventListener('pagehide', keep);
-
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (!('onpagereveal' in window)) { if (!again) root.classList.add('enter'); return; }
-      window.addEventListener('pagereveal', function (e) {
-        if (e.viewTransition) root.classList.add('via-transition');
-        else if (!again) root.classList.add('enter');
-        // For a script that starts after this: the transition under way.
-        window.__arrival = e.viewTransition || null;
-      }, { once: true });
-      // While a transition is bringing the page in, .arriving: what the home
-      // page then keeps out of it is in _sass/_transitions.scss. Every time,
-      // a page kept by the browser and shown again included.
-      window.addEventListener('pagereveal', function (e) {
-        var t = e.viewTransition;
-        if (!t || !t.finished) return;
-        root.classList.add('arriving');
-        var over = function () { root.classList.remove('arriving'); };
-        t.finished.then(over, over);
-      });
-      // Leaving for the home page with a transition, .to-home: the bar goes
-      // out with this page (_sass/_transitions.scss). A page shown again
-      // from the browser's cache has it no more.
-      var home = '{{ site.baseurl }}/';
-      window.addEventListener('pageswap', function (e) {
-        var to = e.viewTransition && e.activation && e.activation.entry && e.activation.entry.url;
-        if (!to) return;
-        var path = new URL(to).pathname;
-        if (path === home || path === home + 'index.html') root.classList.add('to-home');
-      });
-      window.addEventListener('pageshow', function () { root.classList.remove('to-home'); });
-    })();
-  </script>
-  <script src="{{ site.baseurl }}/assets/js/motion.js?v={{ site.time | date: '%s' }}" defer></script>
-  <!-- The glass of the buttons: its lens, its light and its touch (see _sass/_glass.scss). -->
-  <script src="{{ site.baseurl }}/assets/js/glass.js?v={{ site.time | date: '%s' }}" defer></script>
 
   <!-- Icons -->
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=xQdLjRyXLj">
@@ -196,17 +134,11 @@
   <meta name="msapplication-TileColor" content="#313131">
   <meta name="msapplication-config" content="/icons/browserconfig.xml?v=xQdLjRyXLj">
 
-  <!-- Feed -->
   {% feed_meta %}
 
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YMVTT71WC1"></script>
+  {% capture tag_js %}{% include js/tag.js %}{% endcapture %}
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'G-YMVTT71WC1');
-  </script>
-
+{% include strip-js.html code=tag_js %}</script>
+  <!-- End of the Google tag -->
 </head>

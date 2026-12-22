@@ -5,7 +5,8 @@ title: Home
 <div id="intro-wrapper" class="l-text">
 <div id="intro-title-wrapper">
    <div id="intro-image-wrapper">
-      <img id="intro-image" src="/images/portrait.jpeg" alt="Portrait of Tommaso Calò">
+      {% comment %} The picture the bar has too: one file for both, and there at once on the way home. {% endcomment %}
+      <img id="intro-image" src="{{ site.baseurl }}/images/people/tommaso-calo.jpg" alt="Portrait of Tommaso Calò" width="256" height="256" decoding="sync">
    </div>
    <div id="intro-title-text-wrapper">
       <h1 id="intro-title">Hi, I'm Tommaso</h1>
@@ -51,7 +52,7 @@ title: Home
 </div>
 {% comment %}
   On a phone the papers are one row that is swiped, and these arrows do what a
-  swipe does (assets/js/cover-row.js; _sass/_cover.scss, which shows them
+  swipe does (_includes/js/cover-row.js; _sass/_cover.scss, which shows them
   there and nowhere else).
 {% endcomment %}
 <div class="cover-pager l-page">
@@ -65,4 +66,3 @@ title: Home
       </button>
    </div>
 </div>
-<script src="{{ site.baseurl }}/assets/js/cover-row.js?v={{ site.time | date: '%s' }}" defer></script>

@@ -11,13 +11,15 @@ redirect_from:
 Research publications for fans of Machine Learning and Human-Computer Interaction.
 
 {% assign pubsByYear = site.categories.papers | sort: 'path' | reverse | group_by: 'year' %}
+{% assign row = 0 %}
 <div class="pubs l-page">
 {% for y in pubsByYear %}
 <section class="pub-year" aria-labelledby="pubs-{{ y.name }}">
 	<h2 class="pub-year__head" id="pubs-{{ y.name }}">{{ y.name }} <span class="pub-year__n">{{ y.items | size }} {% if y.items.size == 1 %}paper{% else %}papers{% endif %}</span></h2>
 	<ol class="pub-list">
 		{% for pub in y.items %}
-		{% include pub-entry.html pub=pub %}
+		{% assign row = row | plus: 1 %}
+		{% include pub-entry.html pub=pub row=row %}
 		{% endfor %}
 	</ol>
 </section>

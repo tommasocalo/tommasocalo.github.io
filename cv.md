@@ -2,8 +2,6 @@
 layout: cv
 title: CV
 permalink: cv/
-jsarr:
-- js/scripts.js
 ---
 
 <h1 id="cv-title"><a href="{{ site.url }}">Tommaso Calò</a></h1>
@@ -170,5 +168,3 @@ My research bridges <b>Human–Computer Interaction</b> and <b>Artificial Intell
 {% for reference in site.data.references %}
 {% include cv/reference.html reference=reference %}
 {% endfor %}
-
-[cv]: {{ site.url }}/cv.pdf "My CV."

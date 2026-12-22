@@ -1,3 +1,6 @@
+---
+layout: script
+---
 /* The glass of the site: what its stylesheet (_sass/_glass.scss) cannot do by
  * itself. The pieces are the buttons (the home page's three, the round social
  * buttons, the floating theme toggle) and the panes (the home page's cards
@@ -13,6 +16,7 @@
 (function () {
   'use strict';
 
+  var root = document.documentElement;
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   var buttons = all('#everything-else > a, .social-link, .theme-toggle--float');
   var panes = all('.cover, .news--home .news-timeline__item, .footer-links');
@@ -39,11 +43,10 @@
    * colour on a line where it turns at the rim. It takes three passes over a
    * piece where one would do, so only a piece of up to SMALL square px has
    * it. A larger one is a pane, whose veil would hide the colour anyway: all
-   * its colours bend together, and its map is drawn at half the detail.
+   * its colours bend together.
    */
   var RIM = 0.28, RIM_MIN = 6, RIM_MAX = 13, RISE = 0.45, ROUND = 3, BASE = 1.2, INDEX = 1.5, SPLIT = 0.1;
   var STEPS = 128;        /* samples across the rim                          */
-  var FINE = 2;           /* map pixels per CSS pixel, for a small piece     */
   var SMALL = 20000;
 
   /* Only Chromium draws a backdrop through an SVG filter. Safari and Firefox
@@ -65,9 +68,9 @@
     return { at: out, most: most };
   }
 
-  /* The map for a box w by h with corners of radius r and a rim b wide, at
-     fine map pixels to the px: red is the shift along x and green the shift
-     along y, as shares of the greatest shift, with half for none.
+  /* The map for a box w by h with corners of radius r and a rim b wide, a
+     map pixel to the px: red is the shift along x and green the shift along
+     y, as shares of the greatest shift, with half for none.
 
      A small piece has its map as one picture (whole). A pane's is not one
      picture the size of the pane. Away from the rim there is no shift, and
@@ -76,20 +79,24 @@
      plain grey: a small picture for each corner, and for each side one line
      across the rim, to be stretched along the side. A browser sends a
      filter's pictures along with every frame it draws through it, and a
-     picture the size of a pane cost each such frame several ms. */
-  function chart(w, h, r, b, fine, whole) {
+     picture the size of a pane cost each such frame several ms. (For the same
+     reason no map is drawn finer than this: at twice the detail the buttons'
+     took a quarter of a frame's work, and looked the same.) */
+  function chart(w, h, r, b, whole) {
     var p = bend(b), ix = w / 2 - r, iy = h / 2 - r;
     var e = Math.ceil(Math.max(b, r));          /* the side of a corner's picture, px */
 
     /* The map from (x0, y0), n by m px, as a picture. */
     function part(x0, y0, n, m) {
-      var W = Math.max(1, Math.round(n * fine)), H = Math.max(1, Math.round(m * fine));
+      var W = Math.max(1, Math.round(n)), H = Math.max(1, Math.round(m));
       var c = document.createElement('canvas');
       c.width = W; c.height = H;
-      var cx = c.getContext('2d'), im = cx.createImageData(W, H), d = im.data;
+      /* Kept off the graphics card (willReadFrequently): fetching each of
+         these small pictures back from it took most of a page's first frame. */
+      var cx = c.getContext('2d', { willReadFrequently: true }), im = cx.createImageData(W, H), d = im.data;
       for (var j = 0; j < H; j++) {
         for (var i = 0; i < W; i++) {
-          var x = x0 + (i + 0.5) / fine - w / 2, y = y0 + (j + 0.5) / fine - h / 2;
+          var x = x0 + i + 0.5 - w / 2, y = y0 + j + 0.5 - h / 2;
           /* How far in from the outline this point is, and which way is out. */
           var qx = Math.abs(x) - ix, qy = Math.abs(y) - iy, nx, ny, deep;
           if (qx > 0 && qy > 0) { var l = Math.sqrt(qx * qx + qy * qy) || 1; deep = r - l; nx = qx / l; ny = qy / l; }
@@ -117,17 +124,17 @@
 
     /* The sides first, each a px into the corners at its ends, and the
        corners over them: no seam shows where two parts meet. */
-    var parts = [], line = 2 / fine, side;
+    var parts = [], side;
     if (w > e * 2) {
       [0, h - e].forEach(function (y0) {
-        side = part(w / 2 - line / 2, y0, line, e);
+        side = part(w / 2 - 1, y0, 2, e);
         side.x = e - 1; side.width = w - e * 2 + 2;
         parts.push(side);
       });
     }
     if (h > e * 2) {
       [0, w - e].forEach(function (x0) {
-        side = part(x0, h / 2 - line / 2, e, line);
+        side = part(x0, h / 2 - 1, e, 2);
         side.y = e - 1; side.height = h - e * 2 + 2;
         parts.push(side);
       });
@@ -154,16 +161,25 @@
   ];
   var RISE_MS = 380;      /* a new lens comes up to strength over this long   */
 
-  /* A lens does not appear at full strength: the bending grows from nothing,
-     quickly at first, so that a line behind the rim is seen to turn and not
-     to jump. */
+  /* A lens that comes to a page already on the screen does not appear at full
+     strength: the bending grows from nothing, quickly at first, so that a
+     line behind the rim is seen to turn and not to jump. In the first frame
+     of a page loaded again, or brought in by a transition, there is nothing
+     to grow from: the glass was there a moment ago, with its lens. */
+  var shown = false;
+  requestAnimationFrame(function () { requestAnimationFrame(function () { shown = true; }); });
+
   function rise(lens) {
+    function set(e) {
+      lens.bends.forEach(function (bent, i) { bent.setAttribute('scale', lens.reach * lens.by[i] * e); });
+    }
+    if (still.matches || (!shown && (root.classList.contains('again') || root.classList.contains('via-transition')))) { set(1); return; }
     var t0 = 0;
     requestAnimationFrame(function step(t) {
       if (!lens.node.parentNode) return;
       t0 = t0 || t;
-      var k = still.matches ? 1 : Math.max(0, Math.min(1, (t - t0) / RISE_MS)), e = 1 - Math.pow(1 - k, 3);
-      lens.bends.forEach(function (bent, i) { bent.setAttribute('scale', lens.reach * lens.by[i] * e); });
+      var k = Math.max(0, Math.min(1, (t - t0) / RISE_MS));
+      set(1 - Math.pow(1 - k, 3));
       if (k < 1) requestAnimationFrame(step);
     });
   }
@@ -180,7 +196,7 @@
     }
     var small = w * h <= SMALL;
     var b = Math.min(r, Math.max(RIM_MIN, Math.min(RIM_MAX, Math.min(w, h) * RIM)));
-    var m = chart(w, h, r, b, small ? FINE : 1, small);
+    var m = chart(w, h, r, b, small);
     var f = node('filter', { id: id, x: 0, y: 0, width: '100%', height: '100%', 'color-interpolation-filters': 'sRGB' });
     var lens = { node: f, reach: m.reach, bends: [], by: [] };
     /* The map: one picture, or its parts one over the other on the grey of
@@ -213,10 +229,6 @@
     return id;
   }
 
-  /* While a page transition is drawing the buttons they have no lens: the
-     browser would put it on its picture of them, and bend their labels. */
-  var arriving = null;
-
   /* A piece has a lens only over the wall. On a page without one, and on a
      phone, where the wall is not drawn, it stands on the bare page and there
      is nothing behind it to bend. */
@@ -228,18 +240,17 @@
   function afloat(el) { return getComputedStyle(el).position === 'fixed'; }
 
   function fit(el, w, h) {
-    var lensed = w && h && !arriving && !opaque.matches && (walled() || afloat(el));
+    var lensed = w && h && !opaque.matches && (walled() || afloat(el));
     var r = lensed ? Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2) : 0;
     if (r < RIM_MIN) el.style.removeProperty('--lens');
     else el.style.setProperty('--lens', 'url(#' + filterFor(w, h, r) + ')');
   }
 
   if (lenses) {
-    /* A button's first size has its lens at once. While a piece's size is
-       changing (a window being dragged wider) it goes without, and has a new
-       one when the size has held for SETTLE ms. A pane waits that long for
-       its first one too, while the page around it is still being laid out.
-       The filters no piece uses any more are thrown away. */
+    /* A piece's first size has its lens at once. While its size is changing
+       (a window being dragged wider) it goes without, and has a new one when
+       the size has held for SETTLE ms. The filters no piece uses any more are
+       thrown away. */
     var SETTLE = 140, sized = new Map(), waiting = 0;
     var refit = function () {
       waiting = 0;
@@ -258,8 +269,8 @@
         var box = e.borderBoxSize && e.borderBoxSize[0], el = e.target;
         var w = box ? box.inlineSize : el.offsetWidth, h = box ? box.blockSize : el.offsetHeight, was = sized.get(el);
         sized.set(el, [w, h]);
-        if (!was && buttons.indexOf(el) >= 0) fit(el, w, h);
-        else if (!was || was[0] !== w || was[1] !== h) { el.style.removeProperty('--lens'); changed = true; }
+        if (!was) fit(el, w, h);
+        else if (was[0] !== w || was[1] !== h) { el.style.removeProperty('--lens'); changed = true; }
       });
       if (changed) { clearTimeout(waiting); waiting = setTimeout(refit, SETTLE); }
     });
@@ -274,19 +285,6 @@
       clearTimeout(waiting);
       waiting = setTimeout(refit, SETTLE);
     }, { passive: true });
-
-    /* The transition that brings the page in: the one under way when this
-       script starts (kept by the script in _includes/head.html), or one that
-       starts later, when the page comes back from the back-forward cache. */
-    var arrive = function (transition) {
-      if (!transition || !transition.finished) return;
-      arriving = transition;
-      refit();
-      var over = function () { if (arriving === transition) { arriving = null; refit(); } };
-      transition.finished.then(over, over);
-    };
-    window.addEventListener('pagereveal', function (e) { arrive(e.viewTransition); });
-    arrive(window.__arrival);
   }
 
   /* --- the light ----------------------------------------------------------

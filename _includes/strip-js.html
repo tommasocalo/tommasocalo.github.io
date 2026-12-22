@@ -1,0 +1,26 @@
+{%- comment -%}
+  A script without its comments, its indentation and its empty lines, which
+  are half of it: they are for whoever reads the source, not for visitors.
+  Param: code.
+
+  It is plain text work. What it takes for a comment is everything between a
+  slash with a star and a star with a slash, and any line that starts with two
+  slashes: neither may stand inside a string or a regular expression.
+{%- endcomment -%}
+{%- capture newline %}
+{% endcapture -%}
+{%- assign pieces = include.code | split: "/*" -%}
+{%- capture bare -%}
+{%- for piece in pieces -%}
+{%- if forloop.first -%}{{ piece }}{%- else -%}
+{%- assign rest = piece | split: "*/" -%}
+{%- for r in rest offset: 1 -%}{%- unless forloop.first -%}*/{%- endunless -%}{{ r }}{%- endfor -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign lines = bare | split: newline -%}
+{%- for line in lines -%}
+{%- assign l = line | strip -%}
+{%- assign start = l | slice: 0, 2 -%}
+{%- if l != "" and start != "//" -%}{{ l }}{{ newline }}{%- endif -%}
+{%- endfor -%}

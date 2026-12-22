@@ -32,16 +32,9 @@
   'use strict';
 
   var root = document.querySelector('.news--home');
-  if (!root) return;
-  // `data-carousel`, not `data-motion`: news-motion.js owns the latter, and two
-  // scripts claiming the same wheel events fight. The symptom is a gesture
-  // that sometimes moves the deck, sometimes the page, with no pattern.
-  var mode = root.getAttribute('data-carousel') || 'off';
-  if (mode === 'off') return;
-
-  var frame = root.querySelector('.news-carousel');
-  var list = root.querySelector('.news-timeline');
-  if (!frame || !list) return;
+  var frame = root && root.querySelector('.news-carousel.is-deck');
+  var list = frame && frame.querySelector('.news-timeline');
+  if (!list) return;
 
   var items = Array.prototype.slice.call(list.children);
   if (items.length < 2) return;                   // nothing to wind through
@@ -65,13 +58,14 @@
   var STIFFNESS = 62;       // saturation: the last push moves almost nothing
   var PAD_GAIN = 0.30;      // trackpad: ~333px of travel per entry
   var WHEEL_UNIT = 42;      // mouse: ~2.4 notches per entry
-  var HOLD = 260;           // ms of static friction before the pull decays.
-                            // MUST exceed a mouse's 125-200ms inter-notch gap,
-                            // or the accumulator bleeds out between notches and
-                            // a wheel can never cross the threshold at all:
-                            // a bug a trackpad never shows.
+  var HOLD = 260;           // ms of static friction before the pile springs
+                            // back
   var DECAY = 170;
   var GESTURE_GAP = 140;    // silence longer than this ends the gesture
+  var PATIENCE = 1500;      // a wheel turned slowly makes a gesture of each
+                            // notch: across a silence no longer than this
+                            // they still add up, or it would lean the pile
+                            // for ever and never wind it
   var COMMIT_LOCK = 240;    // min ms between commits
   var DUR = 380;            // step animation
 
@@ -81,6 +75,8 @@
   var pull = 0;             // current rubber-band displacement, px
   var owned = false;        // this gesture belongs to the deck
   var landed = false;       // this gesture has brought the deck to an end
+  var sideways = false;     // this gesture is one to the side
+  var beats = 0;            // how many events this gesture has had
   var lastEvent = 0, lastCommit = 0, decayTimer = 0, raf = 0;
   var animating = false;
 
@@ -194,10 +190,7 @@
     return MAX_PULL * Math.tanh(Math.abs(a) / STIFFNESS) * (a < 0 ? -1 : 1);
   }
 
-  // Stop any spring-back that is currently running. Without this the decay
-  // loop keeps overwriting `acc` from its own starting value every frame, so
-  // anything pushed while it is running is discarded: the symptom was needing
-  // ~15 notches for one step instead of ~3.
+  // Stop any spring-back that is currently running.
   function halt() {
     window.clearTimeout(decayTimer);
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -206,14 +199,15 @@
   function relax() {
     halt();
     decayTimer = window.setTimeout(function () {
+      // Only the pile goes back. What was pushed so far is kept, for a notch
+      // that may still come (PATIENCE).
       var t0 = performance.now(), a0 = acc;
       (function decay() {
-        var k = Math.exp(-(performance.now() - t0) / DECAY);
-        acc = a0 * k;
-        pull = pullFor(acc);
+        var a = a0 * Math.exp(-(performance.now() - t0) / DECAY);
+        pull = pullFor(a);
         lean(false);
-        if (Math.abs(acc) > 1) raf = requestAnimationFrame(decay);
-        else { acc = 0; pull = 0; lean(true); }
+        if (Math.abs(a) > 1) raf = requestAnimationFrame(decay);
+        else { pull = 0; lean(true); }
       })();
     }, HOLD);
   }
@@ -222,15 +216,32 @@
   function onWheel(e) {
     if (reduced.matches || coarseNow()) return;
     if (e.ctrlKey) return;                       // pinch-zoom is not ours
-    var now = performance.now();
-    var dy = e.deltaY;
-    if (e.deltaMode === 1) dy *= 16;             // Firefox reports lines
-    else if (e.deltaMode === 2) dy *= frame.clientHeight;
+    // The unit first: only a page that asks for it before the distance is
+    // told by Firefox that it is a mouse's wheel, which it counts in lines.
+    var unit = e.deltaMode, dx = e.deltaX, dy = e.deltaY;
+    var now = performance.now(), idle = now - lastEvent, fresh = idle > GESTURE_GAP;
+    lastEvent = now;
+    if (fresh) {                                 // a new gesture starts unclaimed
+      if (beats > 2 || idle > PATIENCE) acc = 0;
+      beats = 0; owned = false; landed = false;
+      sideways = Math.abs(dx) > Math.abs(dy) * 1.5 && (!dy || Math.abs(dx) > 3);
+    }
+    beats++;
+    // A gesture to the side is the browser's, which goes back and forward
+    // with it. Which of the two a gesture is, is decided by how it starts: the
+    // browser too asks only then whether the page wants it for itself. (A
+    // finger on its way down may start a px or two to the side: not one of
+    // those.) One it has begun to scroll the page with is left to it.
+    if (sideways || !e.cancelable) return;
+    if (!dy) { e.preventDefault(); return; }
+    if (unit === 1) dy *= 16;
+    else if (unit === 2) dy *= frame.clientHeight;
+    // A mouse's wheel comes in large single steps, a trackpad as a fast
+    // stream of small ones. Gains differ so that both need roughly the same
+    // real effort.
+    var isWheel = unit === 1 || (Math.abs(dy) >= 100 && dy % 1 === 0);
 
     var dir = dy > 0 ? 1 : -1;
-    var fresh = now - lastEvent > GESTURE_GAP;
-    if (fresh) { acc = 0; owned = false; landed = false; }   // a new gesture starts unclaimed
-    lastEvent = now;
 
     if ((dir > 0 && index >= last()) || (dir < 0 && index === 0)) {
       // At an end. Three stages: (1) the tail of the gesture that wound the
@@ -250,8 +261,7 @@
       // to its place.
       if (landed || animating) return;
       halt();
-      var isW = Math.abs(dy) >= 100 && Math.abs(dy) % 1 === 0;
-      acc += (isW ? dir * WHEEL_UNIT : dy * PAD_GAIN) * 0.45;
+      acc += (isWheel ? dir * WHEEL_UNIT : dy * PAD_GAIN) * 0.45;
       acc = Math.max(-90, Math.min(90, acc));
       pull = pullFor(acc);
       lean(false);
@@ -263,9 +273,6 @@
     owned = true;
     halt();
 
-    // Mouse wheels arrive as large discrete deltas, trackpads as a fast stream
-    // of small ones. Gains differ so both need roughly the same real effort.
-    var isWheel = Math.abs(dy) >= 100 && Math.abs(dy) % 1 === 0;
     acc += isWheel ? dir * WHEEL_UNIT : dy * PAD_GAIN;
 
     // Effort spent while a step is still animating still counts. Dropping it
@@ -379,7 +386,6 @@
     resizeTimer = window.setTimeout(sync, 150);
   });
 
-  reduced.addEventListener('change', sync);
-  coarse.addEventListener('change', sync);
+  [reduced, coarse].forEach(function (query) { if (query.addEventListener) query.addEventListener('change', sync); });
   sync();
 })();

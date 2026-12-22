@@ -1,0 +1,9 @@
+{%- comment -%}
+  The address of the lighter copy of a picture (_tools/web-images.py), or of
+  the picture itself where there is none. Param: src, as in a page's front
+  matter: /images/papers/27-genui-chi.jpg.
+{%- endcomment -%}
+{%- assign web_stem = include.src | remove_first: "/images/" | split: "." | first -%}
+{%- assign web_path = web_stem | prepend: "/images/web/" | append: ".webp" -%}
+{%- assign web_file = site.static_files | where: "path", web_path | first -%}
+{%- if web_file -%}{{ site.baseurl }}{{ web_path }}{%- else -%}{{ site.baseurl }}{{ include.src }}{%- endif -%}

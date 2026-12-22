@@ -33,14 +33,6 @@ p {
 a {
   color: $blue;
   text-decoration: none;
-  // text-decoration-color: $light-blue;
-
-  // -webkit-transition: 0.15s color ease;
-  //    -moz-transition: 0.15s color ease;
-  //     -ms-transition: 0.15s color ease;
-  //      -o-transition: 0.15s color ease;
-  //         transition: 0.15s color ease;
-
 }
 
 // :focus-visible, not :focus: on iOS a tap focuses the link and the style
@@ -53,7 +45,6 @@ a:hover, a:focus-visible {
 }
 
 hr {
-  // position: relative;
   margin: 1.5rem 0;
   border: 0;
   border-top: 1px solid $border-color;

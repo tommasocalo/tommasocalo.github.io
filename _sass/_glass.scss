@@ -51,15 +51,21 @@
 // A backdrop is a layer of its own, which the browser puts together again
 // at every frame. The deck has twelve panes in one place: only the one on top
 // has a backdrop, and the others are a lip of fill and rim under it. On a
-// phone, where no wall is drawn and the deck stands on the bare page, none of
-// its panes has one: a backdrop there would show nothing.
+// phone no wall is drawn, and what a piece of glass stands on is the bare
+// page: a backdrop there would show nothing, and no piece has one. (Safari
+// also draws such layers a moment after the rest of a page loaded again.)
 .news-carousel .news-timeline__item.is-offstage {
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
 }
 
 @media screen and (max-width: 767px) {
-	.news--home .news-timeline__item {
+	.cover,
+	.news--home .news-timeline__item,
+	.footer-links,
+	#everything-else > a,
+	.social-link,
+	.theme-toggle--float {
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
@@ -223,7 +229,6 @@
 // cheap — exactly the complaint. Chips are plain, crisp chrome: quiet solid
 // surface, hairline, and a full accent fill on hover with no underline.
 #cv .pub-misc a,
-.news-timeline__links .pub-misc a,
 .cover-links > .pub-misc > a {
 	background-color: color-mix(in srgb, var(--surface-raised) 72%, transparent);
 	border: 1px solid var(--border);
@@ -233,7 +238,6 @@
 }
 
 #cv .pub-misc a:hover,
-.news-timeline__links .pub-misc a:hover,
 .cover-links > .pub-misc > a:hover {
 	background-color: var(--accent);
 	border-color: var(--accent);
@@ -320,7 +324,6 @@
 	.news-years__chip,
 	.news-timeline__title a,
 	#cv .pub-misc a,
-	.news-timeline__links .pub-misc a,
 	.cover-links > .pub-misc > a,
 	#paper-materials a {
 		transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
@@ -329,7 +332,6 @@
 	.news-more:active,
 	.news-years__chip:active,
 	#cv .pub-misc a:active,
-	.news-timeline__links .pub-misc a:active,
 	.cover-links > .pub-misc > a:active,
 	#paper-materials a:active {
 		background-image: linear-gradient(120deg, var(--press-a), var(--press-b));
@@ -375,7 +377,6 @@
 	}
 
 	#cv .pub-misc a:hover,
-	.news-timeline__links .pub-misc a:hover,
 	.cover-links > .pub-misc > a:hover {
 		background-color: color-mix(in srgb, var(--surface-raised) 72%, transparent);
 		border-color: var(--border);
