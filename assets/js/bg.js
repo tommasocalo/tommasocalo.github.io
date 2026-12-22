@@ -7,10 +7,10 @@ layout: script
  * as the page scrolls. Now and then one of them resolves: its wobbly pencil
  * boxes ease into crisp components (a bar, inputs with a caret, a chart,
  * toggles, buttons), each part arriving in reading order, stays a while and
- * relaxes back into a sketch. Behind the text the wall is fainter and never
- * more than a sketch, except under a pane of glass, whose own veil is what
- * protects the words on it: a mockup resolves in the margins and behind the
- * glass.
+ * relaxes back into a sketch. That happens in the margins alone: behind the
+ * column of text, whether the words stand on the bare wall or on a pane of
+ * glass, a mockup is always a sketch and keeps still. There the wall is also
+ * fainter, except under the glass, whose own veil protects the words on it.
  * Under a pointer a pane is also a lens: what is behind it moves as if the
  * glass were liquid (FLOWMAP, further down).
  *
@@ -63,7 +63,7 @@ layout: script
     var a = cs.getPropertyValue('--art-accent-rgb').trim().split(/[\s,]+/).map(Number);
     if (i.length === 3 && !i.some(isNaN)) INK = i;
     if (a.length === 3 && !a.some(isNaN)) ACC = a;
-    frames.forEach(function (f) { f.hushed = null; });
+    frames.forEach(function (f) { f.still = null; });
   }
   function ink(al) { return 'rgba(' + INK[0] + ',' + INK[1] + ',' + INK[2] + ',' + al + ')'; }
   function acc(al) { return 'rgba(' + ACC[0] + ',' + ACC[1] + ',' + ACC[2] + ',' + al + ')'; }
@@ -280,8 +280,8 @@ layout: script
   /* Most mockups are at rest at any time, and at rest a mockup is always the
      same few hundred strokes: they are worked out once, kept as three paths
      (its outline, its lines, its hatching) and drawn where the mockup is, in
-     the colour asked for if it is not the wall's own (hush, below). */
-  function atRest(f, colour, much) {
+     the colour asked for if it is not the wall's own (place, below). */
+  function atRest(f, colour) {
     if (!f.rest) {
       var outline = new Path2D(), lines = new Path2D(), hatch = new Path2D();
       pRect(outline, 0, 0, f.w, f.h, f.seed, 3.2, 7, 1);
@@ -294,7 +294,7 @@ layout: script
     ctx.lineWidth = 1;
     ctx.translate(f.x, f.sy);
     f.rest.forEach(function (path) {
-      if (colour) { ctx.strokeStyle = colour; ctx.globalAlpha = path[1] * much; } else ctx.strokeStyle = ink(path[1]);
+      if (colour) { ctx.strokeStyle = colour; ctx.globalAlpha = path[1]; } else ctx.strokeStyle = ink(path[1]);
       ctx.stroke(path[0]);
     });
     ctx.translate(-f.x, -f.sy);
@@ -353,13 +353,13 @@ layout: script
     }
   }
 
-  /* The column of text is kept quiet: from its left edge to its right one the
-     wall has 30% of its ink, and stays a sketch; from EASE px off them it has
-     all of it. This is painted into the picture and not laid over it (a mask
-     would stand still on the screen while the lens under a pointer moves the
-     wall). */
-  /* The blocks of a page, and the years of Publications, which on a wide
-     window stand further out than the list they belong to. */
+  /* The column of text is kept quiet. From the left edge of the page's blocks
+     to the right one the wall is a sketch that keeps still, and has 30% of its
+     ink where no glass is over it; from EASE px off them it has all of it, and
+     a life of its own. This is painted into the picture and not laid over it
+     (a mask would stand still on the screen while the lens under a pointer
+     moves the wall). The years of Publications are among the blocks: on a
+     wide window they stand further out than the list they belong to. */
   var BLOCKS = 'main > *, .pub-year';
   var QUIET = 0.30, EASE = 130, colL = 0, colR = 0, colInk = null, colAll = null;
   function measureColumn() {
@@ -369,55 +369,42 @@ layout: script
       if (!b.width) return;
       colL = Math.min(colL, b.left - 16); colR = Math.max(colR, b.right + 16);
     });
-    colInk = across([0, 0, 0], 0, function (g) { return g * (1 - QUIET); });
-    colAll = across([0, 0, 0], 0, function (g) { return g; });
+    colInk = across([0, 0, 0], 0, 1 - QUIET);
+    colAll = across([0, 0, 0], 0, 1);
   }
   /* How far into the column a point is: 0 out of it, 1 from its edge on. */
   function into(x) { return Math.max(0, Math.min(1, (x - colL) / EASE + 1, (colR - x) / EASE + 1)); }
-  /* A colour that changes across the window with that, for what is drawn from
-     a corner x0 px from the window's. */
-  function across(rgb, x0, much) {
-    var g = ctx.createLinearGradient(-x0, 0, W - x0, 0), xs = [0, W];
-    for (var s = 0; s <= 4; s++) xs.push(colL - EASE * s / 4, colR + EASE * s / 4);
-    xs.filter(function (x) { return x >= 0 && x <= W; }).sort(function (a, b) { return a - b; })
-      .forEach(function (x) { g.addColorStop(x / W, 'rgba(' + rgb + ',' + much(into(x)) + ')'); });
+  /* A colour that comes in with that, up to as much of it as is asked for: for
+     what is drawn from a corner x0 px from the window's. */
+  function across(rgb, x0, most) {
+    var g = ctx.createLinearGradient(-x0, 0, W - x0, 0);
+    [0, colL - EASE, colL, colR, colR + EASE, W].filter(function (x) { return x >= 0 && x <= W; }).sort(function (a, b) { return a - b; })
+      .forEach(function (x) { g.addColorStop(x / W, 'rgba(' + rgb + ',' + most * into(x) + ')'); });
     return g;
   }
 
-  /* The column where no glass is over it, all of it or as much as is asked
-     for: its ink is taken down, and what is resolving in it is a sketch. */
-  function hush(much) {
+  /* A mockup on the wall. The part of it that is in the column is the sketch
+     it is at rest, whatever the rest of it is doing. */
+  function place(f) {
+    var a = into(f.x), b = into(f.x + f.w);
+    if (f.r < 0.002 || a + b === 2) { atRest(f); return; }
+    drawFrame(f);
+    if (!(a + b)) return;
     ctx.save();
-    ctx.globalAlpha = much;
     ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = colInk;
-    ctx.fillRect(0, 0, W, H);
-    for (var i = 0; i < frames.length; i++) {
-      var f = frames[i];
-      if (f.r < 0.002 || f.sy > H + 40 || f.sy + f.h < -40 || !(into(f.x) || into(f.x + f.w))) continue;
-      ctx.globalAlpha = much;
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = colAll;
-      ctx.fillRect(f.x - 12, f.sy - 12, f.w + 24, f.h + 24);
-      ctx.globalCompositeOperation = 'source-over';
-      if (!f.hushed) f.hushed = across(INK, f.x, function (g) { return g * (1 - g * (1 - QUIET)); });
-      atRest(f, f.hushed, much);
-    }
+    ctx.fillStyle = colAll;
+    ctx.fillRect(f.x - 12, f.sy - 12, f.w + 24, f.h + 24);
+    ctx.globalCompositeOperation = 'source-over';
+    atRest(f, f.still || (f.still = across(INK, f.x, 1)));
     ctx.restore();
   }
 
-  /* How much of a mockup would be seen to resolve: the part of it that is in
-     the window, and out of the column or behind a pane. */
-  function inSight(f) {
-    var seen = 0;
-    for (var i = 0; i < 5; i++) {
-      for (var j = 0; j < 6; j++) {
-        var x = f.x + f.w * (i + 0.5) / 5, y = f.sy + f.h * (j + 0.5) / 6;
-        if (x < 0 || x > W || y < 0 || y > H) continue;
-        if (into(x) < 0.5 || glassBox.some(function (b, g) { return glassOn[g] > 0 && x > b.left && x < b.right && y > b.top && y < b.bottom; })) seen++;
-      }
-    }
-    return seen / 30;
+  /* How much of a mockup is in the window and out of the column: as much of it
+     as is seen to resolve. */
+  function outside(f) {
+    var left = Math.min(f.x + f.w, colL - EASE / 2) - Math.max(f.x, 0);
+    var right = Math.min(f.x + f.w, W) - Math.max(f.x, colR + EASE / 2);
+    return (Math.max(0, left) + Math.max(0, right)) / f.w;
   }
 
   function render() {
@@ -440,7 +427,7 @@ layout: script
     for (var i = 0; i < frames.length; i++) {
       var f = frames[i];
       if (f.sy > H + 40 || f.sy + f.h < -40) continue;
-      drawFrame(f);
+      place(f);
     }
     /* The scene goes to the lens BEFORE the column is quieted, and only when
        a pane has the pointer in it. Behind a glass pane the sketch is at full
@@ -466,7 +453,9 @@ layout: script
       if (ga < 1) partial.push([gr, grad2, ga]);
     }
     ctx.clip('evenodd');
-    hush(1);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = colInk;
+    ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
     /* THE GLASS IS A LENS under the pointer: the scene behind the pane the
@@ -482,7 +471,10 @@ layout: script
       ctx.beginPath();
       ctx.roundRect(pr.left, pr.top, pr.width, pr.height, partial[pi][1]);
       ctx.clip();
-      hush(1 - partial[pi][2]);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = 1 - partial[pi][2];
+      ctx.fillStyle = colInk;
+      ctx.fillRect(pr.left, pr.top, pr.width, pr.height);
       ctx.restore();
     }
 
@@ -989,7 +981,7 @@ layout: script
       autos.forEach(function (ev) { under[ev.i] = true; });
       var free = [], able = 0;
       frames.forEach(function (f, i) {
-        if (f.sy <= -40 || f.sy + f.h >= H + 40 || inSight(f) < 0.35) return;
+        if (f.sy <= -40 || f.sy + f.h >= H + 40 || outside(f) < 0.35) return;
         able++;
         if (!under[i]) free.push(i);
       });
