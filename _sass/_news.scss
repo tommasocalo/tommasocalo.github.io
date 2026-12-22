@@ -476,10 +476,37 @@
     margin-bottom: 0.3rem;
 }
 
-// Images stay on /news/: one entry with a photo would make the whole pile
-// three times as tall.
+// The pile is as tall as its tallest entry, and one with a photo in the flow
+// would make it three times as tall. The photo takes what its entry leaves of
+// the pane instead: here the end of it, from top to bottom, and on a phone a
+// band under the text (below). Heads are in the upper part of a photo of
+// people, which is the part to keep.
 .news-timeline-wrapper--home .news-timeline__media {
-    display: none;
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: 38%;
+    max-width: none;
+    margin: 0;
+    // The pane's corner less the margin around the photo: the two curves have
+    // one centre.
+    border-radius: 10px;
+}
+
+.news-timeline-wrapper--home .news-timeline__media img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 33%;
+}
+
+// Static, so that the photo is placed in the pane and not in the text's box.
+.news--home .has-photo .news-timeline__content {
+    position: static;
+    margin-right: 40%;
 }
 
 // On a wide screen the pane's text starts on the edge of the text column and
@@ -495,6 +522,34 @@
 @media screen and (max-width: $mobile) {
     .news--home .news-timeline__item {
         padding: 0.9rem 1rem 1rem;
+    }
+}
+
+// On a phone a pane is narrow, and tall, as the longest entry is there: the
+// photo is a band under its entry's text, as tall as what is left of the pane,
+// which it does not make any taller.
+@media screen and (max-width: 540px) {
+    .news--home .has-photo:first-child,
+    .js .news-carousel.is-deck .news-timeline__item.has-photo:nth-child(n) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .news--home .has-photo .news-timeline__content {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        margin-right: 0;
+    }
+
+    .news-timeline-wrapper--home .news-timeline__media {
+        position: relative;
+        top: auto;
+        right: auto;
+        bottom: auto;
+        flex: 1 1 6rem;
+        width: auto;
+        margin: 0.8rem -0.5rem -0.5rem;
     }
 }
 

@@ -53,8 +53,18 @@ layout: script
     return left(kind, first);
   }
 
-  function pick() {
+  /* On a phone the chips are one line that is swiped (_sass/_pubs.scss): the
+     one in use is brought onto the screen, with a little of the next. */
+  function reach(chip, how) {
+    var line = bar.getBoundingClientRect(), box = chip.getBoundingClientRect(), by = 0;
+    if (box.left - 40 < line.left) by = box.left - 40 - line.left;
+    else if (box.right + 40 > line.right) by = box.right + 40 - line.right;
+    if (by && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: bar.scrollLeft + by, behavior: how });
+  }
+
+  function pick(chip) {
     var papers = show();
+    reach(chip, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
     said.textContent = papers + (papers === 1 ? ' paper' : ' papers');
     /* What comes up from further down the list is there at once: it is not
        being scrolled to (site.js). */
@@ -70,10 +80,10 @@ layout: script
       var of = chip.getAttribute('data-kind');
       if (!of) first = false;
       kind = of === kind ? '' : of;
-      pick();
+      pick(chip);
     });
   });
-  own.addEventListener('click', function () { first = !first; pick(); });
+  own.addEventListener('click', function () { first = !first; pick(own); });
 
   /* A number that gets shorter leaves its chip as wide as it is, and the ones
      after it where they are. */
@@ -83,5 +93,8 @@ layout: script
   var asked = /[?&]kind=([a-z-]+)/.exec(location.search);
   if (asked && chips.some(function (chip) { return chip.getAttribute('data-kind') === asked[1]; })) kind = asked[1];
   first = /[?&]author=first(&|$)/.test(location.search);
-  if (kind || first) show();
+  if (kind || first) {
+    show();
+    reach(bar.querySelector('[aria-pressed="true"]'), 'auto');
+  }
 }());

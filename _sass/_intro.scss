@@ -78,8 +78,8 @@
 	background: $black-05;
 }
 
-// The headline: two lines, and three on a phone. Between a phone and a small
-// tablet its size follows the window.
+// The headline, on two lines. In a window too narrow for its full size, its
+// size follows the window's width.
 #intro-statement {
 	margin: 0 0 2rem;
 	color: var(--text-display);
@@ -108,18 +108,6 @@
 @media screen and (max-width: 622px) {
 	#intro-statement {
 		font-size: 9vw;
-	}
-}
-
-@media screen and (max-width: 440px) {
-	#intro-statement {
-		max-width: 9.6em;
-	}
-}
-
-@media screen and (max-width: 377px) {
-	#intro-statement {
-		font-size: 2.125rem;
 	}
 }
 
@@ -251,10 +239,79 @@
 	}
 }
 
-// A narrow window has no room for the contacts beside the name. The bar at the
-// foot of the page has them all.
+// On a phone the contacts have no room beside the name: they stand under it,
+// and the portrait is as tall as the two together.
 @media screen and (max-width: 540px) {
+	#intro-wrapper {
+		margin-top: 2.75rem;
+	}
+
+	#intro-title-wrapper {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: 1rem;
+		margin-bottom: 1.6rem;
+	}
+
+	#intro-image-wrapper {
+		grid-row: 1 / span 2;
+		width: 5.5rem;
+		height: 5.5rem;
+	}
+
+	#intro-title-text-wrapper {
+		margin-left: 0;
+	}
+
+	#intro-title {
+		font-size: 1.5rem;
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+	}
+
+	#intro-subtitle {
+		font-size: var(--fs-400);
+	}
+
 	#intro-title-socials {
-		display: none;
+		gap: 0.5rem;
+		margin: 0.45rem 0 0;
+	}
+
+	.social-link {
+		width: 2.5rem;
+		height: 2.5rem;
+	}
+
+	#intro-statement {
+		margin-bottom: 1.4rem;
+		font-size: 8.4vw;
+		line-height: 1.08;
+	}
+}
+
+// The narrowest: the portrait and the contacts give up a little, so that the
+// five of them still stand on one line beside it.
+@media screen and (max-width: 374px) {
+	#intro-title-wrapper {
+		column-gap: 0.8rem;
+	}
+
+	#intro-image-wrapper {
+		width: 4.75rem;
+		height: 4.75rem;
+	}
+
+	#intro-title {
+		font-size: var(--fs-700);
+	}
+
+	#intro-title-socials {
+		gap: 0.35rem;
+	}
+
+	.social-link {
+		width: 2.25rem;
+		height: 2.25rem;
 	}
 }

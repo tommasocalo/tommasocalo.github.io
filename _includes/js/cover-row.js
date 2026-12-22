@@ -1,10 +1,10 @@
 /* The home page's row of featured papers, on a phone.
  *
- * Up to 599px the papers stand side by side in one row that is swiped
- * (_sass/_cover.scss). The two arrows under the row do what a swipe does, one
- * paper at a time, and the place beside them ("3 of 9") says which paper the
- * row is at. Either way works at any time: an arrow scrolls the row, and the
- * place follows the row however it was moved.
+ * Up to 599px the papers after the first stand side by side in one row that is
+ * swiped (_sass/_cover.scss). The two arrows under the row do what a swipe
+ * does, one paper at a time, and the place beside them ("3 of 8") says which
+ * paper the row is at. Either way works at any time: an arrow scrolls the row,
+ * and the place follows the row however it was moved.
  *
  * Wider than that the papers are a grid and the stylesheet keeps the arrows
  * out of sight. With this file absent the row is swiped as before.
@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var row = document.querySelector('.cover-grid');
+  var row = document.querySelector('.cover-row');
   var pager = document.querySelector('.cover-pager .pager');
   if (!row || !pager) return;
 
@@ -30,18 +30,21 @@
   var width = 0;
 
   // Where the row rests with each card in turn at its start: the card's left
-  // edge, less the margin the row keeps before it, and never past the end
-  // (where the last cards stop together).
+  // edge, less the margin the row keeps before it, and never past the end.
+  // The last paper is seen from the end already, with the way to the full
+  // list beside it: a stop of its own just before that would be a press of an
+  // arrow with next to nothing to show for it.
   function measure() {
     width = window.innerWidth;
     var max = row.scrollWidth - row.clientWidth;
     stops = [];
     if (max > 1) {
-      var box = row.getBoundingClientRect();
+      var box = row.getBoundingClientRect(), near = cards[0].offsetWidth / 3;
       var lead = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
       cards.forEach(function (c) {
         var x = Math.min(max, Math.max(0, c.getBoundingClientRect().left - box.left + row.scrollLeft - lead));
-        if (!stops.length || x > stops[stops.length - 1] + 1) stops.push(x);
+        if (stops.length && x - stops[stops.length - 1] < near) stops.pop();
+        stops.push(x);
       });
     }
     // The arrows are there only where the row is one that is swiped (the

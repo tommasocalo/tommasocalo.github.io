@@ -39,23 +39,27 @@ title: Home
 </p>
 <div class="cover-grid l-page">
    {% assign selectedPublications = site.categories.papers | where: "selected", true | sort: 'path' | reverse %}
-   {% for feature in selectedPublications %}
-   {% assign lead = forloop.first %}
-   {% include feature.html feature=feature lead=lead %}
+   {% for feature in selectedPublications limit: 1 %}
+   {% include feature.html feature=feature lead=true %}
    {% endfor %}
-   <a class="cover cover--more" href="{{ site.baseurl }}/publications/">
-      <span class="cover-more__count">{{ site.categories.papers | size }} papers</span>
-      <span class="cover-more__label">All publications <span class="cover-more__arrow" aria-hidden="true">&rarr;</span></span>
-   </a>
+   <div class="cover-row">
+      {% for feature in selectedPublications offset: 1 %}
+      {% include feature.html feature=feature %}
+      {% endfor %}
+      <a class="cover cover--more" href="{{ site.baseurl }}/publications/">
+         <span class="cover-more__count">{{ site.categories.papers | size }} papers</span>
+         <span class="cover-more__label">All publications <span class="cover-more__arrow" aria-hidden="true">&rarr;</span></span>
+      </a>
+   </div>
 </div>
 {% comment %}
-  On a phone the papers are one row that is swiped, and these arrows do what a
-  swipe does (_includes/js/cover-row.js; _sass/_cover.scss, which shows them
-  there and nowhere else).
+  On a phone the papers after the first are one row that is swiped, and these
+  arrows do what a swipe does (_includes/js/cover-row.js; _sass/_cover.scss,
+  which shows them there and nowhere else).
 {% endcomment %}
 <div class="cover-pager l-page">
    <div class="pager">
-      <span class="pager__pos" aria-live="polite">1 of {{ selectedPublications | size }}</span>
+      <span class="pager__pos" aria-live="polite">1 of {{ selectedPublications | size | minus: 1 }}</span>
       <button type="button" class="pager__btn" data-dir="-1" aria-label="Previous paper" disabled>
          <span class="pager__chev pager__chev--left" aria-hidden="true"></span>
       </button>

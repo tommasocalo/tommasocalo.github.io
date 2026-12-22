@@ -13,7 +13,7 @@
 {% assign headline = n.headline | default: n.title %}
 {% assign target = n.link | default: n.url %}
 
-<li class="news-timeline__item{% if n.id == include.newest_id %} is-newest{% endif %}{% if include.pile and include.pile > 0 %} is-offstage{% endif %}"
+<li class="news-timeline__item{% if n.image %} has-photo{% endif %}{% if n.id == include.newest_id %} is-newest{% endif %}{% if include.pile and include.pile > 0 %} is-offstage{% endif %}"
     id="news-e-{{ n.slug }}"
     data-kind="{{ kind }}"{% if include.pile %} style="--pile: {{ include.pile }}"{% endif %}>
 
@@ -40,8 +40,8 @@
     </div>
 
     {% if n.image %}
-    {% comment %} The newest entry's picture is on screen as the News page arrives, and is asked for with it. {% endcomment %}
-    <a class="news-timeline__media" href="{{ target }}"><img src="{% include web-image.html src=n.image %}" alt="{{ n.image_alt | default: headline }}"{% if n.image_width and n.image_height %} width="{{ n.image_width }}" height="{{ n.image_height }}"{% endif %}{% if include.pile or n.id != include.newest_id %} loading="lazy"{% endif %} decoding="sync"></a>
+    {% comment %} The newest entry's picture is on screen as the News page arrives, and on a wide window as the home page does: it is asked for with the page. {% endcomment %}
+    <a class="news-timeline__media" href="{{ target }}"><img src="{% include web-image.html src=n.image %}" alt="{{ n.image_alt | default: headline }}"{% if n.image_width and n.image_height %} width="{{ n.image_width }}" height="{{ n.image_height }}"{% endif %}{% if n.id != include.newest_id %} loading="lazy"{% endif %} decoding="sync"></a>
     {% endif %}
 
     {% if n.projects or n.pdfs or n.project or n.pdf or n.links %}

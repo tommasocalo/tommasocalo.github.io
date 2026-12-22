@@ -1,11 +1,17 @@
 // The featured papers of the home page. The latest is across the page with its
-// figure large; the others are four to a row, a figure and a title each. On a
-// phone all of them are cards of one kind, in a row that is swiped. (A card's
-// surface, its border and its corners are the glass's, in _glass.scss.)
+// figure large; the others have a figure and a title each, four to a row, two
+// on a tablet, and on a phone in one row that is swiped. (A card's surface,
+// its border and its corners are the glass's, in _glass.scss.)
 .cover-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
+}
+
+// The papers after the first. Only on a phone are they a box of their own:
+// elsewhere they are cells of the grid, as the first is.
+.cover-row {
+  display: contents;
 }
 
 .cover {
@@ -48,10 +54,13 @@
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  padding: 0.25rem 0.85rem 0.8rem;
 }
 
 .cover-title {
+  font-size: var(--fs-350);
   font-weight: 600;
+  line-height: 1.35;
   color: $title-color;
   text-wrap: pretty;
 }
@@ -84,82 +93,71 @@
   font-weight: 600;
 }
 
-// From a tablet up: a small card has its figure, its title and where it came
-// out. What it says of itself and its links are on the paper's page.
-@media screen and (min-width: 600px) {
-  .cover-inner {
-    padding: 0.25rem 0.85rem 0.8rem;
-  }
-
-  .cover-title {
-    font-size: var(--fs-350);
-    line-height: 1.35;
-  }
-
-  .cover-venue, .cover-award {
-    padding-top: 0.35rem;
-  }
-
-  .cover:not(.cover--lead) .cover-subtitle,
-  .cover:not(.cover--lead) .cover-footer-wrapper {
-    display: none;
-  }
-
-  // The latest: where it came out over the title, then what it is about and
-  // its links.
-  .cover--lead {
-    grid-column-start: 1;
-    grid-column-end: -1;
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .cover--lead .cover-image {
-    flex: 0 0 57%;
-    padding: 0.75rem;
-  }
-
-  .cover--lead .cover-image > a {
-    border-radius: 9px;
-  }
-
-  .cover--lead .cover-inner {
-    padding: 1.4rem 1.75rem 1.4rem 1rem;
-  }
-
-  .cover--lead .cover-top {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .cover--lead .cover-venue {
-    order: -1;
-    padding: 0 0 0.6rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-subtle);
-  }
-
-  .cover--lead .cover-title {
-    font-size: 1.75rem;
-    line-height: 1.18;
-    letter-spacing: -0.018em;
-    text-wrap: balance;
-  }
-
-  .cover--lead .cover-subtitle {
-    padding-top: 0.7rem;
-    font-size: var(--fs-400);
-    line-height: 1.5;
-  }
-
-  .cover--lead .cover-footer-wrapper {
-    padding-top: 1.1rem;
-  }
+.cover-venue, .cover-award {
+  padding-top: 0.35rem;
 }
 
-@media screen and (min-width: 600px) and (max-width: 999px) {
+// What a small card's paper says of itself, and its links, are on the paper's
+// page.
+.cover:not(.cover--lead) .cover-subtitle,
+.cover:not(.cover--lead) .cover-footer-wrapper {
+  display: none;
+}
+
+// The latest: where it came out over the title, then what it is about and its
+// links.
+.cover--lead {
+  grid-column-start: 1;
+  grid-column-end: -1;
+  flex-direction: row;
+  align-items: center;
+}
+
+.cover--lead .cover-image {
+  flex: 0 0 57%;
+  padding: 0.75rem;
+}
+
+.cover--lead .cover-image > a {
+  border-radius: 9px;
+}
+
+.cover--lead .cover-inner {
+  padding: 1.4rem 1.75rem 1.4rem 1rem;
+}
+
+.cover--lead .cover-top {
+  display: flex;
+  flex-direction: column;
+}
+
+.cover--lead .cover-venue {
+  order: -1;
+  padding: 0 0 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.cover--lead .cover-title {
+  font-size: 1.75rem;
+  line-height: 1.18;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.cover--lead .cover-subtitle {
+  padding-top: 0.7rem;
+  font-size: var(--fs-400);
+  line-height: 1.5;
+}
+
+.cover--lead .cover-footer-wrapper {
+  padding-top: 1.1rem;
+}
+
+@media screen and (max-width: 999px) {
   .cover-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -171,7 +169,7 @@
 
 // Beside the figure there is no room for a title under this width: it goes
 // under it.
-@media screen and (min-width: 600px) and (max-width: 767px) {
+@media screen and (max-width: 767px) {
   .cover--lead {
     flex-direction: column;
     align-items: stretch;
@@ -183,6 +181,11 @@
 
   .cover--lead .cover-inner {
     padding: 0.5rem 1.25rem 1.25rem;
+  }
+
+  .cover--lead .cover-title {
+    font-size: 1.5rem;
+    line-height: 1.2;
   }
 }
 
@@ -266,16 +269,43 @@
   display: none;
 }
 
-// On a phone the cards sit side by side in one row that is swiped, each a
-// little narrower than the screen so the next one shows at the edge. The row
-// runs to the screen edges; its padding brings the first card back onto the
-// page margin and leaves room for the shadows.
+// On a phone the first paper is as wide as the page and the others stand side
+// by side under it, in a row that is swiped: one and a half at a time, so that
+// there is always one to go on to. The row runs to the screen edges; its
+// padding brings the first card back onto the page margin and leaves room for
+// the shadows.
 @media screen and (max-width: 599px) {
   .cover-grid {
+    display: block;
+  }
+
+  .cover--lead .cover-image {
+    padding: 0.5rem;
+  }
+
+  .cover--lead .cover-inner {
+    padding: 0.5rem 1rem 1rem;
+  }
+
+  .cover--lead .cover-venue {
+    padding-bottom: 0.35rem;
+  }
+
+  .cover--lead .cover-subtitle {
+    padding-top: 0.5rem;
+    font-size: var(--fs-350);
+    line-height: 1.45;
+  }
+
+  .cover--lead .cover-footer-wrapper {
+    padding-top: 0.75rem;
+  }
+
+  .cover-row {
     display: flex;
     gap: 0.75rem;
     margin: 0 -1rem;
-    padding: 0.25rem 1rem 1.25rem;
+    padding: 0.75rem 1rem 1.25rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -284,43 +314,32 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .cover-grid::-webkit-scrollbar {
+  .cover-row::-webkit-scrollbar {
     display: none;
   }
 
-  .cover-grid > .cover {
-    flex: 0 0 84%;
+  .cover-row > .cover {
+    flex: 0 0 59%;
     scroll-snap-align: start;
   }
 
-  .cover-inner {
-    justify-content: space-between;
-    padding: 0.5rem 1rem 1rem;
+  // The last stop of the row: the way to the full list, as tall as the cards,
+  // with the last paper beside it.
+  .cover-row > .cover:nth-last-child(2) {
+    scroll-snap-align: none;
   }
 
-  .cover-title {
-    font-size: var(--fs-600);
-    line-height: 1.3;
-  }
-
-  .cover-subtitle {
-    padding: 0.35rem 0;
-    font-size: var(--fs-300);
-    line-height: 1.35;
-  }
-
-  .cover-venue, .cover-award {
-    padding-bottom: 0.5rem;
-  }
-
-  // The last stop of the row: the way to the full list, as tall as the cards.
-  .cover-grid > .cover--more {
-    flex-basis: 62%;
+  .cover-row > .cover--more {
+    flex-basis: 52%;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
     padding: 1.25rem;
     scroll-snap-align: end;
+  }
+
+  .cover-more__label {
+    font-size: var(--fs-500);
   }
 
   // Under the row, on the right: which paper the row is at, and the two

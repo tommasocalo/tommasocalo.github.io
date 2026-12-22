@@ -1,9 +1,9 @@
 // The list of publications. Every title starts on the same edge as the page's
 // own, and the paper's figure stands beside it in the left gutter, where the
-// dates are on the News page. On a wide window a paper is a row between two
-// rules, with its year out in the margin ("The wide list", at the end). Over
-// the list, the chips that say which of the papers are shown
-// (assets/js/pubs-page.js).
+// dates are on the News page. On a phone, and on a wide window, a paper is a
+// row between two rules ("Rows", further down); on the widest its year is out
+// in the margin. Over the list, the chips that say which of the papers are
+// shown (assets/js/pubs-page.js).
 
 // --- the chips -----------------------------------------------------------------
 // As the News page's years, a step larger: these are pressed.
@@ -253,24 +253,70 @@
 	}
 }
 
-// On a phone a thumbnail small enough to fit beside the text would show
-// nothing.
-@media screen and (max-width: $mobile) {
-	.pub {
-		grid-template-columns: minmax(0, 1fr);
+// --- rows ----------------------------------------------------------------------
+// On a phone and on a wide window a paper is a row between two rules. Where it
+// came out has its short name there; the venue in full is on the paper's page.
+// A thesis has none, and no authors either: where it was written stands in
+// their place.
+@media screen and (max-width: $mobile), screen and (min-width: 984px) {
+	.pub-year__head {
+		margin-bottom: 0.6rem;
+		padding-left: 0;
 	}
 
-	.pub__thumb {
+	.pub-list {
+		border-bottom: 1px solid var(--border);
+	}
+
+	.pub {
+		border-top: 1px solid var(--border);
+	}
+
+	.pub__thumb img {
+		display: block;
+		width: 100%;
+	}
+
+	.pub__venue {
 		display: none;
 	}
 
-	.pub-year__head {
-		padding-left: 0;
+	.pub[data-kind="thesis"] .pub__venue {
+		display: block;
+		margin-top: 0.12rem;
+		font-style: normal;
+		color: var(--text-muted);
+	}
+}
+
+// --- the narrow list -------------------------------------------------------------
+// The figure is at the end of the row, so that the text keeps the page's edge.
+@media screen and (max-width: $mobile) {
+	.pub {
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 1rem;
+		padding: 0.95rem 0;
 	}
 
-	.pub-filters {
-		padding-left: 0;
-		margin-left: -0.6rem;
+	.pub__body {
+		grid-area: 1 / 1;
+	}
+
+	.pub__thumb {
+		grid-area: 1 / 2;
+		width: 8.5rem;
+		margin-top: 0.15rem;
+	}
+
+	.pub__title {
+		font-size: var(--fs-350);
+		line-height: 1.38;
+	}
+
+	.pub__authors,
+	.pub[data-kind="thesis"] .pub__venue {
+		font-size: 0.8125rem;
+		line-height: 1.45;
 	}
 
 	// Under where the paper came out, on a line of its own.
@@ -282,12 +328,48 @@
 		grid-area: 2 / 1 / auto / -1;
 		margin: -0.05rem 0 0.15rem;
 	}
+
+	// The chips are one line. It runs to the edges of the screen and is swiped
+	// where it is longer than that, as the home page's row of papers is.
+	.pub-filters {
+		flex-wrap: nowrap;
+		margin: 0.5rem -1rem 0;
+		padding: 0.25rem 1rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+
+	.pub-filters::-webkit-scrollbar {
+		display: none;
+	}
+
+	.pub-filters__chip {
+		flex: none;
+	}
+
+	.pub-filters__chip--own {
+		margin-left: 0.35rem;
+	}
+}
+
+// Beside the text of a phone a whole figure would be too small to see: it is
+// cut to a square, which shows its middle.
+@media screen and (max-width: 540px) {
+	.pub__thumb {
+		width: 6rem;
+	}
+
+	.pub__thumb img {
+		aspect-ratio: 1 / 1;
+		border-radius: 10px;
+	}
 }
 
 // --- the wide list -------------------------------------------------------------
-// A paper is a row between two rules: its figure, its title and its authors,
-// and in a column of their own where it came out and its links. Its year
-// stands over the papers of that year.
+// The figure first, then the title and the authors, and in a column of their
+// own where the paper came out and its links. Its year stands over the papers
+// of that year.
 @media screen and (min-width: 984px) {
 	.pub-year {
 		margin-top: 2.4rem;
@@ -299,17 +381,10 @@
 
 	.pub-year__head {
 		gap: 0.7rem;
-		margin-bottom: 0.6rem;
-		padding-left: 0;
-	}
-
-	.pub-list {
-		border-bottom: 1px solid var(--border);
 	}
 
 	.pub {
 		padding: 0.75rem 0;
-		border-top: 1px solid var(--border);
 	}
 
 	.pub__thumb {
@@ -317,8 +392,6 @@
 	}
 
 	.pub__thumb img {
-		display: block;
-		width: 100%;
 		transition: border-color 0.16s ease;
 	}
 
@@ -355,19 +428,6 @@
 		margin: 0.2rem 0 0;
 		letter-spacing: 0.02em;
 		text-transform: none;
-	}
-
-	// The venue in full is on the paper's page. A thesis has none, and no
-	// authors either: where it was written stands in their place.
-	.pub__venue {
-		display: none;
-	}
-
-	.pub[data-kind="thesis"] .pub__venue {
-		display: block;
-		margin-top: 0.12rem;
-		font-style: normal;
-		color: var(--text-muted);
 	}
 
 	.pub__meta {
