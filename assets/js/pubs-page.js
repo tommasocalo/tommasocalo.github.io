@@ -4,9 +4,12 @@ layout: script
 /* The Publications page: which of the papers are shown.
  *
  * The chips over the list keep the papers of one kind, those with the site's
- * author as their first, or both. What is chosen is part of the page's
- * address (?kind=journal&author=first), so a page loaded again or gone back
- * to has it still, from its first frame, and a list can be sent as a link.
+ * author as their first, or both; All is all of them again, whatever was
+ * chosen, and so is a chip pressed twice. The number on a chip is how many
+ * papers it leaves, with what is chosen beside it. The choice is part of the
+ * page's address (?kind=journal&author=first), so a page loaded again or gone
+ * back to has it still, from its first frame, and a list can be sent as a
+ * link.
  *
  * Without this file the whole list is there and the chips are not
  * (_sass/_pubs.scss).
@@ -22,23 +25,32 @@ layout: script
   var years = all('.pub-year').map(function (el) { return { el: el, rows: all('.pub', el), count: el.querySelector('.pub-year__n') }; });
   var kind = '', first = false;
 
+  function fits(row, of, own) { return (!of || row.getAttribute('data-kind') === of) && (!own || row.hasAttribute('data-own')); }
+  /* How many papers that leaves: the theses are not counted. */
+  function left(of, own) {
+    return years.reduce(function (n, year) { return n + (year.count ? year.rows.filter(function (row) { return fits(row, of, own); }).length : 0); }, 0);
+  }
+  function mark(chip, on, n) {
+    chip.setAttribute('aria-pressed', String(on));
+    chip.querySelector('span').textContent = n;
+  }
+
   function show() {
-    var papers = 0;
     years.forEach(function (year) {
-      var left = 0;
+      var n = 0;
       year.rows.forEach(function (row) {
-        var on = (!kind || row.getAttribute('data-kind') === kind) && (!first || row.hasAttribute('data-own'));
-        row.hidden = !on;
-        if (on) left++;
+        row.hidden = !fits(row, kind, first);
+        if (!row.hidden) n++;
       });
-      year.el.hidden = !left;
-      if (!year.count) return;                      /* the theses are not counted */
-      year.count.textContent = left + (left === 1 ? ' paper' : ' papers');
-      papers += left;
+      year.el.hidden = !n;
+      if (year.count) year.count.textContent = n + (n === 1 ? ' paper' : ' papers');
     });
-    chips.forEach(function (chip) { chip.setAttribute('aria-pressed', String(chip.getAttribute('data-kind') === kind)); });
-    own.setAttribute('aria-pressed', String(first));
-    return papers;
+    chips.forEach(function (chip) {
+      var of = chip.getAttribute('data-kind');
+      if (of) mark(chip, of === kind, left(of, first)); else mark(chip, !kind && !first, left('', false));
+    });
+    mark(own, first, left(kind, true));
+    return left(kind, first);
   }
 
   function pick() {
@@ -53,8 +65,19 @@ layout: script
     try { history.replaceState(history.state, '', location.pathname + (q.length ? '?' + q.join('&') : '') + location.hash); } catch (e) {}
   }
 
-  chips.forEach(function (chip) { chip.addEventListener('click', function () { kind = chip.getAttribute('data-kind'); pick(); }); });
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var of = chip.getAttribute('data-kind');
+      if (!of) first = false;
+      kind = of === kind ? '' : of;
+      pick();
+    });
+  });
   own.addEventListener('click', function () { first = !first; pick(); });
+
+  /* A number that gets shorter leaves its chip as wide as it is, and the ones
+     after it where they are. */
+  all('span', bar).forEach(function (n) { if (n.parentNode !== bar) n.style.minWidth = n.textContent.length + 'ch'; });
 
   /* The choice the address comes with. */
   var asked = /[?&]kind=([a-z-]+)/.exec(location.search);

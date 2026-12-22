@@ -3,8 +3,7 @@ layout: default
 bg: true
 ---
 {% case page.type %}
-  {% when "journal" %}{% assign paper_kind = "Journal article" %}
-  {% when "conference" %}{% assign paper_kind = "Conference paper" %}
+  {% when "journal", "conference" %}{% assign paper_kind = "Full paper" %}
   {% when "extended-abstract" %}{% assign paper_kind = "Extended abstract" %}
   {% when "workshop" %}{% assign paper_kind = "Workshop paper" %}
   {% else %}{% assign paper_kind = "Paper" %}

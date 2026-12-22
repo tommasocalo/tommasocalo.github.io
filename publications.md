@@ -45,21 +45,29 @@ Research publications for fans of Machine Learning and Human-Computer Interactio
 	<h2 class="pub-year__head" id="pubs-theses">Theses</h2>
 	<ol class="pub-list">
 		<li class="pub" data-kind="thesis" data-own>
-			<div class="pub__thumb" aria-hidden="true"></div>
+			<a class="pub__thumb" href="{{ site.baseurl }}/phd-thesis.pdf" tabindex="-1" aria-hidden="true"><img src="{{ site.baseurl }}/images/papers/thumbs/25-phd-thesis.webp" alt="" width="800" height="400" loading="lazy" decoding="sync"></a>
 			<div class="pub__body">
-				<p class="pub__meta"><span class="pub__where">Ph.D. dissertation</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">2025</span></p>
-				<h3 class="pub__title"><a href="{{ site.baseurl }}/phd-thesis.pdf">From Human Representations to AI Realization: Algorithms and Tools for Creating and Refining Interactive Systems</a></h3>
-				<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
-				<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/phd-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
+				<div class="pub__main">
+					<h3 class="pub__title"><a href="{{ site.baseurl }}/phd-thesis.pdf">From Human Representations to AI Realization: Algorithms and Tools for Creating and Refining Interactive Systems</a></h3>
+					<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
+				</div>
+				<div class="pub__side">
+					<p class="pub__meta"><span class="pub__where">Ph.D. dissertation</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">2025</span></p>
+					<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/phd-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
+				</div>
 			</div>
 		</li>
 		<li class="pub" data-kind="thesis" data-own>
-			<div class="pub__thumb" aria-hidden="true"></div>
+			<a class="pub__thumb" href="{{ site.baseurl }}/projects/finsum/" tabindex="-1" aria-hidden="true"><img src="{{ site.baseurl }}/images/papers/thumbs/21-msc-thesis.webp" alt="" width="800" height="400" loading="lazy" decoding="sync"></a>
 			<div class="pub__body">
-				<p class="pub__meta"><span class="pub__where">Master thesis</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">2021</span></p>
-				<h3 class="pub__title"><a href="{{ site.baseurl }}/projects/finsum/">Financial Time Series Summarization</a></h3>
-				<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
-				<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/papers/tommaso-calo-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
+				<div class="pub__main">
+					<h3 class="pub__title"><a href="{{ site.baseurl }}/projects/finsum/">Financial Time Series Summarization</a></h3>
+					<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
+				</div>
+				<div class="pub__side">
+					<p class="pub__meta"><span class="pub__where">Master thesis</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">2021</span></p>
+					<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/papers/tommaso-calo-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
+				</div>
 			</div>
 		</li>
 	</ol>

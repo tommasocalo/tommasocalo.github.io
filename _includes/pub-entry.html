@@ -1,30 +1,38 @@
 {% comment %}
   One row of the publications list. Params: pub; row, its place in the list.
   The pictures of the first rows, which are on screen as the page arrives,
-  are asked for with it, the others once they are scrolled to.
+  are asked for with it, the others once they are scrolled to. A phone shows
+  none (_sass/_pubs.scss), and is given an empty one for those.
   et-al: true in a paper's front matter says its `authors` are only the first
   of a longer list.
+  Where a paper came out: a conference with its year, a journal without one;
+  no EA (extended abstracts) nor WS (workshop), which the line under it says.
 {% endcomment %}
 {% assign pub = include.pub %}
 {% case pub.type %}
-  {% when "journal" %}{% assign pub_kind = "Journal article" %}
-  {% when "conference" %}{% assign pub_kind = "Conference paper" %}
+  {% when "journal", "conference" %}{% assign pub_kind = "Full paper" %}
   {% when "extended-abstract" %}{% assign pub_kind = "Extended abstract" %}
   {% when "workshop" %}{% assign pub_kind = "Workshop paper" %}
   {% else %}{% assign pub_kind = "Paper" %}
 {% endcase %}
+{% assign pub_where = pub.venue-shorthand | remove: " EA" | remove: " WS" | default: pub.venue %}
 <li class="pub" data-kind="{{ pub.type }}"{% if pub.authors.first == "Tommaso Calò" %} data-own{% endif %}>
 	{% if pub.image %}
-	<a class="pub__thumb" href="{{ pub.url }}" tabindex="-1" aria-hidden="true"><img src="{{ pub.thumb | default: pub.image }}" alt="" width="800" height="400"{% if include.row > 4 %} loading="lazy"{% endif %} decoding="sync"></a>
+	<a class="pub__thumb" href="{{ pub.url }}" tabindex="-1" aria-hidden="true">{% if include.row > 9 %}<img src="{{ pub.thumb | default: pub.image }}" alt="" width="800" height="400" loading="lazy" decoding="sync">{% else %}<picture><source media="(max-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="{{ pub.thumb | default: pub.image }}" alt="" width="800" height="400" decoding="sync"></picture>{% endif %}</a>
 	{% else %}
 	<div class="pub__thumb" aria-hidden="true"></div>
 	{% endif %}
 	<div class="pub__body">
-		<p class="pub__meta"><span class="pub__where">{{ pub.venue-shorthand | default: pub.venue }} {{ pub.year }}</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">{{ pub_kind }}</span>{% if pub.award %} <span class="pub__award">{% include icon.html name="trophy" %} {{ pub.award }}</span>{% endif %}</p>
-		<h3 class="pub__title"><a href="{{ pub.url }}">{{ pub.title }}</a></h3>
-		<p class="pub__authors">{% for person in pub.authors %}{% if person == "Tommaso Calò" %}<span class="pub__me">{{ person }}</span>{% else %}{{ person }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% if pub.et-al %}, et al.{% endif %}</p>
-		<p class="pub__venue">{{ pub.venue }}{% if pub.location %}, {{ pub.location }}{% endif %}</p>
-		{% comment %} cover-links: the chip row the cards use, so the chips are the same ones. {% endcomment %}
-		<div class="cover-links">{% include pub-links.html pub=pub %}</div>
+		<div class="pub__main">
+			<h3 class="pub__title"><a href="{{ pub.url }}">{{ pub.title }}</a></h3>
+			<p class="pub__authors">{% for person in pub.authors %}{% if person == "Tommaso Calò" %}<span class="pub__me">{{ person }}</span>{% else %}{{ person }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% if pub.et-al %}, et al.{% endif %}</p>
+			<p class="pub__venue">{{ pub.venue }}{% if pub.location %}, {{ pub.location }}{% endif %}</p>
+			{% if pub.award %}<p class="pub__award">{% include icon.html name="trophy" %} {{ pub.award }}</p>{% endif %}
+		</div>
+		<div class="pub__side">
+			<p class="pub__meta"><span class="pub__where">{{ pub_where }}{% unless pub.type == "journal" %} {{ pub.year }}{% endunless %}</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">{{ pub_kind }}</span></p>
+			{% comment %} cover-links: the chip row the cards use, so the chips are the same ones. {% endcomment %}
+			<div class="cover-links">{% include pub-links.html pub=pub %}</div>
+		</div>
 	</div>
 </li>
