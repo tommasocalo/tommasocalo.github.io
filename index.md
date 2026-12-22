@@ -58,13 +58,6 @@ title: Home
   which shows them there and nowhere else).
 {% endcomment %}
 <div class="cover-pager l-page">
-   <div class="pager">
-      <span class="pager__pos" aria-live="polite">1 of {{ selectedPublications | size | minus: 1 }}</span>
-      <button type="button" class="pager__btn" data-dir="-1" aria-label="Previous paper" disabled>
-         <span class="pager__chev pager__chev--left" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="pager__btn" data-dir="1" aria-label="Next paper">
-         <span class="pager__chev pager__chev--right" aria-hidden="true"></span>
-      </button>
-   </div>
+   {% assign rowCount = selectedPublications | size | minus: 1 %}
+   {% include pager.html count=rowCount prev="Previous paper" next="Next paper" way="left" %}
 </div>

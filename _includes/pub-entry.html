@@ -6,6 +6,8 @@
   of a longer list.
   Where a paper came out: a conference with its year, a journal without one;
   no EA (extended abstracts) nor WS (workshop), which the line under it says.
+  A title is written in the two parts its colon divides: on a phone the first
+  is the paper's name and the second goes under it, smaller.
 {% endcomment %}
 {% assign pub = include.pub %}
 {% case pub.type %}
@@ -14,6 +16,8 @@
   {% when "workshop" %}{% assign pub_kind = "Workshop paper" %}
   {% else %}{% assign pub_kind = "Paper" %}
 {% endcase %}
+{% assign pub_name = pub.title | split: ": " | first %}
+{% assign pub_rest = pub.title | remove_first: pub_name | remove_first: ": " %}
 {% assign pub_where = pub.venue-shorthand | remove: " EA" | remove: " WS" | default: pub.venue %}
 <li class="pub" data-kind="{{ pub.type }}"{% if pub.authors.first == "Tommaso Calò" %} data-own{% endif %}>
 	{% if pub.image %}
@@ -23,7 +27,7 @@
 	{% endif %}
 	<div class="pub__body">
 		<div class="pub__main">
-			<h3 class="pub__title"><a href="{{ pub.url }}">{{ pub.title }}</a></h3>
+			<h3 class="pub__title"><a href="{{ pub.url }}">{{ pub_name }}{% if pub_rest != "" %}<span class="pub__colon">: </span><span class="pub__rest">{{ pub_rest }}</span>{% endif %}</a></h3>
 			<p class="pub__authors">{% for person in pub.authors %}{% if person == "Tommaso Calò" %}<span class="pub__me">{{ person }}</span>{% else %}{{ person }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% if pub.et-al %}, et al.{% endif %}</p>
 			<p class="pub__venue">{{ pub.venue }}{% if pub.location %}, {{ pub.location }}{% endif %}</p>
 			{% if pub.award %}<p class="pub__award">{% include icon.html name="trophy" %} {{ pub.award }}</p>{% endif %}

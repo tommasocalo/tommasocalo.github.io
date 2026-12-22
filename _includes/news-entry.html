@@ -13,7 +13,7 @@
 {% assign headline = n.headline | default: n.title %}
 {% assign target = n.link | default: n.url %}
 
-<li class="news-timeline__item{% if n.image %} has-photo{% endif %}{% if n.id == include.newest_id %} is-newest{% endif %}{% if include.pile and include.pile > 0 %} is-offstage{% endif %}"
+<li class="news-timeline__item{% if n.image %} has-photo{% endif %}{% if n.id == include.newest_id %} is-newest{% endif %}{% if include.pile and include.pile > 0 %} is-offstage{% endif %}{% if include.pile == 1 %} is-next{% endif %}"
     id="news-e-{{ n.slug }}"
     data-kind="{{ kind }}"{% if include.pile %} style="--pile: {{ include.pile }}"{% endif %}>
 

@@ -48,7 +48,7 @@ Research publications for fans of Machine Learning and Human-Computer Interactio
 			<a class="pub__thumb" href="{{ site.baseurl }}/phd-thesis.pdf" tabindex="-1" aria-hidden="true"><img src="{{ site.baseurl }}/images/papers/thumbs/25-phd-thesis.webp" alt="" width="800" height="400" loading="lazy" decoding="sync"></a>
 			<div class="pub__body">
 				<div class="pub__main">
-					<h3 class="pub__title"><a href="{{ site.baseurl }}/phd-thesis.pdf">From Human Representations to AI Realization: Algorithms and Tools for Creating and Refining Interactive Systems</a></h3>
+					<h3 class="pub__title"><a href="{{ site.baseurl }}/phd-thesis.pdf">From Human Representations to AI Realization<span class="pub__colon">: </span><span class="pub__rest">Algorithms and Tools for Creating and Refining Interactive Systems</span></a></h3>
 					<p class="pub__venue">Politecnico di Torino, Turin, Italy</p>
 				</div>
 				<div class="pub__side">

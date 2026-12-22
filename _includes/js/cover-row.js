@@ -2,9 +2,9 @@
  *
  * Up to 599px the papers after the first stand side by side in one row that is
  * swiped (_sass/_cover.scss). The two arrows under the row do what a swipe
- * does, one paper at a time, and the place beside them ("3 of 8") says which
- * paper the row is at. Either way works at any time: an arrow scrolls the row,
- * and the place follows the row however it was moved.
+ * does, one paper at a time, and the points between them (_includes/js/pager.js)
+ * say which paper the row is at. Either way works at any time: an arrow scrolls
+ * the row, and the points follow the row however it was moved.
  *
  * Wider than that the papers are a grid and the stylesheet keeps the arrows
  * out of sight. With this file absent the row is swiped as before.
@@ -73,17 +73,22 @@
       b.disabled = parseInt(b.getAttribute('data-dir'), 10) > 0 ? i >= stops.length - 1 : i <= 0;
     });
     if (pos) pos.textContent = Math.min(i + 1, papers) + ' of ' + papers;
+    point(Math.min(i, papers - 1));
   }
 
-  // An arrow: the row goes to the next stop, and the place says so at once.
-  // A second press on the way counts from where the row is going.
-  function go(dir) {
+  // The row goes to a stop, and the place says so at once.
+  function to(i) {
     if (stops.length < 2) return;
-    var i = Math.min(stops.length - 1, Math.max(0, (bound === null ? nearest() : bound) + dir));
-    bound = i;
+    bound = Math.min(stops.length - 1, Math.max(0, i));
     paint();
-    row.scrollTo({ left: stops[i], behavior: still.matches ? 'auto' : 'smooth' });
+    row.scrollTo({ left: stops[bound], behavior: still.matches ? 'auto' : 'smooth' });
   }
+
+  // An arrow: the next stop. A second press on the way counts from where the
+  // row is going.
+  function go(dir) { to((bound === null ? nearest() : bound) + dir); }
+
+  var point = window.__points(pager, to);
 
   btns.forEach(function (b) {
     b.addEventListener('click', function () {

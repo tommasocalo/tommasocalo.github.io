@@ -92,13 +92,7 @@
 	z-index: 1;
 }
 
-.cover::before,
-.news--home .news-timeline__item::before,
-.footer-links::before,
-#everything-else > a::before,
-.social-link::before,
-.theme-toggle--float::before,
-.site-nav__bg::before {
+@mixin rim {
 	content: "";
 	position: absolute;
 	top: -1px;
@@ -123,6 +117,16 @@
 	mask-composite: exclude;
 }
 
+.cover::before,
+.news--home .news-timeline__item::before,
+.footer-links::before,
+#everything-else > a::before,
+.social-link::before,
+.theme-toggle--float::before,
+.site-nav__bg::before {
+	@include rim;
+}
+
 // The fill is a thin veil of page colour: enough that a sketch line passing
 // behind a label stays behind it, and no more, so the glass is seen through.
 // It is the same on every piece, on every page and at every width.
@@ -133,6 +137,24 @@
 .social-link,
 .theme-toggle--float {
 	background-color: var(--glass-pill);
+}
+
+// On a phone the pager is a capsule of the same glass (_pager.scss).
+@media screen and (max-width: 599px) {
+	.pager {
+		--lit-tl: 0.97;
+		--lit-tr: 0.26;
+		--lit-bl: 0.08;
+		--lit-br: 0.29;
+		position: relative;
+		border: 1px solid transparent;
+		background-color: var(--glass-pill);
+		box-shadow: var(--glass-bezel), var(--glass-drop);
+	}
+
+	.pager::before {
+		@include rim;
+	}
 }
 
 // --- the cards -----------------------------------------------------------------

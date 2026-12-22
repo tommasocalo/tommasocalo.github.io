@@ -140,18 +140,7 @@
   {% endcomment %}
   <div class="news-foot">
     {% if shown_count > 1 %}
-    <div class="pager">
-      <span class="pager__pos" aria-live="polite">1 of {{ shown_count }}</span>
-      {% comment %} CSS-drawn chevrons, not SVG: iOS Safari's repaint bug kept
-         eating the inline SVG after taps no matter how it was layered. Two
-         borders and a rotation cannot fail to paint (_sass/_pager.scss). {% endcomment %}
-      <button type="button" class="pager__btn" data-dir="-1" aria-label="Newer entry" disabled>
-        <span class="pager__chev pager__chev--up" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="pager__btn" data-dir="1" aria-label="Older entry">
-        <span class="pager__chev pager__chev--down" aria-hidden="true"></span>
-      </button>
-    </div>
+    {% include pager.html count=shown_count prev="Newer entry" next="Older entry" way="up" %}
     {% endif %}
 
     <a class="news-more" href="{{ site.baseurl }}/news">All news <span aria-hidden="true">&rarr;</span></a>

@@ -342,21 +342,12 @@
     font-size: var(--fs-500);
   }
 
-  // Under the row, on the right: which paper the row is at, and the two
-  // arrows that do what a swipe does (_includes/js/cover-row.js). Only where
-  // scripts run: without them the row is swiped and nothing else. It ends
-  // where the news' own row of arrows does.
+  // Under the middle of the row: which paper it is at, and the two arrows
+  // that do what a swipe does (_includes/js/cover-row.js). Only where scripts
+  // run: without them the row is swiped and nothing else.
   .js .cover-pager {
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    min-height: 44px;
-    padding: 0 calc(1rem + 1px) 0 0;
-  }
-
-  // The last arrow's box runs past its glyph: it is the glyph that stands on
-  // the margin, like the arrow of "All news" further up.
-  .cover-pager .pager__btn:last-child {
-    margin-right: -14px;
+    justify-content: center;
+    margin-top: -0.35rem;
   }
 }

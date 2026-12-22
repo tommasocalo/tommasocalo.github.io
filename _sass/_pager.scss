@@ -1,7 +1,8 @@
-// The pager: a place ("3 of 12") and two arrows. It stands under the home
-// page's deck of news, where it winds the pile (_includes/js/news-carousel.js),
-// and, on a phone, under the row of featured papers, where it does what a
-// swipe does (_includes/js/cover-row.js).
+// The pager: a place ("3 of 12") and two arrows (_includes/pager.html). It
+// stands under the home page's deck of news, where it winds the pile
+// (_includes/js/news-carousel.js), and, on a phone, under the row of featured
+// papers, where it does what a swipe does (_includes/js/cover-row.js). On a
+// phone it is a capsule, with a point for each entry ("On a phone", below).
 //
 // It is on the page as it arrives, at its first place, wherever scripts run
 // (.js on <html>, from _includes/js/start.js): were it to come
@@ -79,4 +80,89 @@
 	font-variant-numeric: tabular-nums;
 	color: var(--text-subtle);
 	white-space: nowrap;
+}
+
+.pager__points {
+	display: none;
+}
+
+// --- on a phone ----------------------------------------------------------------
+// A capsule of the same glass as the buttons at the top of the page
+// (_glass.scss), under the middle of what it goes through. Between its arrows
+// there is a point for each entry, and the one being read is drawn out: the
+// place in figures is still said to a screen reader. The deck is wound to the
+// side there, and its arrows point that way.
+@media screen and (max-width: 599px) {
+	.pager {
+		gap: 0;
+		border-radius: 999px;
+	}
+
+	.pager__pos {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+
+	.pager__btn {
+		position: relative;
+		width: 46px;
+		color: var(--text);
+	}
+
+	.pager__chev {
+		width: 9px;
+		height: 9px;
+	}
+
+	.pager__chev--up { transform: rotate(135deg) translate(-2px, -2px); }
+	.pager__chev--down { transform: rotate(-45deg) translate(-2px, -2px); }
+	.pager__btn:active .pager__chev--up { transform: rotate(135deg) translate(-2px, -2px) scale(0.85); }
+	.pager__btn:active .pager__chev--down { transform: rotate(-45deg) translate(-2px, -2px) scale(0.85); }
+
+	// A finger may go along them; up and down it scrolls the page.
+	.pager__points {
+		position: relative;
+		display: flex;
+		align-items: center;
+		height: 44px;
+		cursor: pointer;
+		touch-action: pan-y pinch-zoom;
+	}
+
+	.pager__points i {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 13px;
+		height: 100%;
+		transition: width 0.3s var(--ease);
+	}
+
+	.pager__points i::before {
+		content: "";
+		width: 6px;
+		height: 6px;
+		border-radius: 3px;
+		background-color: var(--border-strong);
+		transition: width 0.3s var(--ease), background-color 0.3s ease;
+	}
+
+	.pager__points .is-on {
+		width: 25px;
+	}
+
+	.pager__points .is-on::before {
+		width: 18px;
+		background-color: var(--text-strong);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pager__points i,
+	.pager__points i::before {
+		transition: none;
+	}
 }

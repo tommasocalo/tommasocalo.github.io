@@ -525,6 +525,48 @@
     }
 }
 
+// On a phone the deck is wound to the side, as the row of papers further down
+// is: an entry leaves to the left and comes back from there, with a finger or
+// at the arrows, which point that way (_includes/js/news-carousel.js,
+// _pager.scss). The panes are opaque there, as no wall is behind them, and the
+// entry under the one that a finger takes away (.is-held) can be whole.
+@media screen and (max-width: 599px) {
+    .news-carousel {
+        touch-action: pan-y pinch-zoom;
+    }
+
+    .js .news--home .news-timeline__item {
+        background-color: var(--surface);
+    }
+
+    .js .news-carousel.is-deck .news-timeline__item.is-past {
+        transform: translateX(var(--gone, -45%)) rotate(-2deg);
+    }
+
+    .js .news-carousel.is-moving .news-timeline__item {
+        transition-property: transform, opacity;
+    }
+
+    .js .news-carousel.is-moving .news-timeline__item > * {
+        transition: none;
+    }
+
+    .js .news-carousel.is-held .news-timeline__item.is-next {
+        clip-path: inset(-40px -24px -40px -24px);
+        opacity: 1;
+    }
+
+    .js .news-carousel.is-held .news-timeline__item.is-next > *,
+    .js .news-carousel.is-moving .news-timeline__item.is-going > * {
+        opacity: 1;
+    }
+
+    // Those between the two, when the deck goes further than the next one.
+    .js .news-carousel.is-moving .news-timeline__item.is-past:not(.is-going) {
+        visibility: hidden;
+    }
+}
+
 // On a phone a pane is narrow, and tall, as the longest entry is there: the
 // photo is a band under its entry's text, as tall as what is left of the pane,
 // which it does not make any taller.
@@ -781,6 +823,19 @@
 
 // "All news" closes the row, a little apart from the arrows.
 .news-foot .news-more { margin-left: 0.65rem; white-space: nowrap; }
+
+// On a phone the pager is a capsule and stands alone, under the middle of the
+// pile: the title of the section has the way to all the news, a thumb's reach
+// above. Without scripts there is no pager, and the link is here.
+@media screen and (max-width: 599px) {
+    .js .news-foot {
+        justify-content: center;
+        margin-top: -0.6rem;
+        padding: 0;
+    }
+
+    .js .news-foot .news-more { display: none; }
+}
 
 // The rail -----------------------------------------------------------------------
 // On a wide screen a timeline stands in the gutter beside the pile, in the
