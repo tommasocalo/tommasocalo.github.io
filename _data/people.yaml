@@ -51,3 +51,43 @@ Alexandra Gurita:
 Andrea Sillano:
   url: ""
   picture: andrea-sillano.jpg
+
+Lorenzo Cuccu:
+  url: ""
+  picture: lorenzo-cuccu.jpg
+
+Katja Pott:
+  url: https://www.bfh.ch/en/katja-pott
+  picture: katja-pott.jpg
+
+Eunhye Kim:
+  url: https://gracekim.me/
+  picture: eunhye-kim.jpg
+
+# No photo on the pages of either university: the placeholder stays.
+Chenyang Wang:
+  url: https://www.bfh.ch/en/chenyang-wang
+
+Thiemo Wambsganss:
+  url: https://thiemowa.github.io/
+  picture: thiemo-wambsganss.jpg
+
+Juho Kim:
+  url: https://juhokim.com/
+  picture: juho-kim.jpg
+
+Michaela Benk:
+  url: https://mbbenk.github.io/
+  picture: michaela-benk.jpg
+
+Raphaël Troncy:
+  url: https://www.eurecom.fr/en/people/troncy-raphael
+  picture: raphael-troncy.jpg
+
+Pasquale Lisena:
+  url: https://pasqlisena.github.io/
+  picture: pasquale-lisena.jpg
+
+Alex Argese:
+  url: https://alexargese.github.io/
+  picture: alex-argese.jpg

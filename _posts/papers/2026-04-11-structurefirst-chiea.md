@@ -13,8 +13,15 @@ venue-shorthand: CHI EA
 location: Barcelona, Spain
 year: 2026
 url: /papers/structurefirst
+pdf: /papers/26-structurefirst-chiea.pdf
 doi: 10.1145/3772363.3799344
 type: extended-abstract
+figure: /images/papers/figures/26-structurefirst-chiea.jpg
+figure-width: 1248
+figure-height: 661
+selected: false
+image: /images/papers/26-structurefirst-chiea.jpg
+thumb: /images/papers/thumbs/26-structurefirst-chiea.webp
 bibtex: |-
 
   @inproceedings{sillano2026structurefirst,

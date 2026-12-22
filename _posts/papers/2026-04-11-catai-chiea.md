@@ -17,7 +17,7 @@ pdf: /papers/26-catai-chiea.pdf
 doi: 10.1145/3772363.3799367
 type: extended-abstract
 figure: /images/papers/26-catai-chiea.jpg
-selected: true
+selected: false
 feature-title: AI-Assisted Exercise Creation for Teachers
 feature-description: A three-phase workflow model and authoring system that helps K-12 teachers create classroom exercises with AI.
 image: /images/papers/26-catai-chiea.jpg

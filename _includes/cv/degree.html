@@ -4,7 +4,8 @@
 
 {% if degree.thesis %}
 	<div class="cv-description">
-		Thesis: <a href="{{ degree.thesis-link }}"><i>{{ degree.thesis }}</i></a>
+		{% assign thesis_at = degree.thesis-link | default: degree.thesis-pdf %}
+		Thesis: {% if thesis_at %}<a href="{{ thesis_at }}"><i>{{ degree.thesis }}</i></a>{% else %}<i>{{ degree.thesis }}</i>{% endif %}
 	</div>
 {% endif %}
 

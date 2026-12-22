@@ -1,6 +1,6 @@
 <div class="cv-left-date">{{ teach.year }}</div>
 <div>{% if teach.class-url %}<a href="{{ teach.class-url }}"><b>{{ teach.position }}</b></a>{% else %}<b>{{ teach.position }}</b>{% endif %}</div>
-<div><i><a href="{{ teach.institution-url }}">{{ teach.institution }}</a>, {{ teach.location }}</i></div>
+<div><i>{% if teach.institution-url %}<a href="{{ teach.institution-url }}">{{ teach.institution }}</a>{% else %}{{ teach.institution }}{% endif %}, {{ teach.location }}</i></div>
 
 {% if teach.ta == true %}
 <div class="cv-description">
