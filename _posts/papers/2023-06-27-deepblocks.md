@@ -14,7 +14,7 @@ year: 2023
 url: /papers/deepblocks
 pdf: /papers/23-deepblocks-eics.pdf
 doi: 10.1145/3596454.3597181
-type: conference
+type: extended-abstract
 figure: /images/papers/23-deepblocks-eics.jpg
 selected: false
 feature-title: A Visual Programming Tool to Create Deep Learning Models

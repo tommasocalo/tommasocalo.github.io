@@ -14,7 +14,7 @@ year: 2024
 url: /papers/aibuilderlbr
 pdf: /papers/24-aibuilder-las.pdf
 doi: 10.1145/3657604.3664694
-type: conference
+type: extended-abstract
 figure: /images/papers/24-aibuilder-las.jpg
 selected: false
 feature-title: Generative AI Approaches for Creating Intelligent Tutor Interfaces

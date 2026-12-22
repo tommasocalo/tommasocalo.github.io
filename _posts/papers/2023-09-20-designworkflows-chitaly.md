@@ -12,7 +12,7 @@ location: "Turin, Italy"
 year: 2023
 url: /papers/designworkflows
 pdf: /papers/23-designworkflows-chitaly.pdf
-type: conference
+type: extended-abstract
 figure: /images/papers/figures/23-designworkflows-chitaly.jpg
 figure-width: 1600
 figure-height: 628
