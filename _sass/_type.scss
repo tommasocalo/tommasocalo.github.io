@@ -30,18 +30,28 @@ p {
   margin-bottom: 0.75rem;
 }
 
+// What a link looks like with a pointer on it, or the keyboard. Not a finger:
+// Safari takes a touch for a pointer, also that of a finger which is on the
+// link only to scroll the page, and keeps the look on until something else is
+// touched. (:focus-visible and not :focus, for the same reason: a tap focuses
+// the link, and it stayed lit after going back.)
+@mixin pointed {
+  &:focus-visible { @content; }
+
+  @media (hover: hover) {
+    &:hover { @content; }
+  }
+}
+
 a {
   color: $blue;
   text-decoration: none;
-}
 
-// :focus-visible, not :focus: on iOS a tap focuses the link and the style
-// sticks after navigating back — links stayed dark and underlined as if held.
-// Keyboard users keep the full treatment.
-a:hover, a:focus-visible {
-  color: $dark-blue;
-  text-decoration: underline;
-  text-decoration-color: $light-silver;
+  @include pointed {
+    color: $dark-blue;
+    text-decoration: underline;
+    text-decoration-color: $light-silver;
+  }
 }
 
 hr {

@@ -3,8 +3,8 @@ layout: script
 ---
 /* The glass of the site: what its stylesheet (_sass/_glass.scss) cannot do by
  * itself. The pieces are the buttons (the home page's three, the round social
- * buttons, the floating theme toggle) and the panes (the home page's cards
- * and its deck of news, the bar at the foot of every page).
+ * buttons, the floating theme toggle), the panes (the home page's cards and
+ * its deck of news, the bar at the foot of every page) and the bar at the top.
  *
  *  - The lens. What is behind a piece bends at its rim, as it does behind a
  *    slab of glass with a rounded edge. The bending is worked out from the
@@ -20,7 +20,9 @@ layout: script
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   var buttons = all('#everything-else > a, .social-link, .theme-toggle--float');
   var panes = all('.cover, .news--home .news-timeline__item, .footer-links');
-  var els = buttons.concat(panes);
+  /* The bar's capsule, which is an element behind its links. */
+  var bars = all('.site-nav__bg');
+  var els = buttons.concat(panes, bars);
   if (!els.length) return;
 
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,8 +46,17 @@ layout: script
    * piece where one would do, so only a piece of up to SMALL square px has
    * it. A larger one is a pane, whose veil would hide the colour anyway: all
    * its colours bend together.
+   *
+   * What goes under the bar at the top is the page, and words under words are
+   * read with effort however thick the veil. So the middle of the bar is satin:
+   * the page is out of focus there by SATIN px, under a second veil, and it
+   * comes into focus towards the rim, which bends it. How far from the rim a
+   * point is, the map says already: it holds a shift along the rim and none
+   * further in. CLEAR is the share of the greatest shift, turned upside down,
+   * from which the rim is wholly clear.
    */
   var RIM = 0.28, RIM_MIN = 6, RIM_MAX = 13, RISE = 0.45, ROUND = 3, BASE = 1.2, INDEX = 1.5, SPLIT = 0.1;
+  var SATIN = 6, CLEAR = 1.7;
   var STEPS = 128;        /* samples across the rim                          */
   var SMALL = 20000;
 
@@ -172,6 +183,9 @@ layout: script
   function rise(lens) {
     function set(e) {
       lens.bends.forEach(function (bent, i) { bent.setAttribute('scale', lens.reach * lens.by[i] * e); });
+      /* A bar that has no lens yet is satin all over: the rim clears as the
+         bending grows. */
+      if (lens.core) lens.core.setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ' + -CLEAR * e + ' ' + -CLEAR * e + ' 0 0 1');
     }
     if (still.matches || (!shown && (root.classList.contains('again') || root.classList.contains('via-transition')))) { set(1); return; }
     var t0 = 0;
@@ -184,9 +198,28 @@ layout: script
     });
   }
 
+  /* The satin middle of a bar, over the page as the rim bends it: the page out
+     of focus, and the second veil (--glass-satin) over that, both only as far
+     as the core, which is opaque where the map holds no shift. Gives the step
+     that says how far that is (see rise). */
+  function middle(f) {
+    function add(name, attrs) { return f.appendChild(node(name, attrs)); }
+    var far = add('feComponentTransfer', { 'in': 'map', result: 'far' });
+    far.appendChild(node('feFuncR', { type: 'table', tableValues: '1 0 1' }));
+    far.appendChild(node('feFuncG', { type: 'table', tableValues: '1 0 1' }));
+    var core = add('feColorMatrix', { 'in': 'far', type: 'matrix', result: 'core' });
+    add('feGaussianBlur', { 'in': 'SourceGraphic', stdDeviation: SATIN, result: 'soft' });
+    add('feComposite', { 'in': 'soft', in2: 'core', operator: 'in', result: 'satin' });
+    add('feFlood', { result: 'veil' }).style.floodColor = 'var(--glass-satin)';
+    add('feComposite', { 'in': 'veil', in2: 'core', operator: 'in', result: 'milk' });
+    var all = add('feMerge', {});
+    ['bent', 'satin', 'milk'].forEach(function (layer) { all.appendChild(node('feMergeNode', { 'in': layer })); });
+    return core;
+  }
+
   /* One filter for each size of piece; pieces of a size share it. */
-  function filterFor(w, h, r) {
-    var id = 'lens-' + Math.round(w * 4) + '-' + Math.round(h * 4) + '-' + Math.round(r * 4);
+  function filterFor(w, h, r, satin) {
+    var id = 'lens-' + Math.round(w * 4) + '-' + Math.round(h * 4) + '-' + Math.round(r * 4) + (satin ? '-satin' : '');
     if (filters[id]) return id;
     if (!defs) {
       var svg = node('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false' });
@@ -194,7 +227,7 @@ layout: script
       defs = svg.appendChild(node('defs', {}));
       document.body.appendChild(svg);
     }
-    var small = w * h <= SMALL;
+    var small = w * h <= SMALL && !satin;
     var b = Math.min(r, Math.max(RIM_MIN, Math.min(RIM_MAX, Math.min(w, h) * RIM)));
     var m = chart(w, h, r, b, small);
     var f = node('filter', { id: id, x: 0, y: 0, width: '100%', height: '100%', 'color-interpolation-filters': 'sRGB' });
@@ -220,8 +253,9 @@ layout: script
       f.appendChild(node('feComposite', { 'in': 'r', in2: 'g', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'rg' }));
       f.appendChild(node('feComposite', { 'in': 'rg', in2: 'b', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0 }));
     } else {
-      lens.bends.push(f.appendChild(node('feDisplacementMap', { 'in': 'SourceGraphic', in2: 'map', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G' })));
+      lens.bends.push(f.appendChild(node('feDisplacementMap', { 'in': 'SourceGraphic', in2: 'map', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent' })));
       lens.by.push(1);
+      if (satin) lens.core = middle(f);
     }
     defs.appendChild(f);
     filters[id] = lens;
@@ -235,15 +269,21 @@ layout: script
   var wall = document.getElementById('bg');
   function walled() { return !!wall && getComputedStyle(wall).display !== 'none'; }
 
-  /* The toggle floats over the page, which passes behind it: it has a lens
-     wherever it is. */
-  function afloat(el) { return getComputedStyle(el).position === 'fixed'; }
+  /* The toggle and the bar float over the page, which passes behind them: they
+     have a lens wherever they are. */
+  function afloat(el) { return bars.indexOf(el) >= 0 || getComputedStyle(el).position === 'fixed'; }
 
   function fit(el, w, h) {
     var lensed = w && h && !opaque.matches && (walled() || afloat(el));
     var r = lensed ? Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2) : 0;
-    if (r < RIM_MIN) el.style.removeProperty('--lens');
-    else el.style.setProperty('--lens', 'url(#' + filterFor(w, h, r) + ')');
+    if (r < RIM_MIN) bare(el);
+    else el.style.setProperty('--lens', 'url(#' + filterFor(w, h, r, bars.indexOf(el) >= 0) + ')');
+    el.classList.toggle('has-lens', r >= RIM_MIN);
+  }
+
+  function bare(el) {
+    el.style.removeProperty('--lens');
+    el.classList.remove('has-lens');
   }
 
   if (lenses) {
@@ -270,7 +310,7 @@ layout: script
         var w = box ? box.inlineSize : el.offsetWidth, h = box ? box.blockSize : el.offsetHeight, was = sized.get(el);
         sized.set(el, [w, h]);
         if (!was) fit(el, w, h);
-        else if (was[0] !== w || was[1] !== h) { el.style.removeProperty('--lens'); changed = true; }
+        else if (was[0] !== w || was[1] !== h) { bare(el); changed = true; }
       });
       if (changed) { clearTimeout(waiting); waiting = setTimeout(refit, SETTLE); }
     });
@@ -376,7 +416,10 @@ layout: script
 
   els.forEach(function (el) {
     var button = buttons.indexOf(el) >= 0;
-    el.addEventListener('pointerdown', function (e) {
+    /* What stands on the bar is in front of its capsule: the whole bar is
+       listened to. */
+    var on = bars.indexOf(el) >= 0 ? el.parentNode : el;
+    on.addEventListener('pointerdown', function (e) {
       if (button) press(el, e.clientX, e.clientY);
       /* A pane's rim follows a mouse. Under a finger only a button answers:
          a finger put down on a card or on the news is nearly always the
@@ -384,12 +427,12 @@ layout: script
          again at every frame while the page is moving under the finger. */
       if (!still.matches && (button || e.pointerType === 'mouse')) aim(el, e.clientX, e.clientY);
     }, { passive: true });
-    el.addEventListener('pointermove', function (e) {
+    on.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'mouse' && !still.matches) aim(el, e.clientX, e.clientY);
     }, { passive: true });
-    el.addEventListener('pointerleave', function () { release(el); }, { passive: true });
-    el.addEventListener('pointercancel', function () { release(el); }, { passive: true });
-    el.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') release(el); }, { passive: true });
+    on.addEventListener('pointerleave', function () { release(el); }, { passive: true });
+    on.addEventListener('pointercancel', function () { release(el); }, { passive: true });
+    on.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') release(el); }, { passive: true });
   });
 
   /* A page brought back from the back-forward cache is as it was left: under

@@ -132,9 +132,11 @@
     text-decoration: none;
 }
 
-.news-year__link:hover {
-    color: var(--accent);
-    text-decoration: none;
+@media (hover: hover) {
+    .news-year__link:hover {
+        color: var(--accent);
+        text-decoration: none;
+    }
 }
 
 // The permalink affordance stays out of the way until you go looking for it.
@@ -253,11 +255,18 @@
     border-color: var(--award);
 }
 
-.news-timeline__item:hover .news-timeline__meta::after,
-.news-timeline__item:focus-within .news-timeline__meta::after {
+@mixin lit-dot {
     background: var(--accent);
     border-color: var(--accent);
     box-shadow: 0 0 0 4px var(--accent-halo);
+}
+
+.news-timeline__item {
+    @media (hover: hover) {
+        &:hover .news-timeline__meta::after { @include lit-dot; }
+    }
+
+    &:focus-within .news-timeline__meta::after { @include lit-dot; }
 }
 
 .news-timeline__item:hover .news-timeline__date,
@@ -291,13 +300,12 @@
     text-underline-offset: 0.18em;
     text-decoration-thickness: 1px;
     transition: color 0.16s ease;
-}
 
-.news-timeline__title a:hover,
-.news-timeline__title a:focus-visible {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
+    @include pointed {
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+    }
 }
 
 .news-timeline__summary {

@@ -430,17 +430,17 @@ layout: script
       place(f);
     }
     /* The scene goes to the lens BEFORE the column is quieted, and only when
-       a pane has the pointer in it. Behind a glass pane the sketch is at full
-       strength: the pane's own tint is what protects the text there, and
-       attenuating underneath as well left the lens with almost nothing to
-       bend (measured: alpha 0.61/255 under a card). */
+       a pane has the pointer in it: what the lens bends is the sketch at full
+       strength (attenuated first, it was left with almost nothing to bend:
+       alpha 0.61/255 under a card). */
     snapFresh = flowEnergy > THRESH && lensWanted() && lensSource();
 
     ctx.save();
     /* The column is quieted EXCEPT under the glass panes, punched out as
-       even-odd holes. Under a pane the sketch stays at full strength, which
-       is also exactly what the lens samples, so a bent patch and the flat
-       scene around it can never disagree in brightness. */
+       even-odd holes. A pane has the sketch at full strength, which is also
+       exactly what the lens samples, so a bent patch and the flat scene
+       around it can never disagree in brightness; how much of it is left
+       under the pane's words is seen to last (stepBack). */
     ctx.beginPath();
     ctx.rect(0, 0, W, H);
     var partial = [];
@@ -478,6 +478,11 @@ layout: script
       ctx.restore();
     }
 
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    for (gi = 0; gi < panes; gi++) if (glassOn[gi]) stepBack(glassBox[gi], glassRad[gi], glassOn[gi]);
+    ctx.restore();
+
     /* The panes are drawn where they were found. One that has moved or faded
        since the frame before is still on its way, and gets another frame. */
     glassMoved = sig !== glassSig;
@@ -486,7 +491,23 @@ layout: script
     cost += (drawnAt - began - cost) * 0.2;
   }
 
-  var GLASS_SEL = '.cover, .news--home .news-timeline__item, .footer-links, #everything-else > a, .social-link, .theme-toggle--float';
+  /* Under the middle of a pane, where its words are, the sketch steps back.
+     Along the rim it is whole, for the rim to bend it: from NEAR px in it
+     fades, to CALM of itself FAR px in, in FADES steps, each a smaller pane
+     taken out of what the one before has left. (r is the pane's box, rad the
+     radius of its corners, on how much of it is there.) */
+  var CALM = 0.18, NEAR = 4, FAR = 22, FADES = 9;
+  function stepBack(r, rad, on) {
+    var half = Math.min(r.width, r.height) / 2, near = Math.min(NEAR, half * 0.18), far = Math.min(FAR, half * 0.68);
+    ctx.fillStyle = 'rgba(0,0,0,' + (1 - Math.pow(CALM, on / FADES)) + ')';
+    for (var i = 0; i < FADES; i++) {
+      var d = near + (far - near) * i / (FADES - 1);
+      ctx.beginPath();
+      ctx.roundRect(r.left + d, r.top + d, r.width - d * 2, r.height - d * 2, Math.max(4, Math.min(rad, half) - d / 2));
+      ctx.fill();
+    }
+  }
+  var GLASS_SEL = '.cover, .news--home .news-timeline__item, .footer-links, #everything-else > a, .social-link, .theme-toggle--float, .site-nav__bg';
   var glassEls = [], glassOn = [], glassBox = [], glassRad = [], glassWide = [], glassSig = '', glassMoved = false;
   var drawnAt = 0;                    /* when the wall was last drawn, ms    */
   /* How much of a pane is on screen, from 0 to 1: its own opacity and that of

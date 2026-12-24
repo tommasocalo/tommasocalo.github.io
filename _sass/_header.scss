@@ -1,7 +1,6 @@
-// The navigation bar: one frosted capsule floating at the top of every page,
+// The navigation bar: one capsule of glass floating at the top of every page,
 // with the way home, the three destinations and, on narrow screens, the theme
-// toggle. It is frosted, unlike the clear pills, because page content scrolls
-// underneath it and the labels have to stay readable over anything.
+// toggle.
 .site-nav {
 	position: fixed;
 	top: 0.75rem;
@@ -30,9 +29,9 @@
 
 // The capsule is an element of its own behind what stands on the bar, so that
 // on the home page it can come and go apart from the links (further down).
-// It carries the frosting itself: a blur looks no further back than the
-// nearest ancestor with a view-transition-name, and the bar must not be one.
-// Its rim and its shadow are those of the glass buttons (_glass.scss).
+// It is the glass (_glass.scss) and not the bar: a backdrop looks no further
+// back than the nearest ancestor with a view-transition-name, and the bar must
+// not be one.
 .site-nav__bg {
 	position: absolute;
 	top: -1px;
@@ -41,11 +40,6 @@
 	left: -1px;
 	z-index: -1;
 	border-radius: inherit;
-	border: 1px solid transparent;
-	background-color: var(--surface);
-	background-color: color-mix(in srgb, var(--surface) 74%, transparent);
-	-webkit-backdrop-filter: blur(18px) saturate(1.7);
-	backdrop-filter: blur(18px) saturate(1.7);
 }
 
 // Out of view above the page: the home page keeps it there while the hero's
@@ -289,14 +283,6 @@ body:not(.is-home) main {
 
 	.site-nav__links .icon {
 		display: none;
-	}
-}
-
-@media (prefers-reduced-transparency: reduce) {
-	.site-nav__bg {
-		background-color: var(--surface);
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
 	}
 }
 

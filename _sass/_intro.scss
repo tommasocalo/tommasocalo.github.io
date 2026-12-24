@@ -132,9 +132,11 @@
 	transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
-.intro-bio a:hover {
-	color: var(--accent);
-	text-decoration-color: var(--accent);
+@media (hover: hover) {
+	.intro-bio a:hover {
+		color: var(--accent);
+		text-decoration-color: var(--accent);
+	}
 }
 
 // The title of a section is the way to its page, and its arrow says so.

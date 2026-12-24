@@ -1,12 +1,15 @@
 // The glass of the site: the home page's cards, the panes of its news and its
-// buttons, the round social buttons, the floating theme toggle and the bar of
-// links at the foot of every page. Each is a slab of clear glass with a
-// rounded rim, and has what such a slab has.
+// buttons, the round social buttons, the floating theme toggle, the bar at the
+// top of every page and the bar of links at its foot. Each is a slab of clear
+// glass with a rounded rim, and has what such a slab has.
 //
 //  * On a light page the material is a slight darkening, never a white fill:
 //    white on white cannot be seen.
 //  * It is nearly clear. A 1px pencil stroke does not survive frosting, and
-//    glass that cannot be seen through is a panel.
+//    glass that cannot be seen through is a panel. What keeps the words on it
+//    legible is not a thicker veil but the wall, which steps back under the
+//    middle of a piece and is whole only along its rim (stepBack, in
+//    assets/js/bg.js).
 //  * Its rim catches the light. The border is the shaded rim, and ::before is
 //    a second border over it, white, as bright on each side as the light that
 //    its two corners catch. --lit-tl, --lit-tr, --lit-bl and --lit-br are how
@@ -23,8 +26,9 @@
 //  * It has thickness: light and shade inside the rim (--glass-bezel) and a
 //    shadow under the slab (--glass-drop).
 
-// The navigation bar's capsule is frosted, not clear, and has the same rim:
-// the home page's buttons turn into it.
+// The bar at the top has more than the wall behind it: the page passes under
+// it, words and pictures, which cannot step back. Its middle is satin ("The
+// bar", further down), its rim as clear as the others'.
 .cover,
 .news--home .news-timeline__item,
 .footer-links,
@@ -72,6 +76,24 @@
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
+}
+
+// --- the bar -----------------------------------------------------------------
+// Where the browser can draw a lens the bar is clear along its rim, which bends
+// the words that go under it, and satin in the middle: the page is out of focus
+// there and has a second veil over it (filterFor, in assets/js/glass.js, which
+// draws both and says so with .has-lens). Elsewhere, and while the bar changes
+// size, all of it is satin.
+.site-nav__bg {
+	--lens: blur(6px);
+	background-color: var(--glass-pill);
+	background-image: linear-gradient(var(--glass-satin), var(--glass-satin));
+	-webkit-backdrop-filter: blur(6px) saturate(1.5);
+	backdrop-filter: var(--lens) saturate(1.5);
+}
+
+.site-nav__bg.has-lens {
+	background-image: none;
 }
 
 // No position for the theme toggle: it has its own, and this file comes
@@ -270,6 +292,12 @@
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
+
+	.site-nav__bg {
+		background: var(--surface);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
 }
 
 // On paper a card is an outline.
@@ -403,7 +431,6 @@
 	#paper-materials a:hover { background-color: var(--glass-pill); }
 	#paper-materials a.is-primary:hover { background-color: var(--accent); border-color: var(--accent); }
 	.news-more:hover, .news-years__chip:hover { color: var(--text-subtle); }
-	.news-timeline__title a:hover { color: inherit; }
 }
 
 // A button swells a little towards the finger that presses it. After the

@@ -90,11 +90,6 @@
 		border-color: transparent;
 	}
 
-	.pub__title a:hover {
-		color: var(--text-strong);
-		text-decoration: none;
-	}
-
 	// The give under a finger: a row's figure, as the cards'.
 	.pub:active .pub__thumb img {
 		transform: scale(0.96);
@@ -212,13 +207,12 @@
 	color: var(--text-strong);
 	text-underline-offset: 0.18em;
 	text-decoration-thickness: 1px;
-}
 
-.pub__title a:hover,
-.pub__title a:focus-visible {
-	color: var(--accent);
-	text-decoration: underline;
-	text-decoration-color: var(--accent);
+	@include pointed {
+		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+	}
 }
 
 .pub__authors {
@@ -441,8 +435,10 @@
 		border-color: var(--border-strong);
 	}
 
-	.pub:hover .pub__title a {
-		color: var(--accent);
+	@media (hover: hover) {
+		.pub:hover .pub__title a {
+			color: var(--accent);
+		}
 	}
 
 	.pub__body {

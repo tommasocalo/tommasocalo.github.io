@@ -100,9 +100,10 @@
 	color: var(--text);
 }
 
-.author a:hover,
-.author a:focus-visible {
-	color: var(--accent);
+.author a {
+	@include pointed {
+		color: var(--accent);
+	}
 }
 
 // "et al." closes a list that names only the first authors.
@@ -281,9 +282,10 @@
 	text-decoration: none;
 }
 
-.paper-nav__link:hover .paper-nav__title,
-.paper-nav__link:focus-visible .paper-nav__title {
-	color: var(--accent);
+.paper-nav__link {
+	@include pointed {
+		.paper-nav__title { color: var(--accent); }
+	}
 }
 
 @media screen and (max-width: $mobile) {
