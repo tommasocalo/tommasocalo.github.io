@@ -1,0 +1,52 @@
+// The small buttons: a paper's PDF and its DOI, the video of a talk. A row of
+// them is .chips and each is a .chip, the same wherever it stands: on a card
+// of the home page, beside an entry of the News or of the Publications, in the
+// CV.
+//
+// They are not glass. At this height a lit rim smears and a frosted fill looks
+// cheap: a chip is a quiet solid surface with a hairline round it, and takes
+// the accent under a pointer.
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem;
+	font-size: var(--fs-200);
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.25rem 0.55rem;
+	border: 1px solid var(--border);
+	border-radius: 1rem;
+	background-color: var(--surface-raised);
+	background-color: color-mix(in srgb, var(--surface-raised) 72%, transparent);
+	line-height: 1.5;
+	color: var(--text);
+	white-space: nowrap;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+	@include pointed {
+		color: var(--accent-contrast);
+		background-color: var(--accent);
+		border-color: var(--accent);
+		text-decoration: none;
+	}
+}
+
+// One that leads nowhere: a paper announced and not out yet.
+.chip--soon {
+	border-style: dashed;
+	border-color: var(--border-strong);
+	background-color: transparent;
+	color: var(--text-subtle);
+}
+
+// It is sized for a pointer. Under a finger it has the room a fingertip needs,
+// and a little more air between it and the next.
+@media (pointer: coarse) {
+	.chips { gap: 0.4rem; }
+	.chip { padding: 0.4rem 0.7rem; }
+}

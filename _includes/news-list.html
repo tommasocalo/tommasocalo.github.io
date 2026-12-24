@@ -4,12 +4,13 @@
   Parameters
     limit    integer   how many entries to render          (default: all)
     variant  string    "full" | "home"                     (default: "full")
-                       "home" is the deck of the home page: one entry at a
-                       time on a pile of panes (_sass/_news.scss, "Homepage
-                       variant"; _includes/js/news-carousel.js), with a rail of
-                       their dates beside it on a wide screen. The rail has
-                       a row for each entry in the height of the pile: with
-                       many more than a dozen its dates would touch
+                       "home" is the home page's: a deck, one entry at a time
+                       on a pile of panes (_sass/_news.scss, "The deck";
+                       _includes/js/news-carousel.js), with a rail of their
+                       dates beside it on a wide screen, and on a phone a row
+                       that is swiped. The rail has a row for each entry in
+                       the height of the pile: with many more than a dozen
+                       its dates would touch
     years    boolean   group into year chapters + index    (default: true when variant=full)
     body     string    "summary" | "full"                  (default: "summary")
 
@@ -59,12 +60,34 @@
     {% endif %}
   {% endif %}
 
+  {% if news_variant == "home" and shown_count > 1 %}
+  {% comment %}
+    The deck's arrows and its place ("3 of 12"), as the deck is when the page
+    arrives: on its first entry. The stylesheet shows them only with a deck to
+    work and where scripts run (_sass/_news.scss, "The deck's arrows").
+
+    The chevrons are drawn by the stylesheet and are not SVG: iOS Safari's
+    repaint bug kept eating the inline SVG after taps no matter how it was
+    layered. Two borders and a rotation cannot fail to paint.
+  {% endcomment %}
+  <div class="pager">
+    <span class="pager__pos" aria-live="polite">1 of {{ shown_count }}</span>
+    <button type="button" class="pager__btn" data-dir="-1" aria-label="Newer entry" disabled>
+      <span class="pager__chev pager__chev--up" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="pager__btn" data-dir="1" aria-label="Older entry">
+      <span class="pager__chev" aria-hidden="true"></span>
+    </button>
+  </div>
+  {% endif %}
+
   {% comment %}
     The deck is laid out as a deck from the first frame, before its script
     has run: .is-deck on the frame, and on each entry its place in the pile
     (_includes/news-entry.html). The script takes it over as it finds it, so
     nothing moves when it arrives. Without scripts (no .js on <html>) the
-    stylesheet shows the latest entry alone.
+    stylesheet shows the latest entry alone. On a phone none of this counts:
+    the entries are a row, which the browser itself scrolls.
   {% endcomment %}
   {% if news_variant == "home" %}<div class="news-carousel is-deck">{% endif %}
   <div class="news-timeline-wrapper{% if news_variant == 'home' %} news-timeline-wrapper--home{% endif %}">
@@ -129,21 +152,4 @@
   </div>
   {% endif %}
   {% if news_variant == "home" %}</div>{% endif %}
-
-  {% if news_variant == "home" %}
-  {% comment %}
-    The deck's arrows and its place ("3 of 12"), as the deck is when the page
-    arrives: on its first entry. The stylesheet shows them only where scripts
-    run (_sass/_pager.scss); without them the home page shows the latest
-    entry alone. On a wide screen the rail says where the deck is, and the
-    place is left for a screen reader to be told of each change.
-  {% endcomment %}
-  <div class="news-foot">
-    {% if shown_count > 1 %}
-    {% include pager.html count=shown_count prev="Newer entry" next="Older entry" way="up" %}
-    {% endif %}
-
-    <a class="news-more" href="{{ site.baseurl }}/news">All news <span aria-hidden="true">&rarr;</span></a>
-  </div>
-  {% endif %}
 </div>

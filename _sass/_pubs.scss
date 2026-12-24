@@ -177,7 +177,7 @@
 .pub__title { grid-area: 3 / 1 / auto / -1; }
 .pub__authors { grid-area: 4 / 1 / auto / -1; }
 .pub__venue { grid-area: 5 / 1 / auto / -1; }
-.pub .cover-links { grid-area: 6 / 1 / auto / -1; }
+.pub .chips { grid-area: 6 / 1 / auto / -1; }
 
 .pub__meta,
 .pub__award {
@@ -234,7 +234,7 @@
 }
 
 // Half a rem with what the chips keep above them.
-.pub .cover-links {
+.pub .chips {
 	margin-top: 0.2rem;
 }
 
@@ -345,7 +345,7 @@
 
 	.pub__authors,
 	.pub[data-kind="thesis"] .pub__venue,
-	.pub .cover-links {
+	.pub .chips {
 		display: none;
 	}
 
@@ -488,7 +488,7 @@
 		display: none;
 	}
 
-	.pub .cover-links {
+	.pub .chips {
 		margin-top: 0.28rem;
 	}
 }

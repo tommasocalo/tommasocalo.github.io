@@ -42,21 +42,21 @@
 	{% endfor %}
 {% endif %}
 
-<div class="pub-misc">
+<div class="chips">
 	{% if degree.thesis-link %}
-		<a href="{{ degree.thesis-link }}">
+		<a class="chip" href="{{ degree.thesis-link }}">
 			{% include icon.html name="link" %} Thesis Project Page
 		</a>
 	{% endif %}
 	
 	{% if degree.thesis-pdf %}
-		<a href="{{ degree.thesis-pdf }}">
+		<a class="chip" href="{{ degree.thesis-pdf }}">
 			{% include icon.html name="pdf" %} Thesis
 		</a>
 	{% endif %}
 
 	{% if degree.thesis-video %}
-		<a href="{{ degree.thesis-video }}">
+		<a class="chip" href="{{ degree.thesis-video }}">
 			{% include icon.html name="video" %} Thesis Recording
 		</a>
 	{% endif %}

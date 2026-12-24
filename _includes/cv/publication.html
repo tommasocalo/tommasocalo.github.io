@@ -27,87 +27,87 @@
 
 <div class="cv-description"><i>{{ pub.venue }}{% if pub.venue-shorthand %} ({{ pub.venue-shorthand }}){% endif %}. {% if pub.location %}{{ pub.location }},{% endif %} {{ pub.year }}.</i></div>
 
-<div class="pub-misc">
+<div class="chips">
 {% if pub.url or pub.pdf or pub.coming-soon %}
 
 	{% if pub.coming-soon == true %}
-	  <span class="pub-soon">Coming soon</span>
+	  <span class="chip chip--soon">Coming soon</span>
 	{% endif %}
 
 	{% if pub.demo %}
-	  <a href="{{ pub.demo }}">
+	  <a class="chip" href="{{ pub.demo }}">
 	    {% include icon.html name="play" %} Demo
 	  </a>
 	{% endif %}
 
 	{% if pub.pdf %}
-	  <a href="{{ pub.pdf }}">
+	  <a class="chip" href="{{ pub.pdf }}">
 	    {% include icon.html name="pdf" %} PDF
 	  </a>
 	{% endif %}
 
 	{% if pub.blog %}
-	  <a href="{{ pub.blog }}">
+	  <a class="chip" href="{{ pub.blog }}">
 	    {% include icon.html name="news" %} Blog
 	  </a>
 	{% endif %}
 
 	{% if pub.video %}
-	  <a href="{{ pub.video }}">
+	  <a class="chip" href="{{ pub.video }}">
 	    {% include icon.html name="film" %} Video
 	  </a>
 	{% endif %}
 
 	{% if pub.preview %}
-	  <a href="{{ pub.preview }}">
+	  <a class="chip" href="{{ pub.preview }}">
 	    {% include icon.html name="eye" %} Preview
 	  </a>
 	{% endif %}
 
 	{% if pub.talk %}
-	  <a href="{{ pub.talk }}">
+	  <a class="chip" href="{{ pub.talk }}">
 	    {% include icon.html name="video" %} Talk
 	  </a>
 	{% endif %}
 
 	{% if pub.recording %}
-	  <a href="{{ pub.recording }}">
+	  <a class="chip" href="{{ pub.recording }}">
 	    {% include icon.html name="video" %} Recording
 	  </a>
 	{% endif %}
 
 	{% if pub.slides %}
-	  <a href="{{ pub.slides }}">
+	  <a class="chip" href="{{ pub.slides }}">
 	    {% include icon.html name="slides" %} Slides
 	  </a>
 	{% endif %}
 
 	{% if pub.poster %}
-	  <a href="{{ pub.poster }}">
+	  <a class="chip" href="{{ pub.poster }}">
 	    {% include icon.html name="image" %} Poster
 	  </a>
 	{% endif %}
 
 	{% if pub.code %}
-	  <a href="{{ pub.code }}">
+	  <a class="chip" href="{{ pub.code }}">
 	    {% include icon.html name="code" %} Code
 	  </a>
 	{% endif %}
 
 	{% if pub.data %}
-	  <a href="{{ pub.data }}">
+	  <a class="chip" href="{{ pub.data }}">
 	    {% include icon.html name="database" %} Data
 	  </a>
 	{% endif %}
 
 	{% if bib != "" %}
-		<a href="#{{ bib_id }}" role="button" aria-expanded="false" aria-controls="{{ bib_id }}">
+		<a class="chip" href="#{{ bib_id }}" role="button" aria-expanded="false" aria-controls="{{ bib_id }}">
 			{% include icon.html name="book" %} BibTeX
 		</a>
 	{% endif %}
 
 	{% if pub.doi %}
-      <a href="https://doi.org/{{ pub.doi }}">
+      <a class="chip" href="https://doi.org/{{ pub.doi }}">
 	    {% include icon.html name="anchor" %} DOI
 	  </a>
 	{% endif %}

@@ -156,24 +156,6 @@
 	background-color: var(--glass-pill);
 }
 
-// On a phone the pager is a capsule of the same glass (_pager.scss).
-@media screen and (max-width: 599px) {
-	.pager {
-		--lit-tl: 0.97;
-		--lit-tr: 0.26;
-		--lit-bl: 0.08;
-		--lit-br: 0.29;
-		position: relative;
-		border: 1px solid var(--glass-rim);
-		background-color: var(--glass-pill);
-		box-shadow: var(--glass-bezel), var(--glass-drop);
-	}
-
-	.pager::before {
-		@include rim;
-	}
-}
-
 // --- the cards -----------------------------------------------------------------
 .cover {
 	border-radius: 16px;
@@ -263,27 +245,6 @@
 	}
 }
 
-// --- chips (PDF / DOI / BibTeX) ------------------------------------------
-// Not glass. At 20px tall the rim band smears and a frosted border reads as
-// cheap — exactly the complaint. Chips are plain, crisp chrome: quiet solid
-// surface, hairline, and a full accent fill on hover with no underline.
-#cv .pub-misc a,
-.cover-links > .pub-misc > a {
-	background-color: color-mix(in srgb, var(--surface-raised) 72%, transparent);
-	border: 1px solid var(--border);
-	-webkit-backdrop-filter: none;
-	backdrop-filter: none;
-	box-shadow: none;
-}
-
-#cv .pub-misc a:hover,
-.cover-links > .pub-misc > a:hover {
-	background-color: var(--accent);
-	border-color: var(--accent);
-	color: var(--accent-contrast) !important;
-	text-decoration: none;
-}
-
 // --- for a visitor who asked for less transparency --------------------------
 @media (prefers-reduced-transparency: reduce) {
 	.cover, .news--home .news-timeline__item, .footer-links, #everything-else > a, .social-link,
@@ -365,19 +326,15 @@
 		text-decoration: none;
 	}
 
-	.news-more,
 	.news-years__chip,
 	.news-timeline__title a,
-	#cv .pub-misc a,
-	.cover-links > .pub-misc > a,
+	.chip,
 	#paper-materials a {
 		transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 	}
 
-	.news-more:active,
 	.news-years__chip:active,
-	#cv .pub-misc a:active,
-	.cover-links > .pub-misc > a:active,
+	a.chip:active,
 	#paper-materials a:active {
 		background-image: linear-gradient(120deg, var(--press-a), var(--press-b));
 		box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 1px var(--glass-lo);
@@ -421,16 +378,9 @@
 		transform: none;
 	}
 
-	#cv .pub-misc a:hover,
-	.cover-links > .pub-misc > a:hover {
-		background-color: color-mix(in srgb, var(--surface-raised) 72%, transparent);
-		border-color: var(--border);
-		color: var(--text) !important;
-	}
-
 	#paper-materials a:hover { background-color: var(--glass-pill); }
 	#paper-materials a.is-primary:hover { background-color: var(--accent); border-color: var(--accent); }
-	.news-more:hover, .news-years__chip:hover { color: var(--text-subtle); }
+	.news-years__chip:hover { color: var(--text-subtle); }
 }
 
 // A button swells a little towards the finger that presses it. After the
@@ -448,42 +398,19 @@
 	}
 }
 
-// --- keyboard focus on pills and chips --------------------------------------
+// --- keyboard focus on pills --------------------------------------------------
 // A pill shows the focus ring. Without this the generic link rule also
 // underlines the label and, on the round social buttons, draws a rule under
 // the icon.
 #everything-else > a:focus-visible,
 .social-link:focus-visible,
-#cv .pub-misc a:focus-visible,
-.cover-links > .pub-misc > a:focus-visible,
 #paper-materials a:focus-visible {
 	text-decoration: none;
 }
 
-// --- chips under a finger ----------------------------------------------------
-// A chip is sized for a pointer. On a touch screen it gets the padding a
-// fingertip needs, and the row a little more air to keep neighbours apart.
+// Under a finger the CV's contact lines, one under the other, have a little
+// more room each.
 @media (pointer: coarse) {
-	#cv .pub-misc a,
-	.cover-links > .pub-misc > a,
-	.pub-soon {
-		padding: 0.4rem 0.7rem !important;
-	}
-
-	.pub-misc,
-	.cover-links > .pub-misc {
-		gap: 0.4rem;
-	}
-
-	.news-timeline__links a {
-		padding: 0.4rem 0.75rem;
-	}
-
-	.news-timeline__links {
-		gap: 0.4rem;
-	}
-
-	// The CV's contact lines, one under the other.
 	.cv-social-link {
 		padding: 0.2rem 0;
 	}

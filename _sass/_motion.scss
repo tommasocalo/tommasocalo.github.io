@@ -110,8 +110,7 @@
 	#everything-else > a:active,
 	.social-link:active,
 	#paper-materials a:active,
-	.pub-misc a:active,
-	.news-timeline__links a:active,
+	a.chip:active,
 	.site-nav__links a:active,
 	.theme-toggle:active,
 	.copy-btn:active {
@@ -142,7 +141,6 @@
 	}
 
 	.crumb a:hover span,
-	.news-more:hover span,
 	.cover--more:hover .cover-more__arrow,
 	.feature-title > a:hover .feature-title__arrow,
 	.pub:hover .pub__thumb img {
@@ -162,12 +160,6 @@
 	.news-years__chip[aria-current="true"]:hover {
 		color: var(--text-strong);
 		background: var(--surface-raised);
-	}
-
-	.news-timeline__links a:hover {
-		background-color: transparent;
-		box-shadow: inset 0 0 0 1px var(--border);
-		color: var(--text-subtle);
 	}
 
 	.news-jump:hover {
@@ -192,7 +184,6 @@
 	.theme-toggle:active,
 	.crumb a:active,
 	.footer-links a:active,
-	.news-timeline__links a:active,
 	.copy-btn:active {
 		transform: scale(0.95);
 	}
@@ -215,10 +206,6 @@
 	.pub__title a:active,
 	.paper-nav__link:active {
 		opacity: 0.55;
-	}
-
-	#cv .pub-misc a:active {
-		opacity: 1;
 	}
 }
 

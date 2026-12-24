@@ -27,6 +27,28 @@ main > * {
 	grid-column: text;
 }
 
+// A row of cards that is swiped, on a phone. It runs to the edges of the
+// screen; its padding brings the first card back onto the page's margin and
+// leaves room for the shadows. The scroll bar is for a mouse, which cannot
+// swipe: a narrow window, or a page zoomed in on.
+@mixin swiped-row {
+	display: flex;
+	gap: 0.75rem;
+	margin: 0 -1rem;
+	padding: 0.75rem 1rem 1.25rem;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scroll-padding: 0 1rem;
+	scrollbar-width: thin;
+
+	@media (any-pointer: coarse) {
+		scrollbar-width: none;
+
+		&::-webkit-scrollbar { display: none; }
+	}
+}
+
 // Sizes
 .l-kicker { grid-column: kicker; }
 .l-gutter { grid-column: gutter; }

@@ -1,6 +1,9 @@
 // Breakpoints
 $mobile: 768px;
 $homepage-pre-mobile: 1100px;
+// A phone held upright: all that is narrower than 600px, fractions of a pixel
+// included (a page that is zoomed has them).
+$phone: "screen and (max-width: 599.98px)";
 
 // Colours.
 //

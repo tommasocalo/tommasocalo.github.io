@@ -34,8 +34,7 @@
 		</div>
 		<div class="pub__side">
 			<p class="pub__meta"><span class="pub__where">{{ pub_where }}{% unless pub.type == "journal" %} {{ pub.year }}{% endunless %}</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">{{ pub_kind }}</span></p>
-			{% comment %} cover-links: the chip row the cards use, so the chips are the same ones. {% endcomment %}
-			<div class="cover-links">{% include pub-links.html pub=pub %}</div>
+			{% include pub-links.html pub=pub %}
 		</div>
 	</div>
 </li>

@@ -13,7 +13,7 @@
 {% assign headline = n.headline | default: n.title %}
 {% assign target = n.link | default: n.url %}
 
-<li class="news-timeline__item{% if n.image %} has-photo{% endif %}{% if n.id == include.newest_id %} is-newest{% endif %}{% if include.pile and include.pile > 0 %} is-offstage{% endif %}{% if include.pile == 1 %} is-next{% endif %}"
+<li class="news-timeline__item{% if n.image %} has-photo{% endif %}{% if n.id == include.newest_id %} is-newest{% endif %}{% if include.pile and include.pile > 0 %} is-offstage{% endif %}"
     id="news-e-{{ n.slug }}"
     data-kind="{{ kind }}"{% if include.pile %} style="--pile: {{ include.pile }}"{% endif %}>
 
@@ -45,23 +45,24 @@
     {% endif %}
 
     {% if n.projects or n.pdfs or n.project or n.pdf or n.links %}
-    <div class="news-timeline__links">
-      {% if n.projects %}{% for l in n.projects %}
-        <a href="{{ l }}"{% if l contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="external" %}Project</a>
-      {% endfor %}{% elsif n.project %}
-        <a href="{{ n.project }}"{% if n.project contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="external" %}Project</a>
+    {% comment %} The chips of the publications (_sass/_chips.scss), and in their order: the PDF first. {% endcomment %}
+    <div class="chips">
+      {% if n.pdfs %}{% for l in n.pdfs %}
+        <a class="chip" href="{{ l }}"{% if l contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="pdf" %}PDF</a>
+      {% endfor %}{% elsif n.pdf %}
+        <a class="chip" href="{{ n.pdf }}"{% if n.pdf contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="pdf" %}PDF</a>
       {% endif %}
 
-      {% if n.pdfs %}{% for l in n.pdfs %}
-        <a href="{{ l }}"{% if l contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="pdf" %}PDF</a>
-      {% endfor %}{% elsif n.pdf %}
-        <a href="{{ n.pdf }}"{% if n.pdf contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="pdf" %}PDF</a>
+      {% if n.projects %}{% for l in n.projects %}
+        <a class="chip" href="{{ l }}"{% if l contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="external" %}Project</a>
+      {% endfor %}{% elsif n.project %}
+        <a class="chip" href="{{ n.project }}"{% if n.project contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name="external" %}Project</a>
       {% endif %}
 
       {% if n.links %}{% for l in n.links %}
         {% comment %} icon: a name from _data/icons.yaml; a legacy "fa-" prefix is dropped. {% endcomment %}
         {% assign link_icon = l.icon | default: "link" | remove: "fa-" %}
-        <a href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name=link_icon %}{{ l.label }}</a>
+        <a class="chip" href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{% include icon.html name=link_icon %}{{ l.label }}</a>
       {% endfor %}{% endif %}
     </div>
     {% endif %}

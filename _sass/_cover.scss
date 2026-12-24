@@ -78,11 +78,8 @@
   color: $black-60;
 }
 
-.cover-venue, .cover-links {
-  font-size: var(--fs-200);
-}
-
 .cover-venue {
+  font-size: var(--fs-200);
   font-weight: 500;
   color: $black-60;
 }
@@ -189,37 +186,6 @@
   }
 }
 
-.cover-links > .pub-misc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  align-items: flex-start;
-}
-
-.cover-links > .pub-misc > a {
-  // Same chip surface as the news timeline and the CV, so every chip on the
-  // site is one system — and it stays visible now the card is plain surface.
-  background-color: var(--surface-raised);
-  color: var(--text);
-	padding: 0.25rem 0.55rem 0.25rem 0.55rem !important;
-	border-radius: 1rem;
-  margin-right: 0rem;
-}
-
-.cover-links > .pub-misc > a:hover {
-  color: var(--accent-contrast);
-  background-color: var(--accent);
-}
-
-// A chip that is not a link: a paper announced but not out yet.
-.pub-soon {
-  padding: 0.25rem 0.55rem;
-  border-radius: 1rem;
-  border: 1px dashed var(--border-strong);
-  color: var(--text-subtle);
-  white-space: nowrap;
-}
-
 // After the papers, the way to the full list: a bar across the page.
 .cover--more {
   grid-column-start: 1;
@@ -263,18 +229,10 @@
   transform: translateX(4px);
 }
 
-// The row's arrows (the pager, _pager.scss). They are for the phone's row,
-// further down, and are not there at any other width.
-.cover-pager {
-  display: none;
-}
-
 // On a phone the first paper is as wide as the page and the others stand side
 // by side under it, in a row that is swiped: one and a half at a time, so that
-// there is always one to go on to. The row runs to the screen edges; its
-// padding brings the first card back onto the page margin and leaves room for
-// the shadows.
-@media screen and (max-width: 599px) {
+// there is always one to go on to.
+@media #{$phone} {
   .cover-grid {
     display: block;
   }
@@ -302,20 +260,7 @@
   }
 
   .cover-row {
-    display: flex;
-    gap: 0.75rem;
-    margin: 0 -1rem;
-    padding: 0.75rem 1rem 1.25rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 1rem;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .cover-row::-webkit-scrollbar {
-    display: none;
+    @include swiped-row;
   }
 
   .cover-row > .cover {
@@ -340,14 +285,5 @@
 
   .cover-more__label {
     font-size: var(--fs-500);
-  }
-
-  // Under the middle of the row: which paper it is at, and the two arrows
-  // that do what a swipe does (_includes/js/cover-row.js). Only where scripts
-  // run: without them the row is swiped and nothing else.
-  .js .cover-pager {
-    display: flex;
-    justify-content: center;
-    margin-top: -0.35rem;
   }
 }

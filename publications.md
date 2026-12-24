@@ -53,7 +53,7 @@ Research publications for fans of Machine Learning and Human-Computer Interactio
 				</div>
 				<div class="pub__side">
 					<p class="pub__meta"><span class="pub__where">Ph.D. dissertation</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">2025</span></p>
-					<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/phd-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
+					<div class="chips"><a class="chip" href="{{ site.baseurl }}/phd-thesis.pdf">{% include icon.html name="pdf" %}PDF</a></div>
 				</div>
 			</div>
 		</li>
@@ -66,7 +66,7 @@ Research publications for fans of Machine Learning and Human-Computer Interactio
 				</div>
 				<div class="pub__side">
 					<p class="pub__meta"><span class="pub__where">Master thesis</span> <span class="pub__dot" aria-hidden="true">&middot;</span> <span class="pub__kind">2021</span></p>
-					<div class="cover-links"><span class="pub-misc"><a href="{{ site.baseurl }}/papers/tommaso-calo-thesis.pdf">{% include icon.html name="pdf" %} PDF</a></span></div>
+					<div class="chips"><a class="chip" href="{{ site.baseurl }}/papers/tommaso-calo-thesis.pdf">{% include icon.html name="pdf" %}PDF</a></div>
 				</div>
 			</div>
 		</li>

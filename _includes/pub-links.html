@@ -3,19 +3,19 @@
   publications list, so both offer the same links in the same order.
 {% endcomment %}
 {% assign pub = include.pub %}
-<span class="pub-misc">
-	{% if pub.coming-soon %}<span class="pub-soon">Coming soon</span>{% endif %}
-	{% if pub.pdf %}<a href="{{ pub.pdf }}">{% include icon.html name="pdf" %} PDF</a>{% endif %}
-	{% if pub.doi %}<a href="https://doi.org/{{ pub.doi }}">{% include icon.html name="anchor" %} DOI</a>{% endif %}
-	{% if pub.website %}<a href="{{ pub.website }}">{% include icon.html name="globe" %} Website</a>{% endif %}
-	{% if pub.demo %}<a href="{{ pub.demo }}">{% include icon.html name="play" %} Demo</a>{% endif %}
-	{% if pub.code %}<a href="{{ pub.code }}">{% include icon.html name="code" %} Code</a>{% endif %}
-	{% if pub.data %}<a href="{{ pub.data }}">{% include icon.html name="database" %} Data</a>{% endif %}
-	{% if pub.video %}<a href="{{ pub.video }}">{% include icon.html name="film" %} Video</a>{% endif %}
-	{% if pub.talk %}<a href="{{ pub.talk }}">{% include icon.html name="video" %} Talk</a>{% endif %}
-	{% if pub.recording %}<a href="{{ pub.recording }}">{% include icon.html name="video" %} Recording</a>{% endif %}
-	{% if pub.slides %}<a href="{{ pub.slides }}">{% include icon.html name="slides" %} Slides</a>{% endif %}
-	{% if pub.poster %}<a href="{{ pub.poster }}">{% include icon.html name="image" %} Poster</a>{% endif %}
-	{% if pub.blog %}<a href="{{ pub.blog }}">{% include icon.html name="news" %} Blog</a>{% endif %}
-	{% if pub.preview %}<a href="{{ pub.preview }}">{% include icon.html name="eye" %} Preview</a>{% endif %}
-</span>
+<div class="chips">
+	{% if pub.coming-soon %}<span class="chip chip--soon">Coming soon</span>{% endif %}
+	{% if pub.pdf %}<a class="chip" href="{{ pub.pdf }}">{% include icon.html name="pdf" %}PDF</a>{% endif %}
+	{% if pub.doi %}<a class="chip" href="https://doi.org/{{ pub.doi }}">{% include icon.html name="anchor" %}DOI</a>{% endif %}
+	{% if pub.website %}<a class="chip" href="{{ pub.website }}">{% include icon.html name="globe" %}Website</a>{% endif %}
+	{% if pub.demo %}<a class="chip" href="{{ pub.demo }}">{% include icon.html name="play" %}Demo</a>{% endif %}
+	{% if pub.code %}<a class="chip" href="{{ pub.code }}">{% include icon.html name="code" %}Code</a>{% endif %}
+	{% if pub.data %}<a class="chip" href="{{ pub.data }}">{% include icon.html name="database" %}Data</a>{% endif %}
+	{% if pub.video %}<a class="chip" href="{{ pub.video }}">{% include icon.html name="film" %}Video</a>{% endif %}
+	{% if pub.talk %}<a class="chip" href="{{ pub.talk }}">{% include icon.html name="video" %}Talk</a>{% endif %}
+	{% if pub.recording %}<a class="chip" href="{{ pub.recording }}">{% include icon.html name="video" %}Recording</a>{% endif %}
+	{% if pub.slides %}<a class="chip" href="{{ pub.slides }}">{% include icon.html name="slides" %}Slides</a>{% endif %}
+	{% if pub.poster %}<a class="chip" href="{{ pub.poster }}">{% include icon.html name="image" %}Poster</a>{% endif %}
+	{% if pub.blog %}<a class="chip" href="{{ pub.blog }}">{% include icon.html name="news" %}Blog</a>{% endif %}
+	{% if pub.preview %}<a class="chip" href="{{ pub.preview }}">{% include icon.html name="eye" %}Preview</a>{% endif %}
+</div>

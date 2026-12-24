@@ -7,7 +7,7 @@
 	grid-column: text-start / page-end;
 }
 
-#cv a {
+#cv a:not(.chip) {
 	color: $text-color;
 }
 
@@ -16,7 +16,7 @@
 }
 
 @media (hover: hover) {
-	#cv a:hover,
+	#cv a:not(.chip):hover,
 	#cv a b:hover {
 		color: $blue;
 	}
@@ -145,32 +145,8 @@
 	margin-bottom: 0rem;
 }
 
-.pub-misc {
-	font-size: var(--fs-200);
+#cv .chips {
 	margin-top: 0.3rem;
-	display: flex;
-	flex-direction: row;
-	flex-wrap: wrap;
-	gap: 0.3rem;
-	align-items: center;
-}
-
-// Scoped to #cv. This used to be a bare `.pub-misc a` with `color: … !important`,
-// which leaked out of the CV and beat the more specific news-timeline rule —
-// that is why the Project/PDF chips rendered grey on the news page.
-// Styled to match the nav pills: same surface, same ink.
-#cv .pub-misc a {
-	color: var(--text);
-	white-space: nowrap;
-	background-color: var(--surface-raised);
-	padding: 0.15rem 0.4rem 0.15rem 0.4rem !important;
-	border-radius: 1rem;
-}
-
-#cv .pub-misc a:hover {
-	color: var(--accent-contrast);
-	text-decoration: none;
-	background-color: var(--accent);
 }
 
 .equal-contribution {

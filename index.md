@@ -52,12 +52,3 @@ title: Home
       </a>
    </div>
 </div>
-{% comment %}
-  On a phone the papers after the first are one row that is swiped, and these
-  arrows do what a swipe does (_includes/js/cover-row.js; _sass/_cover.scss,
-  which shows them there and nowhere else).
-{% endcomment %}
-<div class="cover-pager l-page">
-   {% assign rowCount = selectedPublications | size | minus: 1 %}
-   {% include pager.html count=rowCount prev="Previous paper" next="Next paper" way="left" %}
-</div>

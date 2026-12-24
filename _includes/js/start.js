@@ -5,8 +5,8 @@
   var root = document.documentElement;
 
   // .js says that scripts run here. What a script will work (the home page's
-  // deck of news, the row of papers on a phone) is laid out for it from the
-  // first frame, and nothing moves when the script arrives.
+  // deck of news) is laid out for it from the first frame, and nothing moves
+  // when the script arrives.
   root.classList.add('js');
 
   // The theme. Were it set later, the page would be seen once in the other
