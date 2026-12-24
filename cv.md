@@ -9,7 +9,7 @@ permalink: cv/
 <p id="cv-subtitle"><i>AI/ML Resident, Apple — <span class="cv-vis">HCI</span> + <span class="cv-ai">AI</span></i></p>
 
 <div>
-My research bridges <b>Human–Computer Interaction</b> and <b>Artificial Intelligence</b> to make the creation of interactive systems accessible to everyone. I work on <b>end-user development</b> and the <b>generation of user interfaces</b>, building authoring environments — sketch-to-code systems, visual programming tools, multimodal design tools, and AI-powered educational interfaces — that let people specify, inspect, and refine software without having to write it. My current focus is on <b>generative user interfaces</b>: how designers actually work with them, and how to make what these systems produce observable, accountable, and controllable.
+I study <b>how people interact with AI systems</b>, especially the ones that allow non-experts to create digital tools. My current focus is on <b>generative user interfaces</b>, which AI builds as people use them. I look at how people work with these interfaces and how they can stay in control of the result.
 </div>
 
 <div class="cv-spacer"></div>

@@ -16,7 +16,9 @@ website: https://elite.polito.it/research/initiatives/morphgui
 pdf: /papers/26-morphgui-ijhcs.pdf
 doi: 10.1016/j.ijhcs.2025.103695
 type: journal
-figure: /images/papers/26-morphgui-ijhcs.png
+figure: /images/papers/figures/26-morphgui-ijhcs.png
+figure-width: 1600
+figure-height: 565
 selected: true
 feature-title: Real-time GUI Customization with LLMs
 feature-description: MorphGUI enables end-users to reshape live graphical interfaces through natural language, powered by large language models.

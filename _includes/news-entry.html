@@ -11,7 +11,8 @@
 {% include news-kind.html news=n %}
 
 {% assign headline = n.headline | default: n.title %}
-{% assign target = n.link | default: n.url %}
+{% comment %} The headline of a news about a paper leads to the paper, any other to its own post. {% endcomment %}
+{% assign target = n.link | default: n.project | default: n.url %}
 
 <li class="news-timeline__item{% if n.image %} has-photo{% endif %}{% if n.id == include.newest_id %} is-newest{% endif %}{% if include.pile and include.pile > 0 %} is-offstage{% endif %}"
     id="news-e-{{ n.slug }}"
