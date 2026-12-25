@@ -66,9 +66,9 @@
 	@media screen and (min-width: 768px) {
 		.again:not(.drawn) #bg { display: none; }
 
-		.again:not(.drawn) * {
-			-webkit-backdrop-filter: none !important;
-			backdrop-filter: none !important;
+		.again:not(.drawn) .site-nav__bg {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
 		}
 	}
 }

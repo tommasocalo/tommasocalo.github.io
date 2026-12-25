@@ -20,15 +20,12 @@
 //    at rest). It is not a gradient cut down to a ring by a mask: were a
 //    browser to paint that without the mask, the whole piece would be under
 //    a grey veil.
-//  * What is behind it bends at the rim. --lens is that bending: glass.js
-//    sets it where the browser can draw it, and elsewhere it is a trace of
-//    blur.
+//  * What is behind it bends at the rim. Behind it there is only the wall,
+//    which is drawn bent there (drawGlass, in assets/js/bg.js): no piece asks
+//    the browser for a backdrop but the bar at the top.
 //  * It has thickness: light and shade inside the rim (--glass-bezel) and a
 //    shadow under the slab (--glass-drop).
 
-// The bar at the top has more than the wall behind it: the page passes under
-// it, words and pictures, which cannot step back. Its middle is satin ("The
-// bar", further down), its rim as clear as the others'.
 .cover,
 .news--home .news-timeline__item,
 .footer-links,
@@ -44,56 +41,17 @@
 	box-shadow: var(--glass-bezel), var(--glass-drop);
 }
 
-.cover,
-.news--home .news-timeline__item,
-.footer-links,
-#everything-else > a,
-.social-link,
-.theme-toggle--float {
-	--lens: blur(0.5px);
-	-webkit-backdrop-filter: blur(0.5px) saturate(1.4);
-	backdrop-filter: var(--lens) saturate(1.4);
-}
-
-// A backdrop is a layer of its own, which the browser puts together again
-// at every frame. The deck has twelve panes in one place: only the one on top
-// has a backdrop, and the others are a lip of fill and rim under it. On a
-// phone no wall is drawn, and what a piece of glass stands on is the bare
-// page: a backdrop there would show nothing, and no piece has one. (Safari
-// also draws such layers a moment after the rest of a page loaded again.)
-.news-carousel .news-timeline__item.is-offstage {
-	-webkit-backdrop-filter: none;
-	backdrop-filter: none;
-}
-
-@media screen and (max-width: 767px) {
-	.cover,
-	.news--home .news-timeline__item,
-	.footer-links,
-	#everything-else > a,
-	.social-link,
-	.theme-toggle--float {
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
-	}
-}
-
 // --- the bar -----------------------------------------------------------------
-// Where the browser can draw a lens the bar is clear along its rim, which bends
-// the words that go under it, and satin in the middle: the page is out of focus
-// there and has a second veil over it (filterFor, in assets/js/glass.js, which
-// draws both and says so with .has-lens). Elsewhere, and while the bar changes
-// size, all of it is satin.
+// The bar at the top has more than the wall behind it: the page passes under
+// it, words and pictures, which cannot step back. So it is satin: what is
+// behind it is out of focus, under a second veil. It is the one backdrop of the
+// site. A browser draws a page that has several of them in as many turns, and a
+// frame half made was seen now and then: the page, without the bar.
 .site-nav__bg {
-	--lens: blur(6px);
 	background-color: var(--glass-pill);
 	background-image: linear-gradient(var(--glass-satin), var(--glass-satin));
 	-webkit-backdrop-filter: blur(6px) saturate(1.5);
-	backdrop-filter: var(--lens) saturate(1.5);
-}
-
-.site-nav__bg.has-lens {
-	background-image: none;
+	backdrop-filter: blur(6px) saturate(1.5);
 }
 
 // No position for the theme toggle: it has its own, and this file comes
@@ -103,6 +61,7 @@
 #everything-else > a,
 .social-link {
 	position: relative;
+	isolation: isolate;
 }
 
 // What stands on the glass is above its light (::before here, and a button's
@@ -250,8 +209,6 @@
 	.cover, .news--home .news-timeline__item, .footer-links, #everything-else > a, .social-link,
 	.theme-toggle--float {
 		background-color: var(--surface-raised);
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
 	}
 
 	.site-nav__bg {
@@ -317,9 +274,14 @@
 // --- the press, on a touch screen ---------------------------------------------
 // There is no hover to answer a finger, and a bare darkening reads as hard.
 // A button lights up from the touch and swells (the buttons, above, and the
-// end of the next block). A chip or a link puts glass under the finger: a
-// wash from the accent into violet, the rim's light, and a slight give, at
-// once on the press and softly on the release.
+// end of the next block). A chip puts glass under the finger: a wash from the
+// accent into violet, the rim's light, and a slight give, at once on the press
+// and softly on the release.
+//
+// Only what is small. A card, a headline of the news and a row of the
+// Publications are where a finger lands to scroll the page or to swipe a row,
+// and Safari holds them pressed for as long as it moves: lit, they would flash
+// at every swipe. What answers a tap on them is the page it opens.
 @media (hover: none) {
 	#everything-else > a:active,
 	.social-link:active {
@@ -327,7 +289,6 @@
 	}
 
 	.news-years__chip,
-	.news-timeline__title a,
 	.chip,
 	#paper-materials a {
 		transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
@@ -341,21 +302,6 @@
 		transform: scale(0.97);
 		transition: none;
 		text-decoration: none;
-	}
-
-	// Headlines are text, not pills: the wash hugs the line instead.
-	.news-timeline__title a:active {
-		background-image: linear-gradient(120deg, var(--press-a), var(--press-b));
-		border-radius: 6px;
-		box-shadow: 0 0 0 4px color-mix(in srgb, var(--press-a) 60%, transparent);
-		transition: none;
-		text-decoration: none;
-	}
-
-	.cover:active {
-		background-image: linear-gradient(140deg, var(--press-a), transparent 55%, var(--press-b));
-		transform: scale(0.99);
-		transition: none;
 	}
 }
 

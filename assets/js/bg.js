@@ -45,7 +45,7 @@ layout: script
   /* The mockups that are resolving now, and the timer that starts the next. */
   var autos = [], autoTimer = 0;
   var LIFE = 20, sign = performance.now();
-  var INK = [25, 28, 32], ACC = [53, 126, 221];
+  var INK = [25, 28, 32], ACC = [53, 126, 221], PAGE = [255, 255, 255];
 
   var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var mqSlow = window.matchMedia('(update: slow), (update: none)');
@@ -63,6 +63,7 @@ layout: script
     var a = cs.getPropertyValue('--art-accent-rgb').trim().split(/[\s,]+/).map(Number);
     if (i.length === 3 && !i.some(isNaN)) INK = i;
     if (a.length === 3 && !a.some(isNaN)) ACC = a;
+    PAGE = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || PAGE).slice(0, 3).map(Number);
     frames.forEach(function (f) { f.still = null; });
   }
   function ink(al) { return 'rgba(' + INK[0] + ',' + INK[1] + ',' + INK[2] + ',' + al + ')'; }
@@ -429,11 +430,10 @@ layout: script
       if (f.sy > H + 40 || f.sy + f.h < -40) continue;
       place(f);
     }
-    /* The scene goes to the lens BEFORE the column is quieted, and only when
-       a pane has the pointer in it: what the lens bends is the sketch at full
-       strength (attenuated first, it was left with almost nothing to bend:
-       alpha 0.61/255 under a card). */
-    snapFresh = flowEnergy > THRESH && lensWanted() && lensSource();
+    /* The scene goes to the glass BEFORE the column is quieted: what a piece
+       bends is the sketch at full strength (attenuated first, there was almost
+       nothing left to bend: alpha 0.61/255 under a card). */
+    setAside(panes);
 
     ctx.save();
     /* The column is quieted EXCEPT under the glass panes, punched out as
@@ -458,10 +458,10 @@ layout: script
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
-    /* THE GLASS IS A LENS under the pointer: the scene behind the pane the
-       pointer is in is drawn again through the field the pointer has left
-       (see FLOWMAP). */
-    drawGlassLenses();
+    /* THE GLASS IS A LENS: the scene behind each piece is drawn again as its
+       rim bends it, and behind the pane the pointer is in through the field
+       the pointer has left (see FLOWMAP). */
+    drawGlass();
 
     /* A pane part of the way in or out has that part of the full strength
        under it: the column's quieting is laid over the rest. */
@@ -508,7 +508,7 @@ layout: script
     }
   }
   var GLASS_SEL = '.cover, .news--home .news-timeline__item, .footer-links, #everything-else > a, .social-link, .theme-toggle--float, .site-nav__bg';
-  var glassEls = [], glassOn = [], glassBox = [], glassRad = [], glassWide = [], glassSig = '', glassMoved = false;
+  var glassEls = [], glassOn = [], glassBox = [], glassRad = [], glassWide = [], glassSatin = [], glassSig = '', glassMoved = false;
   var drawnAt = 0;                    /* when the wall was last drawn, ms    */
   /* How much of a pane is on screen, from 0 to 1: its own opacity and that of
      what it stands in. A pane that is not shown bends nothing (the home
@@ -524,18 +524,18 @@ layout: script
     for (var n = el; n && n !== document.body && a > 0.01; n = n.parentElement) a *= parseFloat(getComputedStyle(n).opacity);
     return a > 0.01 ? Math.min(1, a) : 0;
   }
-  /* With each pane, the radius its stylesheet gives its corners, and whether
-     it is one that text stands on. */
+  /* With each pane, the radius its stylesheet gives its corners, whether it is
+     one that text stands on, and whether it is the bar at the top, which is
+     satin: the browser puts what is behind it out of focus, and there is
+     nothing to bend at its rim. */
   function scanGlass() {
     glassEls = Array.prototype.slice.call(document.querySelectorAll(GLASS_SEL));
     glassOn = []; glassBox = [];
     glassRad = glassEls.map(function (el) { return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; });
     glassWide = glassEls.map(function (el) { return el.matches('.cover, .news-timeline__item'); });
+    glassSatin = glassEls.map(function (el) { return el.matches('.site-nav__bg'); });
   }
 
-
-  /* Whether the lens has this frame's scene (see lensSource). */
-  var snapFresh = false;
 
   /* ======================================================================
    * FLOWMAP — the mechanism behind DeepSeek's liquid lens, ported to 2D.
@@ -721,17 +721,52 @@ layout: script
     return _fs;
   }
 
-  /* ---- the lens, on the graphics card -----------------------------------
-     The scene is given to the card as a picture, and a pane's patch of it
-     comes back through a net of points, each moved by what the field holds
-     there. Nothing is read back from the card and no point of the patch is
-     worked out here: only the net's own points are. */
+  /* ---- the glass, on the graphics card ----------------------------------
+     A piece of glass bends what is behind it, and behind it there is only
+     this wall: so the wall is drawn bent there, and the browser has nothing
+     to bend. (It can, with a backdrop filter for each piece. But a frame is
+     then drawn in as many turns as there are pieces, each over what the one
+     before has left, and now and then a browser showed one half made: the
+     page without its glass, and without anything that stands over it.)
+
+     The part of the scene that is behind the pieces is given to the card as a
+     picture, and comes back bent twice: at the rim (the slab, below), and
+     round the pointer, through a net of points, each moved by what the field
+     holds there. Nothing is read back from the card.
+
+     The slab: a rim RIM of the piece's shorter side wide (between RIM_MIN and
+     RIM_MAX px) that rises by 0.45 of its width, steepest at the outline and
+     flat where it meets the top, on 1.2 of its width of flat glass, of
+     refractive index 1.5. A ray coming straight down meets the rim's slope,
+     turns towards the middle of the slab, and reaches the wall a little
+     further in: that is where a point of the rim looks. It is furthest at the
+     outline, and nothing where the rim ends. The slope is gentle enough that
+     the wall is stretched at the rim and never folded over, which would smear
+     a pencil line that runs along the rim into a band.
+
+     Glass bends blue a little more than red. SPLIT is that difference, as a
+     share of the bending either side of green's: it puts a trace of colour on
+     a line where it turns at the rim. Only a piece of up to SMALL square px
+     has it: on a pane it would not be seen.
+
+     Chromium hands a picture from one canvas to another on the card. Safari
+     and Firefox take it through the processor, which for every piece on the
+     screen is 20ms a picture: there the rims do not bend, and only the pane
+     the pointer is in is given to the card. */
+  var RIM = 0.28, RIM_MIN = 6, RIM_MAX = 13, SPLIT = 0.1, SMALL = 20000;
+  var brands = navigator.userAgentData && navigator.userAgentData.brands;
+  var RIMS = !!brands && brands.some(function (b) { return b.brand === 'Chromium'; });
+  function rimOf(g) {
+    var rc = glassBox[g], shorter = Math.min(rc.width, rc.height), r = Math.min(glassRad[g], shorter / 2);
+    return !RIMS || glassSatin[g] || r < RIM_MIN ? 0 : Math.min(r, Math.max(RIM_MIN, Math.min(RIM_MAX, shorter * RIM)));
+  }
+
   var lens = null, lensOff = false;
   function lensReady() {
     if (lens) return true;
     if (lensOff) return false;
-    var c = document.createElement('canvas'), gl = null;
-    try { gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); } catch (e) {}
+    var c = document.createElement('canvas'), cut = document.createElement('canvas'), gl = null;
+    try { gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true }); } catch (e) {}
     if (!gl) { lensOff = true; return false; }
     function shader(type, src) {
       var sh = gl.createShader(type);
@@ -741,9 +776,20 @@ layout: script
     var prog = gl.createProgram();
     gl.attachShader(prog, shader(gl.VERTEX_SHADER,
       'attribute vec4 a;varying vec2 v;void main(){v=a.zw;gl_Position=vec4(a.xy,0.,1.);}'));
+    /* s is the picture and size its size, in points of the canvas, with how
+       many of them make a px; from is where in the window it was taken. Of the
+       piece: its middle and half its size (box), the radius of its corners,
+       its rim and its split (edge). page is the page's colour, which is what a
+       point shows of a colour that is not there. */
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER,
       '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
-      'uniform sampler2D s;varying vec2 v;void main(){gl_FragColor=texture2D(s,v);}'));
+      'uniform sampler2D s;uniform vec3 size,edge,page;uniform vec2 from;uniform vec4 box;varying vec2 v;void main(){' +
+      'vec2 p=(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)+from)/size.z-box.xy,q=abs(p)-box.zw+edge.x,n=vec2(0.),by=vec2(0.);float d;' +
+      'if(q.x>0.&&q.y>0.){n=normalize(q);d=edge.x-length(q);}else if(q.x>q.y){n.x=1.;d=edge.x-q.x;}else{n.y=1.;d=edge.x-q.y;}' +
+      'float u=min(1.,1.-d/max(edge.y,.001));' +
+      'if(edge.y>0.&&u>0.){float met=atan(1.35*u*u);by=-n*sign(p)*(1.65-.45*u*u*u)*edge.y*tan(met-asin(sin(met)/1.5))*size.z/size.xy;}' +
+      'vec4 r=texture2D(s,v+by*(1.-edge.z)),g=texture2D(s,v+by),b=texture2D(s,v+by*(1.+edge.z));float a=max(r.a,max(g.a,b.a));' +
+      'gl_FragColor=vec4(vec3(r.r,g.g,b.b)+page*(a-vec3(r.a,g.a,b.a)),a);}'));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { lensOff = true; return false; }
     gl.useProgram(prog);
@@ -759,41 +805,23 @@ layout: script
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     /* The canvas holds ink times its own alpha, and so does the picture. */
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-    lens = { c: c, gl: gl, most: gl.getParameter(gl.MAX_TEXTURE_SIZE), points: new Float32Array(0), net: '' };
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.enable(gl.SCISSOR_TEST);
+    c.width = c.height = cut.width = cut.height = 1;
+    lens = { c: c, gl: gl, cut: cut, pen: cut.getContext('2d'), most: gl.getParameter(gl.MAX_TEXTURE_SIZE), points: new Float32Array(16), net: '' };
+    lens.pen.globalCompositeOperation = 'copy';
+    ['size', 'from', 'box', 'edge', 'page'].forEach(function (u) { lens[u] = gl.getUniformLocation(prog, u); });
     /* A card that takes its picture back gives a new lens the next time. */
     c.addEventListener('webglcontextlost', function () { lens = null; });
-    return true;
-  }
-
-  /* Does a pane have the pointer in it, or is one still letting go of it? */
-  function lensWanted() {
-    for (var g = 0; g < glassEls.length; g++) {
-      if (engage.get(glassEls[g])) return true;
-      var rc = glassBox[g];
-      if (ptr.on && glassOn[g] > 0 && ptr.x >= rc.left && ptr.x <= rc.right && ptr.y >= rc.top && ptr.y <= rc.bottom) return true;
-    }
-    return false;
-  }
-
-  /* The scene as it is on the canvas now, to the card. */
-  function lensSource() {
-    if (!lensReady() || Math.max(canvas.width, canvas.height) > lens.most) return false;
-    try { lens.gl.texImage2D(lens.gl.TEXTURE_2D, 0, lens.gl.RGBA, lens.gl.RGBA, lens.gl.UNSIGNED_BYTE, canvas); }
-    catch (e) { return false; }
     return true;
   }
 
   /* Whether a pane is still taking hold of the pointer or letting go of it. */
   var engaging = false;
 
-  function drawGlassLenses() {
-    engaging = false;
-    if (!snapFresh || !lens || flowEnergy < THRESH) return;
-    var gl = lens.gl;
-
-    /* The disturbed region. Outside it displacement is zero, so the flat
-       scene already IS the right answer. */
+  /* The part of the window the field disturbs (left, top, right, bottom), or
+     null. Outside it nothing is moved. */
+  function disturbed() {
+    if (flowEnergy < THRESH) return null;
     var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
     for (var j = 0; j < fh; j++) {
       for (var i = 0; i < fw; i++) {
@@ -804,131 +832,166 @@ layout: script
         }
       }
     }
-    if (maxX < minX) return;
-    minX -= FLOW_CELL; minY -= FLOW_CELL; maxX += FLOW_CELL * 2; maxY += FLOW_CELL * 2;
+    return maxX < minX ? null : [minX - FLOW_CELL, minY - FLOW_CELL, maxX + FLOW_CELL * 2, maxY + FLOW_CELL * 2];
+  }
 
-    var LAT = 8;                       /* the net's spacing, px              */
+  /* What there is to bend in this picture of the wall, and the part of it that
+     it is in, set aside (cut) before the column is quieted. Boxes from here on
+     are in the canvas's own points: left, top, right, bottom. */
+  var bends = [], from = [0, 0, 0, 0], LOOK = 32;    /* px a point of a pane may look outside it */
+  function setAside(panes) {
+    var area = panes ? disturbed() : null;
+    engaging = false; bends = [];
+    var l = canvas.width, t = canvas.height, r = 0, b = 0;
+    for (var g = 0; g < panes; g++) {
+      var el = glassEls[g], rc = glassBox[g], eng = 0;
 
-    for (var g = 0; g < glassEls.length; g++) {
-      var el = glassEls[g];
-      var rc = glassBox[g];
-
-      /* Is the cursor inside THIS frame? Tracked per pane, and eased, so the
+      /* Is the cursor inside THIS pane? Tracked per pane, and eased, so the
          answer is never a hard yes/no on any single frame. */
-      var inside = ptr.on && rc.width > 0 && glassOn[g] > 0 &&
-                   ptr.x >= rc.left && ptr.x <= rc.right &&
-                   ptr.y >= rc.top && ptr.y <= rc.bottom;
-      var eng = engage.get(el) || 0;
-      if (Math.abs((inside ? 1 : 0) - eng) > 0.004) engaging = true;
-      eng += ((inside ? 1 : 0) - eng) * (inside ? ENGAGE_IN : ENGAGE_OUT);
-      if (eng < 0.004) eng = 0;
+      if (area) {
+        var inside = ptr.on && rc.width > 0 && glassOn[g] > 0 && ptr.x >= rc.left && ptr.x <= rc.right && ptr.y >= rc.top && ptr.y <= rc.bottom ? 1 : 0;
+        eng = engage.get(el) || 0;
+        if (Math.abs(inside - eng) > 0.004) engaging = true;
+        eng += (inside - eng) * (inside ? ENGAGE_IN : ENGAGE_OUT);
+        if (eng < 0.004) eng = 0;
+      }
       engage.set(el, eng);
-      if (!eng) continue;
+      if (!glassOn[g]) continue;
 
-      if (!rc.width || rc.bottom < 0 || rc.top > H || rc.right < 0 || rc.left > W) continue;
+      /* Does the field reach this pane at all? If not only its rim bends. */
+      var bent = eng > 0 && rc.right >= area[0] && rc.left <= area[2] && rc.bottom >= area[1] && rc.top <= area[3];
+      var rim = rimOf(g);
+      if (!rim && !bent) continue;
+      var x0 = Math.max(0, Math.floor(rc.left * DPR)), y0 = Math.max(0, Math.floor(rc.top * DPR));
+      var x1 = Math.min(canvas.width, Math.ceil(rc.right * DPR)), y1 = Math.min(canvas.height, Math.ceil(rc.bottom * DPR));
+      if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+      bends.push({ g: g, rim: rim, eng: bent ? eng : 0, box: [x0, y0, x1, y1] });
+      var out = bent ? Math.round(LOOK * DPR) : 0;
+      l = Math.min(l, Math.max(0, x0 - out)); t = Math.min(t, Math.max(0, y0 - out));
+      r = Math.max(r, Math.min(canvas.width, x1 + out)); b = Math.max(b, Math.min(canvas.height, y1 + out));
+    }
+    if (!bends.length) return;
+    if (!lensReady() || Math.max(canvas.width, canvas.height) > lens.most) { bends = []; return; }
+    from = [l, t, r, b];
+    /* The two canvases grow to what is asked of them and stay so: a new size
+       at every frame of a scroll would be a new pair of pictures each time. */
+    var w = Math.min(canvas.width, Math.ceil((r - l) / 128) * 128), h = Math.min(canvas.height, Math.ceil((b - t) / 128) * 128);
+    if (w > lens.cut.width || h > lens.cut.height || lens.cut.width > canvas.width || lens.cut.height > canvas.height) {
+      lens.c.width = lens.cut.width = Math.min(canvas.width, Math.max(w, lens.cut.width));
+      lens.c.height = lens.cut.height = Math.min(canvas.height, Math.max(h, lens.cut.height));
+      lens.pen.globalCompositeOperation = 'copy';
+    }
+    lens.pen.drawImage(canvas, l, t, r - l, b - t, 0, 0, r - l, b - t);
+  }
 
-      /* Does the field reach this pane at all? */
-      if (rc.right < minX || rc.left > maxX || rc.bottom < minY || rc.top > maxY) continue;
+  /* Where a point of a pane looks, off its own place, for what the field holds
+     there (amp is how much of it the pane takes).
+     NO wall pinning. Fading the displacement to zero at the rim was tried and
+     is worse: the middle moves while the edges sit still, which is precisely
+     what reads as a static layer underneath. A real lens cuts the image at its
+     own rim: inside is displaced, outside is not, and they do not line up. The
+     pane is bent edge to edge. */
+  var _off = { x: 0, y: 0 };
+  function offAt(wx, wy, amp) {
+    var f = flowAt(wx, wy), ox = 0, oy = 0;
+    /* Amplitudes scale WITH the radius, so shrinking the brush thins the
+       effect instead of leaving a small patch bending as hard as a big one.
+       62px was the reference the constants were tuned at. */
+    var inf = f.i * amp * (FLOW_RADIUS / 62);
+    if (inf > 1) inf = 1;                    /* the field cannot overdrive   */
+    if (inf > 0.003) {
+      /* 1. drag along the direction the hand was travelling */
+      ox = -f.x * inf * DISTORT;
+      oy = -f.y * inf * DISTORT;
+      var rx = wx - mSm.x, ry = wy - mSm.y;
+      var rl = Math.sqrt(rx * rx + ry * ry);
+      /* 2. tangential shear: the vortex, as a bounded offset */
+      if (SWIRL_PX && rl > 0.5) {
+        ox += (-ry / rl) * inf * SWIRL_PX;
+        oy += (rx / rl) * inf * SWIRL_PX;
+      }
+      /* 3. the lens. prof is flat at the centre and flat again at the rim,
+            with no kink at either end, so nothing is ever pierced. It also
+            vanishes as rl -> 0, which removes the singularity the old radial
+            pull had at the exact centre. */
+      if (rl < LENS_R) {
+        var t = 1 - (rl * rl) / (LENS_R * LENS_R);
+        var prof = t * t;
+        var m = 1 + LENS_MAG * inf * prof;
+        var pull = rl / m - rl;
+        if (rl > 0.001) { ox += pull * rx / rl; oy += pull * ry / rl; }
+      }
+    }
+    _off.x = ox; _off.y = oy;
+    return _off;
+  }
 
-      /* The WHOLE pane goes through the net, not just the disturbed part: a
-         partial patch left the rest of the pane showing the untouched scene,
-         which read as a second, static layer sitting under the moving one.
-         Where the field is quiet the points stay where they are, so those
-         pixels come through unchanged: one coherent image, always. */
-      var ax = Math.max(rc.left, 0), ay = Math.max(rc.top, 0);
-      var bx = Math.min(rc.right, W), by = Math.min(rc.bottom, H);
-      var bw = Math.round(bx - ax), bh = Math.round(by - ay);
-      if (bw < 4 || bh < 4) continue;
-      ax = Math.round(ax); ay = Math.round(ay);
+  var LAT = 8;                              /* the net's spacing, px        */
 
-      var amp = (glassWide[g] ? 1 : 0.5) * eng;   /* small chrome bends less */
+  /* What was set aside, bent by the card and put under its pieces. */
+  function drawGlass() {
+    if (!bends.length) return;
+    var gl = lens.gl, cw = lens.c.width, ch = lens.c.height;
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, lens.cut); }
+    catch (e) { return; }
+    gl.viewport(0, 0, cw, ch);
+    gl.uniform3f(lens.size, cw, ch, DPR);
+    gl.uniform2f(lens.from, from[0], from[1]);
+    gl.uniform3f(lens.page, PAGE[0] / 255, PAGE[1] / 255, PAGE[2] / 255);
 
-      /* --- the net: a point every LAT px, and where each looks ------------
-         A point of the patch shows the scene from a little way off: by how
-         much is worked out at the net's points and runs evenly between
-         them, so the patch is continuous by construction. Near the rim a
-         point looks beyond the pane, and finds the scene there. */
-      var lw = Math.ceil(bw / LAT) + 1, lh = Math.ceil(bh / LAT) + 1;
-      if (lens.points.length < lw * lh * 4) lens.points = new Float32Array(lw * lh * 4);
+    bends.forEach(function (bend) {
+      var rc = glassBox[bend.g], x0 = bend.box[0], y0 = bend.box[1], x1 = bend.box[2], y1 = bend.box[3], bent = bend.eng > 0;
+      /* The net: a point every LAT px, and where each looks. Between them that
+         runs evenly, so the picture is continuous by construction. The WHOLE
+         pane goes through it, not just the disturbed part: where the field is
+         quiet the points stay where they are, and the wall comes through
+         unchanged. A pane the pointer is not in needs its corners alone. */
+      var step = LAT * DPR, sx = bent ? step : x1 - x0, sy = bent ? step : y1 - y0;
+      var nx = bent ? Math.ceil((x1 - x0) / step) + 1 : 2, ny = bent ? Math.ceil((y1 - y0) / step) + 1 : 2;
+      var amp = (glassWide[bend.g] ? 1 : 0.5) * bend.eng;     /* small chrome bends less */
+      if (lens.points.length < nx * ny * 4) lens.points = new Float32Array(nx * ny * 4);
       var pts = lens.points, n = 0;
-      for (var lj = 0; lj < lh; lj++) {
-        for (var li = 0; li < lw; li++) {
-          var wx = ax + li * LAT, wy = ay + lj * LAT;
-          var f = flowAt(wx, wy);
-          /* NO wall pinning. Fading the displacement to zero at the rim was
-             tried and is worse: the middle moves while the edges sit still,
-             which is precisely what reads as a static layer underneath. A
-             real lens cuts the image at its own rim: inside is displaced,
-             outside is not, and they do not line up. The pane is bent edge
-             to edge. */
-          /* Amplitudes scale WITH the radius, so shrinking the brush thins
-             the effect instead of leaving a small patch bending as hard as a
-             big one. 62px was the reference the constants were tuned at. */
-          var inf = f.i * amp * (FLOW_RADIUS / 62);
-          if (inf > 1) inf = 1;              /* the field cannot overdrive   */
-          var ox = 0, oy = 0;
-          if (inf > 0.003) {
-            /* 1. drag along the direction the hand was travelling */
-            ox = -f.x * inf * DISTORT;
-            oy = -f.y * inf * DISTORT;
-            var rx = wx - mSm.x, ry = wy - mSm.y;
-            var rl = Math.sqrt(rx * rx + ry * ry);
-            /* 2. tangential shear: the vortex, as a bounded offset */
-            if (SWIRL_PX && rl > 0.5) {
-              ox += (-ry / rl) * inf * SWIRL_PX;
-              oy += (rx / rl) * inf * SWIRL_PX;
-            }
-            /* 3. the lens. prof is flat at the centre and flat again at the
-                  rim, with no kink at either end, so nothing is ever pierced.
-                  It also vanishes as rl -> 0, which removes the singularity
-                  the old radial pull had at the exact centre. */
-            if (rl < LENS_R) {
-              var t = 1 - (rl * rl) / (LENS_R * LENS_R);
-              var prof = t * t;
-              var m = 1 + LENS_MAG * inf * prof;
-              var pull = rl / m - rl;
-              if (rl > 0.001) { ox += pull * rx / rl; oy += pull * ry / rl; }
-            }
-          }
-          /* Where the point is in the patch, and where in the scene it looks. */
-          pts[n++] = li * LAT / bw * 2 - 1;
-          pts[n++] = 1 - lj * LAT / bh * 2;
-          pts[n++] = (wx + ox) / W;
-          pts[n++] = (wy + oy) / H;
+      for (var lj = 0; lj < ny; lj++) {
+        for (var li = 0; li < nx; li++) {
+          var x = x0 + li * sx, y = y0 + lj * sy, off = bent ? offAt(x / DPR, y / DPR, amp) : null;
+          pts[n++] = (x - from[0]) / cw * 2 - 1;
+          pts[n++] = 1 - (y - from[1]) / ch * 2;
+          pts[n++] = (x - from[0] + (off ? off.x * DPR : 0)) / cw;
+          pts[n++] = (y - from[1] + (off ? off.y * DPR : 0)) / ch;
         }
       }
-
-      /* --- the patch, drawn by the card at the canvas's own detail ------- */
-      var dw = Math.round(bw * DPR), dh = Math.round(bh * DPR);
-      if (lens.c.width < dw) lens.c.width = dw;
-      if (lens.c.height < dh) lens.c.height = dh;
-      if (lens.net !== lw + 'x' + lh) {
-        var tri = new Uint16Array((lw - 1) * (lh - 1) * 6), q = 0;
-        for (var tj = 0; tj < lh - 1; tj++) {
-          for (var ti = 0; ti < lw - 1; ti++) {
-            var a0 = tj * lw + ti, c0 = a0 + lw;
+      if (lens.net !== nx + 'x' + ny) {
+        var tri = new Uint16Array((nx - 1) * (ny - 1) * 6), q = 0;
+        for (var tj = 0; tj < ny - 1; tj++) {
+          for (var ti = 0; ti < nx - 1; ti++) {
+            var a0 = tj * nx + ti, c0 = a0 + nx;
             tri[q++] = a0; tri[q++] = a0 + 1; tri[q++] = c0;
             tri[q++] = a0 + 1; tri[q++] = c0 + 1; tri[q++] = c0;
           }
         }
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tri, gl.DYNAMIC_DRAW);
-        lens.net = lw + 'x' + lh; lens.count = tri.length;
+        lens.net = nx + 'x' + ny; lens.count = tri.length;
       }
-      gl.viewport(0, lens.c.height - dh, dw, dh);
+      gl.scissor(x0 - from[0], ch - (y1 - from[1]), x1 - x0, y1 - y0);
+      gl.uniform4f(lens.box, rc.left + rc.width / 2, rc.top + rc.height / 2, rc.width / 2, rc.height / 2);
+      gl.uniform3f(lens.edge, Math.min(glassRad[bend.g], rc.width / 2, rc.height / 2), bend.rim, rc.width * rc.height <= SMALL ? SPLIT : 0);
       gl.bufferData(gl.ARRAY_BUFFER, pts.subarray(0, n), gl.DYNAMIC_DRAW);
       gl.drawElements(gl.TRIANGLES, lens.count, gl.UNSIGNED_SHORT, 0);
+    });
 
-      var rad = Math.min(glassRad[g], rc.width / 2, rc.height / 2);
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(rc.left, rc.top, rc.width, rc.height, rad);
-      ctx.clip();
-      /* Clear first: the canvas is ink on transparency, so compositing the
-         patch source-over would leave the flat scene underneath. */
-      ctx.clearRect(ax, ay, bw, bh);
-      ctx.drawImage(lens.c, 0, 0, dw, dh, ax, ay, bw, bh);
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.beginPath();
+    bends.forEach(function (bend) {
+      var rc = glassBox[bend.g];
+      ctx.roundRect(rc.left, rc.top, rc.width, rc.height, Math.min(glassRad[bend.g], rc.width / 2, rc.height / 2));
+    });
+    ctx.clip();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    /* Clear first: the canvas is ink on transparency, so the picture put over
+       the flat scene would leave it underneath. */
+    ctx.clearRect(from[0], from[1], from[2] - from[0], from[3] - from[1]);
+    ctx.drawImage(lens.c, 0, 0, from[2] - from[0], from[3] - from[1], from[0], from[1], from[2] - from[0], from[3] - from[1]);
+    ctx.restore();
   }
 
   /* The wall's own life is drawn thirty times a second: its mockups resolve

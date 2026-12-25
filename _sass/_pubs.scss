@@ -89,12 +89,6 @@
 	.pub-filters__chip:not(.pub-filters__chip--own):not([aria-pressed="true"]):hover {
 		border-color: transparent;
 	}
-
-	// The give under a finger: a row's figure, as the cards'.
-	.pub:active .pub__thumb img {
-		transform: scale(0.96);
-		transition: none;
-	}
 }
 
 // --- the list ------------------------------------------------------------------

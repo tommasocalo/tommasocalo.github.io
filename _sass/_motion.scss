@@ -195,7 +195,7 @@
 
 	// A link in running text dims while it is held. Only there: the home
 	// page's buttons, the chips and a paper's links have a pressed look of
-	// their own (_glass.scss), and a card is pressed as a whole.
+	// their own (_glass.scss), and what a finger lands on to scroll has none.
 	.intro-bio a:active,
 	.feature-title a:active,
 	.author a:active,
@@ -203,7 +203,6 @@
 	.news-timeline__summary a:active,
 	main > p a:active,
 	#cv a:not([class]):active,
-	.pub__title a:active,
 	.paper-nav__link:active {
 		opacity: 0.55;
 	}
